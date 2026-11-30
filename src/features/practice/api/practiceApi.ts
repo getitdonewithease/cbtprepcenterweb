@@ -173,24 +173,10 @@ export const saveQuestion = async (sessionId: string, questionId: string) => {
 }; 
 
 /*
- * The two calls below repeat endpoints the saved-questions feature also calls (DRY, stated):
- * the review needs them, and importing that feature here would make the two features import
- * each other. Both are plain HTTP calls; folding them into one shared module later is a move.
+ * Repeats the saved-questions feature's DELETE (DRY, stated): the review needs it, and importing
+ * that feature here would make the two features import each other. The save endpoint toggles,
+ * so it isn't used to remove: a stale state would save the question again instead.
  */
-
-/** The ids of every saved question (the same ids a review's questions carry). */
-export const getSavedQuestionIds = async (): Promise<string[]> => {
-  try {
-    const response = await api.get("/api/v1/students/savedquestions/");
-    if (response.data?.isSuccess && response.data.value) {
-      return (response.data.value.savedQuestions ?? []).map((item: { questionId: string }) => item.questionId);
-    }
-    throw new Error(response.data?.message || "Failed to fetch saved questions");
-  } catch (error: unknown) {
-    throw new Error(getErrorMessage(error, "Failed to fetch saved questions"));
-  }
-};
-
 /** Removes a question from saved questions. */
 export const unsaveQuestion = async (questionId: string) => {
   try {

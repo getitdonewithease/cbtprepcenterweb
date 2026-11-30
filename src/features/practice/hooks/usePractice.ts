@@ -132,7 +132,7 @@ function mapApiToReviewData(results: TestResultsApiResponse) {
       userAnswer: userAnswerIndex >= 0 ? userAnswerIndex : undefined,
       isCorrect: q.isChosenOptionCorrect,
       solution: q.solution,
-      isSaved: false, // Will be updated when we implement saved questions
+      isSaved: q.isSaved ?? false,
     };
   });
   // Create user answers record

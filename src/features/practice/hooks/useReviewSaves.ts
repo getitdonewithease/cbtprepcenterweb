@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { ReviewQuestion } from "../types/practiceTypes";
 import { reviewSavesService } from "../service/reviewSavesService";
 
 /** How long Undo stays possible before a removal reaches the server. */
@@ -15,26 +16,17 @@ export interface ReviewSaves {
 }
 
 /**
- * Which of a test's questions are saved, and saving or unsaving one. The results don't say
- * what is saved, so the saved list is read once; if that fails every question starts unsaved
- * and saving still works.
+ * Which of a test's questions are saved, and saving or unsaving one. Each question arrives
+ * with isSaved from the API; this keeps only what changed on the page since.
  */
-export const useReviewSaves = (sessionId: string): ReviewSaves => {
-  const [savedIds, setSavedIds] = useState<ReadonlySet<string>>(new Set());
+export const useReviewSaves = (sessionId: string, questions: ReviewQuestion[]): ReviewSaves => {
+  const [changed, setChanged] = useState<ReadonlyMap<string, boolean>>(new Map());
   const pending = useRef(new Map<string, ReturnType<typeof setTimeout>>());
 
-  useEffect(() => {
-    let live = true;
-    reviewSavesService
-      .loadSavedIds()
-      .then((ids) => {
-        if (live) setSavedIds(ids);
-      })
-      .catch(() => undefined);
-    return () => {
-      live = false;
-    };
-  }, []);
+  const savedIds = useMemo(
+    () => new Set(questions.filter((q) => changed.get(q.id) ?? Boolean(q.isSaved)).map((q) => q.id)),
+    [questions, changed],
+  );
 
   // Leaving the page: send the removals still waiting for their Undo window
   useEffect(() => {
@@ -48,13 +40,7 @@ export const useReviewSaves = (sessionId: string): ReviewSaves => {
     };
   }, []);
 
-  const mark = (questionId: string, saved: boolean) =>
-    setSavedIds((current) => {
-      const next = new Set(current);
-      if (saved) next.add(questionId);
-      else next.delete(questionId);
-      return next;
-    });
+  const mark = (questionId: string, saved: boolean) => setChanged((current) => new Map(current).set(questionId, saved));
 
   const save = async (questionId: string) => {
     await reviewSavesService.save(sessionId, questionId);

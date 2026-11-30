@@ -200,7 +200,7 @@ const ReviewView = ({ title, status, questions, detail, back, onRetry, emptyMess
     });
 
   const saveState =
-    savingId === question.id ? "saving" : saves?.savedIds.has(question.id) || question.isSaved ? "saved" : "idle";
+    savingId === question.id ? "saving" : (saves ? saves.savedIds.has(question.id) : question.isSaved) ? "saved" : "idle";
 
   return (
     <Layout title={title} darkReady hasPrimaryAction tutorQuestion={tutorRequest}>

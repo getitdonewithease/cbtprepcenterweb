@@ -7,12 +7,16 @@ import { useTestResult } from "../hooks/useTestResult";
 import ReviewView from "./review/ReviewView";
 import { ResultTop, WaitForMark, isJustFinished } from "./review/ResultArrival";
 import { outcomeOf } from "./review/reviewParts";
+import type { ReviewQuestion } from "../types/practiceTypes";
 
 /**
  * A test's review, which is also where a candidate lands after submitting (design approved
  * 2026-11-24): an honest wait while the answers are marked, then the result at the top (the
  * mark, the goal, the change since the last full test, each subject) and the review below.
  */
+// One empty list for every render before the review loads, so saved state isn't recomputed each time
+const NO_QUESTIONS: ReviewQuestion[] = [];
+
 const TestReviewPage = () => {
   const { sessionId = "" } = useParams<{ sessionId: string }>();
   const location = useLocation();
@@ -21,7 +25,7 @@ const TestReviewPage = () => {
   const { state, checkAgain } = useTestResult(sessionId);
   const marked = state.phase === "marked";
   const { reviewData, loading, error } = useTestReview(sessionId, marked);
-  const saves = useReviewSaves(sessionId);
+  const saves = useReviewSaves(sessionId, reviewData?.questions ?? NO_QUESTIONS);
   const { user } = useUserContext();
 
   if (!marked) {
