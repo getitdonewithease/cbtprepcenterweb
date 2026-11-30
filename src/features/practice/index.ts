@@ -18,3 +18,20 @@ export { default as MathContent } from './ui/MathContent';
 export { default as TestScreen, type TestScreenProps } from './ui/test-screen/TestScreen';
 export { TestScreenLoading, TestScreenMessage } from './ui/test-screen/TestScreenMessage';
 export { firstBlankIndex, groupBySubject } from './service/testScreenService';
+
+// The question sheet and its parts, so Saved questions shows a question exactly as the review does
+export { default as ReviewQuestionSheet } from './ui/review/ReviewQuestionSheet';
+export { default as ReviewExplanation, useExplanationPreference } from './ui/review/ReviewExplanation';
+export { default as TutorPinnedQuestion } from './ui/review/TutorPinnedQuestion';
+export {
+  OutcomeMark,
+  Rich,
+  letterOf,
+  outcomeOf,
+  primaryButton,
+  quietButton,
+  secondaryButton,
+  subjectName,
+  textLink,
+  type Outcome,
+} from './ui/review/reviewParts';

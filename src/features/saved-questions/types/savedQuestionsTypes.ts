@@ -1,4 +1,6 @@
-// Saved Questions API Types
+import type { ReviewQuestion } from "@/features/practice";
+
+// What the saved questions endpoint returns
 export interface SavedQuestionOption {
   optionContent: string;
   optionAlpha: string;
@@ -12,60 +14,28 @@ export interface SavedQuestionApiResponse {
   questionContent: string;
   examType: string;
   examYear: string;
-  section: string;
-  solution: string;
-  imageUrl: string;
-  chosenOption: string;
+  section: string | null;
+  solution: string | null;
+  imageUrl: string | null;
+  chosenOption: string | null;
   isChosenOptionCorrect: boolean;
   savedOn: string;
-  note: string;
+  note: string | null;
   optionCommandResponses: SavedQuestionOption[];
 }
 
-export interface SavedQuestionsApiResponse {
-  isSuccess: boolean;
-  value: {
-    savedQuestions: SavedQuestionApiResponse[];
-  };
-  message: string;
-}
-
-// Mapped saved question type for UI
-export interface SavedQuestion {
-  id: string;
-  text: string;
-  options: string[];
+/**
+ * A saved question as the page uses it: the review's own question shape, so the review's
+ * question sheet, explanation and tutor show it exactly as they show a test question.
+ */
+export interface SavedQuestion extends ReviewQuestion {
   correctAnswer: number;
-  subject: string;
-  examType: string;
-  examYear: string;
-  section?: string;
-  imageUrl?: string;
-  userAnswer?: number;
-  isCorrect: boolean;
-  isSaved: boolean;
-  dateSaved?: string;
-  difficulty?: 'Easy' | 'Medium' | 'Hard';
-  solution?: string;
-  optionAlphas: string[];
-  optionImages: (string | null)[];
+  /** ISO date the question was saved. */
+  savedOn: string;
   note?: string;
 }
 
-// Note-related types
-export interface QuestionNote {
-  questionId: string;
-  note: string;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export interface NoteApiResponse {
-  isSuccess: boolean;
-  value?: {
-    questionId: string;
-    note: string;
-    updatedAt: string;
-  };
-  message: string;
-} 
+export type SavedQuestionsState =
+  | { status: "loading" }
+  | { status: "error" }
+  | { status: "ready"; questions: SavedQuestion[] };
