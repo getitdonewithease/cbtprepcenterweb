@@ -15,7 +15,7 @@ interface ReviewQuestionSheetProps {
   total: number;
   explanation: ReactNode;
   saveState: "idle" | "saving" | "saved";
-  /** Absent where questions can't be saved. */
+  /** Saves, or when saved removes; absent where questions can't be saved. */
   onSave?: () => void;
 }
 
@@ -107,9 +107,17 @@ const ReviewQuestionSheet = ({ question, number, total, explanation, saveState, 
           {question.examType && question.examYear ? ` · ${question.examType.toUpperCase()} ${question.examYear}` : ""}
         </p>
         {onSave && (
-          <button type="button" onClick={onSave} disabled={saveState !== "idle"} className={quietButton("-mr-3 disabled:opacity-100")}>
+          <button
+            type="button"
+            onClick={onSave}
+            disabled={saveState === "saving"}
+            className={quietButton("-mr-3 disabled:opacity-100")}
+          >
             {saved ? <BookmarkCheck className="h-4 w-4 text-brand-text" aria-hidden="true" /> : <Bookmark className="h-4 w-4" aria-hidden="true" />}
-            <span className="sr-only sm:not-sr-only">{saved ? "Saved" : saveState === "saving" ? "Saving…" : "Save question"}</span>
+            <span className="sr-only sm:not-sr-only">
+              {saved ? "Saved" : saveState === "saving" ? "Saving…" : "Save question"}
+            </span>
+            {saved && <span className="sr-only">, press to remove from saved questions</span>}
           </button>
         )}
       </div>

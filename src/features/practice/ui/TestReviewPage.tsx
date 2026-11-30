@@ -1,7 +1,8 @@
 import { useLocation, useParams } from "react-router-dom";
 import Layout from "@/components/common/Layout";
 import { useUserContext } from "@/features/dashboard";
-import { useSaveQuestion, useTestReview } from "../hooks/usePractice";
+import { useTestReview } from "../hooks/usePractice";
+import { useReviewSaves } from "../hooks/useReviewSaves";
 import { useTestResult } from "../hooks/useTestResult";
 import ReviewView from "./review/ReviewView";
 import { ResultTop, WaitForMark, isJustFinished } from "./review/ResultArrival";
@@ -20,7 +21,7 @@ const TestReviewPage = () => {
   const { state, checkAgain } = useTestResult(sessionId);
   const marked = state.phase === "marked";
   const { reviewData, loading, error } = useTestReview(sessionId, marked);
-  const { saveQuestion } = useSaveQuestion();
+  const saves = useReviewSaves(sessionId);
   const { user } = useUserContext();
 
   if (!marked) {
@@ -62,7 +63,7 @@ const TestReviewPage = () => {
       // The hook fetches once per session id; a reload is the honest retry
       onRetry={() => window.location.reload()}
       emptyMessage="This test has no questions to review."
-      onSaveQuestion={(questionId) => saveQuestion(sessionId, questionId)}
+      saves={saves}
       result={(showMissed) => (
         <ResultTop result={state.result} previous={state.previous} goal={user?.targetScore} finished={finished} missed={missed} onShowMissed={showMissed} />
       )}
