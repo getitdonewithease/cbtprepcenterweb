@@ -758,7 +758,6 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
         pathname={location.pathname}
         isCollapsed={isSidebarCollapsed}
         onToggleCollapsed={toggleSidebar}
-        showUpgrade={Boolean(user) && !isPaidUser}
         account={accountMenu(isSidebarCollapsed ? "avatar" : "full", isSidebarCollapsed ? "right" : "top")}
       />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">

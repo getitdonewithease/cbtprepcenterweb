@@ -15,7 +15,8 @@ import {
 import type { UserProfile } from "@/features/dashboard";
 
 /**
- * The account menu: Settings, upgrade (free plan) and Sign out. The trigger is a real
+ * The account menu: Settings, plans (every plan: Upgrade on Free, Change plan on a paid one) and
+ * Sign out. The only way to the plans page, so the side nav stays navigation. The trigger is a real
  * button, so the keyboard can open it (it was a div before, which locked keyboard users
  * out of signing out).
  */
@@ -35,10 +36,10 @@ interface AccountMenuProps {
 const firstName = (user: UserProfile) => user.firstName?.trim().split(/\s+/)[0] || user.email || "You";
 const initial = (user: UserProfile) => (user.firstName?.trim()[0] || user.email?.[0] || "U").toUpperCase();
 const fullName = (user: UserProfile) => [user.firstName, user.lastName].map((p) => p?.trim()).filter(Boolean).join(" ") || user.email || "You";
-/** "Scholar plan", "Free plan": sentence case, and never "Scholar Plan plan". */
+/** The plan's own name, "Scholar" or "Free": sentence case, without a trailing "plan". */
 const planLabel = (user: UserProfile, isPaid: boolean) => {
-  const name = (user.planName || (isPaid ? "Premium" : "Free")).trim().replace(/s*plan$/i, "");
-  return `${name.charAt(0).toUpperCase()}${name.slice(1).toLowerCase()} plan`;
+  const name = (user.planName || (isPaid ? "Premium" : "Free")).trim().replace(/\s*plan$/i, "");
+  return `${name.charAt(0).toUpperCase()}${name.slice(1).toLowerCase()}`;
 };
 
 /** The paid ring only where the plan isn't written next to it (rail and phone bar). */
@@ -118,14 +119,12 @@ const AccountMenu = ({ user, isLoading, hasError, isPaid, onSignOut, variant, si
             Settings
           </Link>
         </DropdownMenuItem>
-        {!isPaid && (
-          <DropdownMenuItem asChild className="min-h-11 cursor-pointer gap-2">
-            <Link to="/upgrage">
-              <Crown className="h-4 w-4 text-brand-text" aria-hidden="true" />
-              Upgrade to Premium
-            </Link>
-          </DropdownMenuItem>
-        )}
+        <DropdownMenuItem asChild className="min-h-11 cursor-pointer gap-2">
+          <Link to="/upgrage">
+            <Crown className="h-4 w-4 text-brand-text" aria-hidden="true" />
+            {isPaid ? "Change plan" : "Upgrade to Premium"}
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         {/* Signing out is undone by signing in: no alarm red */}
         <DropdownMenuItem onSelect={onSignOut} className="min-h-11 cursor-pointer gap-2">

@@ -224,13 +224,14 @@ const SubscriptionPlanPage = () => {
 
                       <Button
                         onClick={() => handlePlanAction(plan)}
-                        disabled={isInitiating}
+                        // The plan you're on can't be bought again
+                        disabled={isInitiating || isCurrentPlan}
                         className={cn(
                           "mt-6 h-11 w-full text-sm font-semibold transition-all",
                           isHighlighted && !isCurrentPlan
                             ? "text-white shadow-md hover:opacity-95"
                             : "border bg-background text-foreground hover:bg-muted",
-                          isCurrentPlan && "border-primary/30 bg-primary/5 hover:bg-primary/10 text-foreground",
+                          isCurrentPlan && "border-primary/30 bg-primary/5 text-foreground disabled:opacity-100",
                         )}
                         style={
                           isHighlighted && !isCurrentPlan

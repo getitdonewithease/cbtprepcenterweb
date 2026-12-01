@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Crown, PanelLeft } from "lucide-react";
+import { PanelLeft } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/core/ui/cn";
 import { FOCUS_RING, PRESSABLE } from "@/core/ui/styles";
@@ -17,7 +17,6 @@ interface AppSidebarProps {
   pathname: string;
   isCollapsed: boolean;
   onToggleCollapsed: () => void;
-  showUpgrade: boolean;
   account: ReactNode;
 }
 
@@ -33,7 +32,7 @@ const SidebarTip = ({ label, children }: { label: string; children: ReactNode })
   </TooltipProvider>
 );
 
-const AppSidebar = ({ pathname, isCollapsed, onToggleCollapsed, showUpgrade, account }: AppSidebarProps) => {
+const AppSidebar = ({ pathname, isCollapsed, onToggleCollapsed, account }: AppSidebarProps) => {
   // Opening swaps the logo button for the close button (and back), so focus follows the
   // control that was used instead of falling to the page.
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -158,15 +157,6 @@ const AppSidebar = ({ pathname, isCollapsed, onToggleCollapsed, showUpgrade, acc
         })}
       </ul>
 
-      {showUpgrade && !isCollapsed && (
-        <Link
-          to="/upgrage"
-          className={cn("mt-4 flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-brand-text hover:bg-brand-orange/10", FOCUS_RING)}
-        >
-          <Crown className="h-4 w-4" aria-hidden="true" />
-          Upgrade to Premium
-        </Link>
-      )}
     </nav>
 
     <div className={cn("shrink-0 border-t p-3", isCollapsed && "flex justify-center")}>{account}</div>

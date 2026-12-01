@@ -83,7 +83,7 @@ const transformPlanDtoToDomain = (
     interval: rawPlan.interval,
     formattedPrice: formatPlanPrice(rawPlan.price),
     billingNote: rawPlan.price === 0 ? "Always free" : "Billed monthly",
-    ctaLabel: isCurrentPlan ? `Continue ${rawPlan.name}` : `Get ${rawPlan.name}`,
+    ctaLabel: isCurrentPlan ? "You're on this plan" : `Get ${rawPlan.name}`,
     isCurrentPlan,
     highlighted: isHighlighted,
     badge: getPlanBadge(rawPlan.slug, index),
