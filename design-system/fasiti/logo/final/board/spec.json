@@ -1,0 +1,36 @@
+{
+  "brand": "Fasiti",
+  "tagline": "Study smart, Ace With Ease",
+  "brief": "A UTME practice app for Nigerian school leavers. It should feel like a calm, sharp coach the week before the exam, and point at the real goal: getting into varsity.",
+  "adjectives": ["calm", "sharp", "confident", "encouraging"],
+  "criteria": "Success: reads as 'a way in', not a school crest; recognisable at 16 px; works in one colour; distinct from blue education marks and existing arch logos.",
+  "mockups": ["app-icon", "website", "favicon-tab", "social", "tshirt", "sticker"],
+  "nav": ["Practice", "Leaderboard", "Pricing"],
+  "brand_color": "#0F1729",
+  "greyscale": false,
+  "designer": "Fasiti",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Threshold",
+      "symbol": "../fasiti-symbol.svg",
+      "lockup": "../fasiti-horizontal.svg",
+      "symbol_on_tile": "../fasiti-symbol-dark.svg",
+      "lockup_on_dark": "../fasiti-horizontal-dark.svg",
+      "tile_color": "#0F1729",
+      "idea": "You, at the doorway to varsity.",
+      "rationale": [
+        "One arch and one dot: says 'getting in' without drawing a school",
+        "The dot echoes the dots of the i's in Fasiti",
+        "Soft, even geometry matches the app's calm Soft UI",
+        "Holds up at 16 px, in one colour and reversed"
+      ]
+    }
+  ],
+  "recommendation": "Threshold: the chosen direction, in the brand's orange and navy.",
+  "next_steps": [
+    "Review the kit and the usage guide",
+    "Swap the new icons and logo into the app",
+    "Trademark search before launch"
+  ]
+}
