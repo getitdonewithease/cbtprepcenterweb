@@ -1,66 +1,44 @@
 import { useCallback, useState } from "react";
 import { useToast } from "@/components/ui/use-toast";
-import { getErrorMessage } from "@/core/errors";
 import { subscriptionService } from "../service/subscriptionService";
 import type { SubscriptionPlan } from "../types/subscriptionTypes";
 
 export interface UseSubscriptionPaymentResult {
+  /** The plan whose Paystack page is opening; every buy button waits meanwhile. */
   initiatingPlanId: string | null;
   isInitiating: boolean;
-  error: string | null;
-  initiatePayment: (plan: SubscriptionPlan) => Promise<boolean>;
+  initiatePayment: (plan: SubscriptionPlan) => Promise<void>;
 }
 
+/**
+ * Sends the candidate straight to Paystack, in the same tab: Paystack's callback (set on the
+ * Paystack dashboard) brings them back to the payment return screen. No pop-up to block, and
+ * no second tab to lose.
+ */
 export const useSubscriptionPayment = (): UseSubscriptionPaymentResult => {
   const [initiatingPlanId, setInitiatingPlanId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
 
   const initiatePayment = useCallback(
-    async (plan: SubscriptionPlan): Promise<boolean> => {
-      if (plan.isCurrentPlan || plan.price === 0) {
-        return false;
-      }
-
+    async (plan: SubscriptionPlan) => {
+      if (plan.isCurrentPlan || plan.price === 0) return;
+      setInitiatingPlanId(plan.id);
       try {
-        setInitiatingPlanId(plan.id);
-        setError(null);
-
-        const checkoutUrl = await subscriptionService.initiatePayment(plan.id);
-
-        if (!checkoutUrl) {
-          throw new Error("Payment provider did not return a checkout URL");
-        }
-
-        const newWindow = window.open(checkoutUrl, "_blank", "noopener,noreferrer");
-        if (!newWindow) {
-          window.location.href = checkoutUrl;
-        }
-
-        return true;
-      } catch (err: unknown) {
-        const errorMessage = getErrorMessage(
-          err,
-          "Failed to initiate payment. Please try again.",
-        );
-        setError(errorMessage);
+        const checkoutUrl = await subscriptionService.initiatePayment(plan);
+        if (!checkoutUrl) throw new Error("No checkout address");
+        window.location.assign(checkoutUrl);
+        // The page is leaving; keep the buttons waiting until it does
+      } catch {
+        setInitiatingPlanId(null);
         toast({
-          title: "Payment Initiation Failed",
-          description: errorMessage,
+          title: "We couldn't open Paystack",
+          description: "Check your connection and try again. You haven't been charged.",
           variant: "destructive",
         });
-        return false;
-      } finally {
-        setInitiatingPlanId(null);
       }
     },
     [toast],
   );
 
-  return {
-    initiatingPlanId,
-    isInitiating: Boolean(initiatingPlanId),
-    error,
-    initiatePayment,
-  };
+  return { initiatingPlanId, isInitiating: Boolean(initiatingPlanId), initiatePayment };
 };

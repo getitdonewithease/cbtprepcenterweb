@@ -18,7 +18,7 @@ import { RequireAuth } from "./features/auth/hooks/RequireAuth";
 import { SavedQuestionsPage } from "@/features/saved-questions";
 import TestSummaryPage from "./features/practice/ui/TestSummaryPage";
 import { StartTestProvider, UserProvider } from "@/features/dashboard";
-import { SubscriptionPlanPage } from "@/features/subscription";
+import { PaymentReturnPage, SubscriptionPlanPage } from "@/features/subscription";
 import CompleteProfilePage from "@/features/complete-profile";
 import { DailyChallengeTestPage, DailyChallengeReviewPage } from "@/features/daily-challenge";
 
@@ -46,6 +46,8 @@ function App() {
         <Route path="/resources" element={<RequireAuth><UserProvider><Resources /></UserProvider></RequireAuth>} />
         {/* Opened directly (typed, refreshed, shared): the dialog over the dashboard */}
         <Route path="/settings/:section?" element={<RequireAuth><UserProvider><DashboardPage /><SettingsDialog /></UserProvider></RequireAuth>} />
+        {/* Paystack's callback URL (set on the Paystack dashboard) must point here */}
+        <Route path="/payment/callback" element={<RequireAuth><UserProvider><PaymentReturnPage /></UserProvider></RequireAuth>} />
         <Route path="/upgrage" element={<RequireAuth><UserProvider><SubscriptionPlanPage /></UserProvider></RequireAuth>} />
         <Route path="/test-history" element={<RequireAuth><UserProvider><TestHistoryPage /></UserProvider></RequireAuth>} />
         {/* <Route path="/leaderboard" element={<RequireAuth><UserProvider><LeaderboardPage /></UserProvider></RequireAuth>} /> */}

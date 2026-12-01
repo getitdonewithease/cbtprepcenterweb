@@ -1,23 +1,26 @@
 import { subscriptionApi } from "../api/subscriptionApi";
-import type { RawPlanDto, SubscriptionPlan } from "../types/subscriptionTypes";
+import type { PaymentOutcome, PlanLimit, RawPlanDto, SubscriptionPlan } from "../types/subscriptionTypes";
 
-const formatPlanPrice = (price: number): string => {
-  if (price === 0) {
-    return "₦0";
-  }
-  return `₦${price.toLocaleString()}`;
-};
+/** What the backend gives for one payment: a plan for its interval in days, then it ends (nothing renews). */
+const INTERVAL_DAYS: Record<string, number> = { monthly: 30, yearly: 365 };
+const daysOf = (interval?: string) => INTERVAL_DAYS[(interval ?? "").trim().toLowerCase()] ?? 30;
 
-const getPlanBadge = (slug: string, index: number): string | undefined => {
-  const normalizedSlug = slug?.toLowerCase() ?? "";
-  if (normalizedSlug === "scholar" || index === 1) {
-    return "Best value";
-  }
-  if (normalizedSlug === "fellowship" || index === 2) {
-    return "Top tier";
-  }
-  return undefined;
-};
+const formatPlanPrice = (price: number): string => `₦${price.toLocaleString("en-NG")}`;
+
+/** The limits the page shows, in this order; -1 from the API means no limit. */
+const LIMIT_LABELS: Array<[key: string, label: string]> = [
+  ["ai_explanation_limit", "AI explanations"],
+  ["daily_practice_limit", "Daily practice"],
+  ["saved_questions_limit", "Saved questions"],
+];
+
+const limitsOf = (raw: RawPlanDto): PlanLimit[] =>
+  LIMIT_LABELS.filter(([key]) => typeof raw.limits?.[key] === "number").map(([key, label]) => {
+    const n = raw.limits?.[key] ?? 0;
+    return { label, value: n < 0 ? "No limit" : n.toLocaleString("en-NG") };
+  });
+
+const norm = (text: string) => text.trim().toLowerCase();
 
 const formatDate = (date: Date): string => {
   const y = date.getFullYear();
@@ -26,94 +29,70 @@ const formatDate = (date: Date): string => {
   return `${y}-${m}-${d}`;
 };
 
-const calculatePeriodDates = () => {
+/** The period sent with a payment, matching what the backend grants: the plan's days from today. */
+const calculatePeriodDates = (days = 30) => {
   const startDate = new Date();
   const endDate = new Date(startDate);
-  const targetMonth = (endDate.getMonth() + 1) % 12;
-  endDate.setMonth(endDate.getMonth() + 1);
-  // Guard against month overflow (e.g. Jan 31 -> Mar 3)
-  if (endDate.getMonth() !== targetMonth) {
-    endDate.setDate(0);
-  }
-  return {
-    startPeriod: formatDate(startDate),
-    endPeriod: formatDate(endDate),
-  };
+  endDate.setDate(endDate.getDate() + days);
+  return { startPeriod: formatDate(startDate), endPeriod: formatDate(endDate) };
 };
 
-const checkIsCurrentPlan = (
-  rawPlan: RawPlanDto,
-  activePlanName?: string,
-): boolean => {
+const checkIsCurrentPlan = (rawPlan: RawPlanDto, activePlanName?: string): boolean => {
   if (!activePlanName) return false;
-  const normalizedActive = activePlanName.trim().toLowerCase();
-  const normalizedName = rawPlan.name?.trim().toLowerCase() ?? "";
-  const normalizedSlug = rawPlan.slug?.trim().toLowerCase() ?? "";
-
-  return (
-    normalizedActive === normalizedName ||
-    normalizedActive === normalizedSlug ||
-    (normalizedActive === "free" && rawPlan.price === 0)
-  );
+  const active = norm(activePlanName);
+  return active === norm(rawPlan.name ?? "") || active === norm(rawPlan.slug ?? "") || (active === "free" && rawPlan.price === 0);
 };
 
-const transformPlanDtoToDomain = (
-  rawPlan: RawPlanDto,
-  index: number,
-  allPlans: RawPlanDto[],
-  activePlanName?: string,
-): SubscriptionPlan => {
-  const isFirstPlan = index === 0;
-  const previousPlan = !isFirstPlan ? allPlans[index - 1] : null;
+const transformPlans = (rawPlans: RawPlanDto[], activePlanName?: string): SubscriptionPlan[] => {
+  // "Everything in X, plus": a line an earlier plan already lists isn't repeated
+  const seen = new Set<string>();
+  return rawPlans.map((rawPlan, index) => {
+    const features = (rawPlan.features ?? []).filter((feature) => !seen.has(norm(feature)));
+    (rawPlan.features ?? []).forEach((feature) => seen.add(norm(feature)));
+    const days = daysOf(rawPlan.interval);
+    return {
+      id: rawPlan.planId,
+      name: rawPlan.name,
+      slug: rawPlan.slug,
+      audience: rawPlan.audience,
+      description: rawPlan.description,
+      price: rawPlan.price,
+      interval: rawPlan.interval,
+      days,
+      formattedPrice: formatPlanPrice(rawPlan.price),
+      billingNote: rawPlan.price === 0 ? "always free" : `for ${days} days, paid once`,
+      isCurrentPlan: checkIsCurrentPlan(rawPlan, activePlanName),
+      highlighted: rawPlan.slug?.toLowerCase() === "scholar" || index === 1,
+      includedLabel: index === 0 ? null : `Everything in ${rawPlans[index - 1].name}, plus:`,
+      limits: limitsOf(rawPlan),
+      features,
+    };
+  });
+};
 
-  const includedLabel = isFirstPlan
-    ? `Included in ${rawPlan.name}:`
-    : `Everything in ${previousPlan?.name ?? ""}, plus:`;
-
-  const isHighlighted = rawPlan.slug?.toLowerCase() === "scholar" || index === 1;
-  const isCurrentPlan = checkIsCurrentPlan(rawPlan, activePlanName);
-
-  return {
-    id: rawPlan.planId,
-    name: rawPlan.name,
-    slug: rawPlan.slug,
-    audience: rawPlan.audience,
-    description: rawPlan.description,
-    price: rawPlan.price,
-    interval: rawPlan.interval,
-    formattedPrice: formatPlanPrice(rawPlan.price),
-    billingNote: rawPlan.price === 0 ? "Always free" : "Billed monthly",
-    ctaLabel: isCurrentPlan ? "You're on this plan" : `Get ${rawPlan.name}`,
-    isCurrentPlan,
-    highlighted: isHighlighted,
-    badge: getPlanBadge(rawPlan.slug, index),
-    includedLabel,
-    features: rawPlan.features ?? [],
-  };
+/** Paystack's status words, in plain outcomes for the return screen. */
+const CONFIRMING = new Set(["pending", "ongoing", "processing", "queued"]);
+const outcomeOf = (status: string, paidAt?: string | null): PaymentOutcome => {
+  const s = norm(status);
+  if (s === "success") return { status: "received", paidAt: paidAt ?? null };
+  if (CONFIRMING.has(s)) return { status: "confirming" };
+  return { status: "failed" };
 };
 
 export const subscriptionService = {
   async getSubscriptionPlans(activePlanName?: string): Promise<SubscriptionPlan[]> {
-    const rawPlans = await subscriptionApi.getPlans();
-    return rawPlans.map((plan, index) =>
-      transformPlanDtoToDomain(plan, index, rawPlans, activePlanName),
-    );
+    return transformPlans(await subscriptionApi.getPlans(), activePlanName);
   },
 
-  getSubscriptionPeriod(): { startPeriod: string; endPeriod: string } {
-    return calculatePeriodDates();
+  /** Starts a payment and returns Paystack's checkout address. */
+  async initiatePayment(plan: Pick<SubscriptionPlan, "id" | "days">): Promise<string> {
+    if (!plan.id) throw new Error("Plan ID is required to initiate payment");
+    const { startPeriod, endPeriod } = calculatePeriodDates(plan.days);
+    return subscriptionApi.initiatePayment({ planId: plan.id, startPeriod, endPeriod });
   },
 
-  async initiatePayment(planId: string): Promise<string> {
-    if (!planId) {
-      throw new Error("Plan ID is required to initiate payment");
-    }
-
-    const { startPeriod, endPeriod } = calculatePeriodDates();
-    return subscriptionApi.initiatePayment({
-      planId,
-      startPeriod,
-      endPeriod,
-    });
+  async checkPayment(reference: string): Promise<PaymentOutcome> {
+    const data = await subscriptionApi.verifyPayment(reference);
+    return outcomeOf(data.status, data.paidAt);
   },
 };
