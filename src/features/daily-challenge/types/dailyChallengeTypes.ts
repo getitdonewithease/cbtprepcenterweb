@@ -126,3 +126,22 @@ export interface DailyChallengeCompletionResponse {
   message: string | null;
 }
 
+
+/** One day in the streak moment's last-seven-days row. */
+export type StreakDayState = "done" | "late" | "missed" | "none";
+
+export interface StreakDay {
+  /** YYYY-MM-DD, the server's day (West Africa Time), never the device clock. */
+  date: string;
+  state: StreakDayState;
+}
+
+/** What the dialog after a finished daily challenge shows. */
+export interface StreakMoment {
+  streak: number;
+  best: number;
+  /** An earlier streak ended with a missed day and this one began today. */
+  restarted: boolean;
+  /** The seven days up to and including today, oldest first; empty if the history didn't load. */
+  week: StreakDay[];
+}

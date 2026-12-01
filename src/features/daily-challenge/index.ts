@@ -9,6 +9,6 @@ export { StreakCalendarCard } from "./ui/StreakCalendarCard";
 export { StreakCalendarDay } from "./ui/StreakCalendarDay";
 export { DailyChallengeTestPage } from "./ui/DailyChallengeTestPage";
 export { DailyChallengeReviewPage } from "./ui/DailyChallengeReviewPage";
-export { StreakSurgeModal } from "./ui/StreakSurgeModal";
+export { useStreakMoment } from "./hooks/useStreakMoment";
 
 
