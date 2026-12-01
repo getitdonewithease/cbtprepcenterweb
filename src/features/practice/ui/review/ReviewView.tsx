@@ -3,7 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { cn } from "@/core/ui/cn";
 import Layout, { type TutorQuestionRequest } from "@/components/common/Layout";
+import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/components/ui/use-toast";
+import { UNSAVE_UNDO_MS, type ReviewSaves } from "../../hooks/useReviewSaves";
 import type { ReviewQuestion } from "../../types/practiceTypes";
 import ReviewExplanation, { useExplanationPreference } from "./ReviewExplanation";
 import ReviewQuestionList, { type ListFilter } from "./ReviewQuestionList";
@@ -32,8 +34,8 @@ export interface ReviewViewProps {
   emptyMessage: string;
   /** What to do instead when there is nothing to review. */
   emptyAction?: { to: string; label: string };
-  /** Saves a question to Saved questions; absent where questions can't be saved. */
-  onSaveQuestion?: (questionId: string) => Promise<unknown>;
+  /** Which questions are saved, and saving or unsaving one; absent where questions can't be saved. */
+  saves?: ReviewSaves;
   /** A fuller result section in place of the one-line result (the test review right after a test). */
   result?: (showMissed: () => void) => ReactNode;
 }
@@ -54,14 +56,13 @@ const BackLink = ({ to, label }: { to: string; label: string }) => (
   </Link>
 );
 
-const ReviewView = ({ title, status, questions, detail, back, onRetry, emptyMessage, emptyAction, onSaveQuestion, result }: ReviewViewProps) => {
+const ReviewView = ({ title, status, questions, detail, back, onRetry, emptyMessage, emptyAction, saves, result }: ReviewViewProps) => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const explanation = useExplanationPreference();
 
   const [index, setIndex] = useState(0);
   const [filter, setFilter] = useState<ListFilter>("all");
-  const [savedIds, setSavedIds] = useState<Set<string>>(() => new Set());
   const [savingId, setSavingId] = useState<string | null>(null);
   const [tutorRequest, setTutorRequest] = useState<TutorQuestionRequest | undefined>(undefined);
   const questionRef = useRef<HTMLDivElement>(null);
@@ -150,13 +151,29 @@ const ReviewView = ({ title, status, questions, detail, back, onRetry, emptyMess
     if (firstMissed >= 0) setIndex(firstMissed);
   };
 
-  const handleSave = onSaveQuestion
+  // Saved: pressing again removes it, with Undo while the removal waits
+  const handleSave = saves
     ? async () => {
         const id = question.id;
+        if (saves.savedIds.has(id)) {
+          const { undo, done } = saves.unsave(id);
+          toast({
+            title: "Removed from saved",
+            duration: UNSAVE_UNDO_MS,
+            action: (
+              <ToastAction altText="Undo removing the question" onClick={undo}>
+                Undo
+              </ToastAction>
+            ),
+          });
+          if (!(await done)) {
+            toast({ title: "Couldn't remove this question", description: "It's still saved. Try again in a moment.", variant: "destructive" });
+          }
+          return;
+        }
         setSavingId(id);
         try {
-          await onSaveQuestion(id);
-          setSavedIds((current) => new Set(current).add(id));
+          await saves.save(id);
           toast({ title: "Question saved", description: "Find it in Saved questions.", variant: "success" });
         } catch {
           toast({ title: "Couldn't save this question", description: "Check your connection and try again.", variant: "destructive" });
@@ -182,7 +199,8 @@ const ReviewView = ({ title, status, questions, detail, back, onRetry, emptyMess
       starters: startersFor(question),
     });
 
-  const saveState = savedIds.has(question.id) || question.isSaved ? "saved" : savingId === question.id ? "saving" : "idle";
+  const saveState =
+    savingId === question.id ? "saving" : (saves ? saves.savedIds.has(question.id) : question.isSaved) ? "saved" : "idle";
 
   return (
     <Layout title={title} darkReady hasPrimaryAction tutorQuestion={tutorRequest}>

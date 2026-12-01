@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getTestQuestions, submitTestResults, getTestResults, getAIExplanation, saveQuestion } from '../api/practiceApi';
+import { getTestQuestions, submitTestResults, getTestResults, getAIExplanation } from '../api/practiceApi';
 import { Question, ReviewQuestion, AIExplanationResponse, TestResultsApiResponse, SubmissionQuestionResponse, PracticeQuestionResponse, PracticeQuestionOptionResponse } from '../types/practiceTypes';
 import { getErrorMessage } from '@/core/errors';
 
@@ -132,7 +132,7 @@ function mapApiToReviewData(results: TestResultsApiResponse) {
       userAnswer: userAnswerIndex >= 0 ? userAnswerIndex : undefined,
       isCorrect: q.isChosenOptionCorrect,
       solution: q.solution,
-      isSaved: false, // Will be updated when we implement saved questions
+      isSaved: q.isSaved ?? false,
     };
   });
   // Create user answers record
@@ -199,25 +199,5 @@ export const useAIExplanation = () => {
   return { explanation, loading, error, getExplanation, clearExplanation };
 };
 
-export const useSaveQuestion = () => {
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const saveQuestionHandler = async (sessionId: string, questionId: string) => {
-    setSaving(true);
-    setError(null);
-    try {
-      const result = await saveQuestion(sessionId, questionId);
-      return result;
-    } catch (error: unknown) {
-      setError(getErrorMessage(error, 'Failed to save question'));
-      throw error;
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return { saveQuestion: saveQuestionHandler, saving, error };
-}; 
 
  

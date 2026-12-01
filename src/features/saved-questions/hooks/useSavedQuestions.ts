@@ -1,73 +1,101 @@
-import { useState, useEffect } from 'react';
-import { getSavedQuestions, removeSavedQuestion } from '../api/savedQuestionsApi';
-import { SavedQuestion, SavedQuestionApiResponse } from '../types/savedQuestionsTypes';
-import { getErrorMessage } from '@/core/errors';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { savedQuestionsService } from "../service/savedQuestionsService";
+import type { SavedQuestion, SavedQuestionsState } from "../types/savedQuestionsTypes";
 
+/** How long Undo stays possible before a removal reaches the server. */
+export const UNDO_WINDOW_MS = 6000;
+
+/**
+ * The saved questions, with removal that can be undone. The API can't re-save a question
+ * (saving needs the test it came from), so a removal waits out the Undo window before it is
+ * sent; leaving the page sends any that are still waiting.
+ */
 export const useSavedQuestions = () => {
-  const [savedQuestions, setSavedQuestions] = useState<SavedQuestion[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [state, setState] = useState<SavedQuestionsState>({ status: "loading" });
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
+  const pending = useRef(new Map<string, ReturnType<typeof setTimeout>>());
 
-  const fetchSavedQuestions = async () => {
-    setLoading(true);
-    setError(null);
+  const load = useCallback(async () => {
+    setState({ status: "loading" });
     try {
-      const questions: SavedQuestionApiResponse[] = await getSavedQuestions();
-      const mappedQuestions: SavedQuestion[] = questions.map((q) => {
-        // Find the correct answer index
-        const correctAnswerIndex = q.optionCommandResponses.findIndex((opt) => opt.isCorrect);
-        // Find the user's answer index based on chosenOption
-        const userAnswerIndex = q.optionCommandResponses.findIndex((opt) => opt.optionAlpha === q.chosenOption);
-        
-        return {
-          id: q.questionId,
-          text: q.questionContent,
-          options: q.optionCommandResponses.map((o) => o.optionContent),
-          correctAnswer: correctAnswerIndex,
-          subject: q.subjectName,
-          examType: q.examType,
-          examYear: q.examYear,
-          section: q.section || undefined,
-          imageUrl: q.imageUrl || undefined,
-          userAnswer: userAnswerIndex >= 0 ? userAnswerIndex : undefined,
-          isCorrect: q.isChosenOptionCorrect,
-          isSaved: true,
-          solution: q.solution || undefined,
-          optionAlphas: q.optionCommandResponses.map((o) => o.optionAlpha),
-          optionImages: q.optionCommandResponses.map((o) => o.imageUrl),
-          dateSaved: q.savedOn,
-          note: q.note || undefined,
-          // Note: difficulty is not provided by the API
-          // You may want to add this field to the API response
-        };
-      });
-      setSavedQuestions(mappedQuestions);
-    } catch (error: unknown) {
-      setError(getErrorMessage(error, 'Failed to fetch saved questions'));
-    } finally {
-      setLoading(false);
+      setState({ status: "ready", questions: await savedQuestionsService.load() });
+    } catch {
+      setState({ status: "error" });
     }
-  };
-
-  const removeQuestion = async (questionId: string) => {
-    try {
-      await removeSavedQuestion(questionId);
-      setSavedQuestions(prev => prev.filter(q => q.id !== questionId));
-    } catch (error: unknown) {
-      setError(getErrorMessage(error, 'Failed to remove saved question'));
-      throw error;
-    }
-  };
-
-  useEffect(() => {
-    fetchSavedQuestions();
   }, []);
 
-  return {
-    savedQuestions,
-    loading,
-    error,
-    fetchSavedQuestions,
-    removeQuestion
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  // Leaving the page: send the removals still waiting for their Undo window
+  useEffect(() => {
+    const waiting = pending.current;
+    return () => {
+      waiting.forEach((timer, id) => {
+        clearTimeout(timer);
+        void savedQuestionsService.remove(id).catch(() => undefined);
+      });
+      waiting.clear();
+    };
+  }, []);
+
+  const show = (id: string) =>
+    setHidden((current) => {
+      const next = new Set(current);
+      next.delete(id);
+      return next;
+    });
+
+  /** Hides the question now and removes it after the Undo window. Resolves false if the server refused. */
+  const remove = (id: string): { undo: () => void; done: Promise<boolean> } => {
+    setHidden((current) => new Set(current).add(id));
+    let settle: (removed: boolean) => void = () => undefined;
+    const done = new Promise<boolean>((resolve) => {
+      settle = resolve;
+    });
+    const timer = setTimeout(async () => {
+      pending.current.delete(id);
+      try {
+        await savedQuestionsService.remove(id);
+        setState((current) =>
+          current.status === "ready" ? { status: "ready", questions: current.questions.filter((q) => q.id !== id) } : current,
+        );
+        show(id);
+        settle(true);
+      } catch {
+        show(id);
+        settle(false);
+      }
+    }, UNDO_WINDOW_MS);
+    pending.current.set(id, timer);
+
+    const undo = () => {
+      const waiting = pending.current.get(id);
+      if (!waiting) return;
+      clearTimeout(waiting);
+      pending.current.delete(id);
+      show(id);
+    };
+    return { undo, done };
   };
-}; 
+
+  /** Saves (or, when empty, deletes) the note. Resolves false if it didn't save. */
+  const saveNote = async (id: string, note: string): Promise<boolean> => {
+    try {
+      await savedQuestionsService.saveNote(id, note);
+      setState((current) =>
+        current.status === "ready"
+          ? { status: "ready", questions: current.questions.map((q) => (q.id === id ? { ...q, note: note || undefined } : q)) }
+          : current,
+      );
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const questions: SavedQuestion[] = state.status === "ready" ? state.questions.filter((q) => !hidden.has(q.id)) : [];
+
+  return { status: state.status, questions, reload: load, remove, saveNote };
+};

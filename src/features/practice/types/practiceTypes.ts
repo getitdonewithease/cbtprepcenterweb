@@ -129,6 +129,8 @@ export interface Question {
     imageUrl: string | null;
     chosenOption: string;
     isChosenOptionCorrect: boolean;
+    /** Whether the student has saved this question; absent from older API versions. */
+    isSaved?: boolean;
     optionCommandResponses: Array<{
       optionContent?: string;
       optionAlpha?: string;

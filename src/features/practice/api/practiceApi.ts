@@ -172,6 +172,22 @@ export const saveQuestion = async (sessionId: string, questionId: string) => {
   }
 }; 
 
+/*
+ * Repeats the saved-questions feature's DELETE (DRY, stated): the review needs it, and importing
+ * that feature here would make the two features import each other. The save endpoint toggles,
+ * so it isn't used to remove: a stale state would save the question again instead.
+ */
+/** Removes a question from saved questions. */
+export const unsaveQuestion = async (questionId: string) => {
+  try {
+    const response = await api.delete(`/api/v1/students/savedquestions/${questionId}`);
+    if (response.data?.isSuccess) return response.data;
+    throw new Error(response.data?.message || "Failed to remove saved question");
+  } catch (error: unknown) {
+    throw new Error(getErrorMessage(error, "Failed to remove saved question"));
+  }
+};
+
 /**
  * Fetches the details for a given CBT session.
  * @param cbtSessionId - The ID of the CBT session.
