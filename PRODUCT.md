@@ -44,7 +44,7 @@ Fasiti's distinctive claims, in the owner's order of priority:
 ## Brand Commitments
 
 - Name: **Fasiti**. Tagline in use: "Study smart, Ace With Ease".
-- No final logo yet. `public/FasitiLogo.jpeg` (stacked-blocks "F") and `public/fasiti_logo.png` (brain and bulb) are drafts; the site currently uses a stand-in "stack" mark (`src/components/LandingPage/BrandMark.tsx`).
+- Logo: **Threshold** (chosen 2026-11-25), an orange arch with a dot under it ("you, at the doorway to varsity"; Fasiti is the Nigerian way of saying varsity) beside the navy wordmark. Rules and masters: `design-system/fasiti/logo/guidelines.md`; in the app it is `src/components/LandingPage/BrandMark.tsx`. The old drafts (`public/FasitiLogo.jpeg`, `public/fasiti_logo.png`, `public/FasitiLogo-bg.png`) are retired.
 - Brand colour roles (orange accent, navy grounds) are defined in `CLAUDE.md` and `src/index.css`.
 
 ## Evidence on Hand
