@@ -6,7 +6,7 @@ import { useThemePreference } from "@/core/theme/useThemePreference";
 import { textLink } from "@/features/practice";
 
 /**
- * The plans and payment screens stand on their own (picked 2026-12-01): no sidebar or top bar,
+ * The plans page stands on its own (picked 2026-12-01): no sidebar or top bar,
  * so nothing pulls attention from the plans. A quiet way back, and the candidate's theme.
  */
 const PlansShell = ({ title, children }: { title: string; children: ReactNode }) => {

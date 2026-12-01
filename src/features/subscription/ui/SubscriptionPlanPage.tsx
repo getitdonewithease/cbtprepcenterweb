@@ -8,8 +8,8 @@ import PlansShell from "./PlansShell";
 /**
  * The plans page (redesign picked 2026-12-01): only the plans, side by side, on a page of its
  * own. One payment buys a plan for its days and nothing renews, so the page says that and
- * never "per month". A plan's button goes straight to Paystack; Paystack brings the candidate
- * back to the payment return screen.
+ * never "per month". A plan's button goes straight to Paystack, which sends the candidate back
+ * to the dashboard; the backend's webhook upgrades the plan.
  */
 const SubscriptionPlanPage = () => {
   const { user } = useUserContext();

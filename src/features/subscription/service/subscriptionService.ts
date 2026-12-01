@@ -1,5 +1,5 @@
 import { subscriptionApi } from "../api/subscriptionApi";
-import type { PaymentOutcome, PlanLimit, RawPlanDto, SubscriptionPlan } from "../types/subscriptionTypes";
+import type { PlanLimit, RawPlanDto, SubscriptionPlan } from "../types/subscriptionTypes";
 
 /** What the backend gives for one payment: a plan for its interval in days, then it ends (nothing renews). */
 const INTERVAL_DAYS: Record<string, number> = { monthly: 30, yearly: 365 };
@@ -70,15 +70,6 @@ const transformPlans = (rawPlans: RawPlanDto[], activePlanName?: string): Subscr
   });
 };
 
-/** Paystack's status words, in plain outcomes for the return screen. */
-const CONFIRMING = new Set(["pending", "ongoing", "processing", "queued"]);
-const outcomeOf = (status: string, paidAt?: string | null): PaymentOutcome => {
-  const s = norm(status);
-  if (s === "success") return { status: "received", paidAt: paidAt ?? null };
-  if (CONFIRMING.has(s)) return { status: "confirming" };
-  return { status: "failed" };
-};
-
 export const subscriptionService = {
   async getSubscriptionPlans(activePlanName?: string): Promise<SubscriptionPlan[]> {
     return transformPlans(await subscriptionApi.getPlans(), activePlanName);
@@ -89,10 +80,5 @@ export const subscriptionService = {
     if (!plan.id) throw new Error("Plan ID is required to initiate payment");
     const { startPeriod, endPeriod } = calculatePeriodDates(plan.days);
     return subscriptionApi.initiatePayment({ planId: plan.id, startPeriod, endPeriod });
-  },
-
-  async checkPayment(reference: string): Promise<PaymentOutcome> {
-    const data = await subscriptionApi.verifyPayment(reference);
-    return outcomeOf(data.status, data.paidAt);
   },
 };

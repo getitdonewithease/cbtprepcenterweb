@@ -60,28 +60,6 @@ export interface InitiatePaymentPayload {
   endPeriod: string;
 }
 
-/** Paystack's own status words, e.g. "success", "pending", "ongoing", "abandoned", "failed". */
-export interface VerifyPaymentData {
-  status: string;
-  reference: string;
-  paidAt?: string | null;
-  amount?: number;
-}
-
-export interface VerifyPaymentApiResponse {
-  isSuccess: boolean;
-  value: { message: string; data: VerifyPaymentData };
-  message: string;
-}
-
-export type PaymentOutcome =
-  | { status: "checking" }
-  | { status: "received"; paidAt: string | null }
-  | { status: "confirming" }
-  | { status: "failed" }
-  | { status: "missing" }
-  | { status: "error" };
-
 export interface InitiatePaymentApiResponse {
   isSuccess: boolean;
   value: string;

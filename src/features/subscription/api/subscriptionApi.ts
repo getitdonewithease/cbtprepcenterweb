@@ -2,8 +2,6 @@ import api from "@/core/api/httpClient";
 import type {
   GetPlansApiResponse,
   InitiatePaymentApiResponse,
-  VerifyPaymentApiResponse,
-  VerifyPaymentData,
   InitiatePaymentPayload,
   RawPlanDto,
 } from "../types/subscriptionTypes";
@@ -30,16 +28,5 @@ export const subscriptionApi = {
     }
 
     throw new Error(response.data?.message || "Failed to initiate payment");
-  },
-
-  /** Asks Paystack (through the API) what happened to a payment. */
-  async verifyPayment(reference: string): Promise<VerifyPaymentData> {
-    const response = await api.get<VerifyPaymentApiResponse>(`/api/v1/payments/verify/${encodeURIComponent(reference)}`);
-
-    if (response.data?.isSuccess && response.data.value?.data) {
-      return response.data.value.data;
-    }
-
-    throw new Error(response.data?.message || "Failed to verify payment");
   },
 };

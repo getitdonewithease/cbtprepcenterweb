@@ -11,9 +11,9 @@ export interface UseSubscriptionPaymentResult {
 }
 
 /**
- * Sends the candidate straight to Paystack, in the same tab: Paystack's callback (set on the
- * Paystack dashboard) brings them back to the payment return screen. No pop-up to block, and
- * no second tab to lose.
+ * Sends the candidate straight to Paystack, in the same tab. Paystack's callback (set on the
+ * Paystack dashboard) brings them back to the dashboard, and the webhook upgrades the plan.
+ * No pop-up to block, and no second tab to lose.
  */
 export const useSubscriptionPayment = (): UseSubscriptionPaymentResult => {
   const [initiatingPlanId, setInitiatingPlanId] = useState<string | null>(null);
