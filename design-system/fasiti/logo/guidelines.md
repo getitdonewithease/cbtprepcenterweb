@@ -1,6 +1,6 @@
 # Fasiti logo guidelines
 
-Approved direction: **Threshold** (chosen 2026-11-25). Brief: [brief.md](brief.md). Master files: [final/](final/).
+Approved direction: **Threshold** (chosen 2026-11-25). Master files: [final/](final/).
 
 ## 1. The logo
 
@@ -14,12 +14,12 @@ The dot echoes the dots of the i's in "Fasiti".
 | Symbol | `fasiti-symbol.svg` | `fasiti-symbol-dark.svg` | Avatars, app icon, favicon, loading states |
 | Symbol, small cut | `fasiti-symbol-small.svg` | `fasiti-symbol-small-dark.svg` | Anything 32 px or smaller (bolder strokes, bigger dot) |
 | Wordmark | `fasiti-wordmark.svg` | `fasiti-wordmark-dark.svg` | Only where the symbol already appears nearby |
-| One colour | `variants/*-black.svg`, `*-white.svg`, `*-mono-0f1729.svg` | | Single-colour print, stamps, photocopies |
+| One colour | Export from a master, in black, white or navy `#0F1729` | | Single-colour print, stamps, photocopies |
 | Reversed symbol | `fasiti-symbol-reversed-white.svg` | | White on dark or orange: slightly thinner so it doesn't look heavier |
 
 **The logo stands free.** Place it straight on the page, transparent, never inside a tile, badge or circle. The
 only exception is where a platform forces a shape: the iOS and Android launcher icons and the PWA maskable icon.
-Those use the orange symbol on a navy tile (`web/` and `variants/*-app-icon*`).
+Those use the orange symbol on a navy tile (`public/apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `maskable-512.png`).
 
 ## 2. Clear space
 
