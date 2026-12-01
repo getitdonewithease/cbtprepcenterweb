@@ -38,6 +38,8 @@ export interface ReviewViewProps {
   saves?: ReviewSaves;
   /** A fuller result section in place of the one-line result (the test review right after a test). */
   result?: (showMissed: () => void) => ReactNode;
+  /** Something over the review once it is ready (the daily challenge's streak dialog), handed "show missed". */
+  overlay?: (showMissed: () => void) => ReactNode;
 }
 
 const startersFor = (question: ReviewQuestion) => {
@@ -56,7 +58,7 @@ const BackLink = ({ to, label }: { to: string; label: string }) => (
   </Link>
 );
 
-const ReviewView = ({ title, status, questions, detail, back, onRetry, emptyMessage, emptyAction, saves, result }: ReviewViewProps) => {
+const ReviewView = ({ title, status, questions, detail, back, onRetry, emptyMessage, emptyAction, saves, result, overlay }: ReviewViewProps) => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const explanation = useExplanationPreference();
@@ -238,6 +240,7 @@ const ReviewView = ({ title, status, questions, detail, back, onRetry, emptyMess
           </div>
         </div>
       </div>
+      {overlay?.(showMissed)}
     </Layout>
   );
 };

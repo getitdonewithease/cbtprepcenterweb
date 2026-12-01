@@ -69,7 +69,9 @@ export const DailyChallengeTestPage = () => {
       const today = formatYearMonthDay(new Date());
       const target = date || today;
       const onTime = (!date || date === today) && res.completionStatus === CompletionStatus.Completed;
-      navigate(`/daily-challenge/review/${target}`, onTime ? { replace: true, state: { showStreakModal: true, streakCount: res.currentStreakCount ?? 1 } } : { replace: true });
+      // The streak moment needs the count the server returned; never a made-up 1
+      const streakCount = typeof res.currentStreakCount === "number" && res.currentStreakCount > 0 ? res.currentStreakCount : null;
+      navigate(`/daily-challenge/review/${target}`, onTime && streakCount ? { replace: true, state: { showStreakModal: true, streakCount } } : { replace: true });
     } catch {
       // The hook keeps the error; the dialog says what to do
       setFinishOpen(true);

@@ -6,7 +6,10 @@ import {
   DailyChallengeQuestion,
   DailyChallengeSubmissionValue,
   DailyChallengeCompletionValue,
+  StreakDay,
+  StreakDayState,
   StreakHistoryItem,
+  StreakMoment,
 } from "../types/dailyChallengeTypes";
 import {
   getDailyChallengeQuestions,
@@ -127,6 +130,26 @@ export const buildCalendarDays = (
   };
 };
 
+const shiftDay = (iso: string, days: number) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+};
+
+const DAY_STATE: Record<number, StreakDayState> = {
+  [CompletionStatus.Completed]: "done",
+  [CompletionStatus.LateCompletion]: "late",
+  [CompletionStatus.Missed]: "missed",
+};
+
+/** The seven days up to and including `today` from the history, oldest first. */
+export const lastSevenDays = (history: StreakHistoryItem[], today: string): StreakDay[] => {
+  const byDate = new Map(history.map((item) => [normalizeDateString(item.date), DAY_STATE[item.status] ?? "none"]));
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = shiftDay(today, i - 6);
+    return { date, state: byDate.get(date) ?? "none" };
+  });
+};
+
 export const dailyChallengeService = {
   getStreakData: async (monthStr: string): Promise<DailyChallengeStreakValue> => {
     return await getStudentStreak(monthStr);
@@ -147,6 +170,22 @@ export const dailyChallengeService = {
     }));
 
     return await submitDailyChallenge(dailyChallengeId, { questionAnswers });
+  },
+
+  /**
+   * The streak moment after a finished challenge. The count comes from the submission; the best
+   * and the last seven days from the streak history (last month too when today is early in one).
+   */
+  getStreakMoment: async (today: string, streak: number): Promise<StreakMoment> => {
+    const months = [...new Set([today.slice(0, 7), shiftDay(today, -6).slice(0, 7)])];
+    const values = await Promise.all(months.map((month) => getStudentStreak(month)));
+    const best = Math.max(streak, ...values.map((v) => v.longestStreak ?? 0));
+    return {
+      streak,
+      best,
+      restarted: streak === 1 && best > 1,
+      week: lastSevenDays(values.flatMap((v) => v.history ?? []), today),
+    };
   },
 
   getCompletionReview: async (dateStr: string): Promise<DailyChallengeCompletionValue> => {
