@@ -27,9 +27,12 @@ export const isFullTest = (test: RecentTest) =>
 
 const byNewest = (a: RecentTest, b: RecentTest) => b.dateTaken.localeCompare(a.dateTaken);
 
-/** Score out of 400: the four subject marks (each out of 100) added up, as JAMB does. */
+/**
+ * Score out of 400: the four whole subject marks (each out of 100) added up, as JAMB does.
+ * Weighted marks have decimals, so each is rounded first and the total matches the marks shown.
+ */
 export const fullTestTotal = (test: RecentTest) =>
-  Math.round(test.subjects.reduce((sum, s) => sum + (s.scorePercentage ?? 0), 0));
+  test.subjects.reduce((sum, s) => sum + Math.round(s.scorePercentage ?? 0), 0);
 
 // ── Score ────────────────────────────────────────────────────────────────────
 
@@ -51,13 +54,10 @@ export type ScoreSummary =
       target: number;
     }
   | {
-      /** No full test yet: per-subject averages from practice, and deliberately no total. */
-      kind: "practice";
-      subjects: SubjectMark[];
-      target: number;
-    }
-  | {
-      /** Nothing taken yet. */
+      /**
+       * No full test yet, so no score: performance is judged on standard and mock tests only.
+       * Custom practice still counts toward topic strength, accuracy and speed elsewhere.
+       */
       kind: "none";
       subjects: SubjectMark[];
       target: number;
@@ -66,7 +66,6 @@ export type ScoreSummary =
 export const buildScoreSummary = (
   courses: string[],
   recentTests: RecentTest[],
-  aggregate: SubjectPerformance[],
   targetScore: number | null | undefined,
 ): ScoreSummary => {
   const target = targetScore && targetScore > 0 ? targetScore : DEFAULT_TARGET;
@@ -88,14 +87,11 @@ export const buildScoreSummary = (
     };
   }
 
-  const practiced = courses.map((course) => {
-    const result = aggregate.find((a) => sameSubject(a.subjectName, course));
-    return { subject: subjectLabel(course), mark: result ? Math.round(result.percentage) : null };
-  });
-
-  return practiced.some((s) => s.mark !== null)
-    ? { kind: "practice", subjects: practiced, target }
-    : { kind: "none", subjects: practiced, target };
+  return {
+    kind: "none",
+    subjects: courses.map((course) => ({ subject: subjectLabel(course), mark: null })),
+    target,
+  };
 };
 
 /** The target spread evenly over four subjects, rounded to a mark that can be scored. */
