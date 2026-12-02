@@ -60,22 +60,34 @@ describe("buildScoreSummary", () => {
     expect(summary.subjects.map((s) => s.subject)).toEqual(["Use of English", "Mathematics", "Biology", "Physics"]);
   });
 
-  it("never invents a total from practice: no full test gives per-subject averages only", () => {
+  it("never scores custom practice: without a full test there is no score and no subject marks", () => {
     const summary = buildScoreSummary(
       COURSES,
       [test({ subjects: [{ name: "mathematics", score: 4, scorePercentage: 40 }] })],
-      [{ subjectName: "mathematics", percentage: 40 }, { subjectName: "biology", percentage: 0 }],
       undefined,
     );
-    expect(summary.kind).toBe("practice");
+    expect(summary.kind).toBe("none");
     expect("total" in summary).toBe(false);
     expect(summary.target).toBe(250);
-    expect(summary.subjects.find((s) => s.subject === "Physics")?.mark).toBeNull();
-    expect(summary.subjects.find((s) => s.subject === "Biology")?.mark).toBe(0);
+    expect(summary.subjects.map((s) => s.mark)).toEqual([null, null, null, null]);
   });
 
-  it("reports nothing taken yet as its own state", () => {
-    expect(buildScoreSummary(COURSES, [], [], 300).kind).toBe("none");
+  it("adds up the whole marks shown, so weighted decimals never make the total disagree", () => {
+    const summary = buildScoreSummary(COURSES, [fullTest("w", "2026-12-01T10:00:00Z", [68.33, 61.43, 64.29, 55])], 250);
+    expect(summary.kind === "full-test" && summary.total).toBe(248);
+    expect(summary.subjects.map((s) => s.mark)).toEqual([68, 61, 64, 55]);
+  });
+
+  it("uses the latest full test even when custom practice came after it", () => {
+    const summary = buildScoreSummary(
+      COURSES,
+      [
+        test({ testId: "later-custom", dateTaken: "2026-11-23T10:00:00Z", subjects: [{ name: "physics", score: 9, scorePercentage: 90 }] }),
+        fullTest("full", "2026-11-22T10:00:00Z", [68, 61, 64, 55]),
+      ],
+      300,
+    );
+    expect(summary.kind === "full-test" && summary.testId).toBe("full");
   });
 });
 

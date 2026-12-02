@@ -74,6 +74,10 @@ export interface PerformanceStreakDay {
   completed: boolean;
 }
 
+/**
+ * Scores (average, best, last, improvement) come from standard and mock tests only;
+ * accuracy, speed and tests completed count every test.
+ */
 export interface DashboardCards {
   averageScore: number;
   accuracy: number;
@@ -83,6 +87,8 @@ export interface DashboardCards {
   lastTestScore: number | null;
   improvementRate: number | null;
   rank: number | null;
+  /** Standard and mock tests the scores come from; 0 means there is no score yet. Absent before the API sends it. */
+  numberOfScoredTests?: number;
 }
 
 export enum PracticeTestType {

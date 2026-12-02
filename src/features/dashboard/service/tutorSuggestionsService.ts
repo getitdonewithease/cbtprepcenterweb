@@ -40,14 +40,14 @@ export const buildTutorSuggestions = (
       id: "focus",
       label: `Teach me ${focus.subject} from the start`,
       prompt: `Teach me ${focus.subject} from the start for the UTME`,
-      reason: "You haven't practised it yet",
+      reason: "Not in any of your full UTME practices yet",
     });
   } else if (focus.kind === "subject") {
     suggestions.push({
       id: "focus",
       label: `Help me improve in ${focus.subject}`,
       prompt: `Help me improve in ${focus.subject} for the UTME`,
-      reason: `Your lowest subject so far, at ${focus.mark}%`,
+      reason: `Your lowest subject in full UTME practice, at ${focus.mark}%`,
     });
   }
 
@@ -60,7 +60,7 @@ export const buildTutorSuggestions = (
       id: "quiz",
       label: `Quiz me on ${subject}`,
       prompt: `Quiz me on ${subject} with 3 UTME-style questions`,
-      reason: `Your best subject so far, at ${Math.round(strongest.percentage)}%`,
+      reason: `Your best subject in full UTME practice, at ${Math.round(strongest.percentage)}%`,
     });
   } else if (courses.length > 0) {
     const subject = subjectLabel(courses[0]);

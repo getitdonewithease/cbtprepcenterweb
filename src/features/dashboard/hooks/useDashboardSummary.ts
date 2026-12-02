@@ -20,8 +20,8 @@ export const useDashboardSummary = () => {
   const courses = useMemo(() => dashboard.user?.courses ?? [], [dashboard.user]);
 
   const score = useMemo(
-    () => buildScoreSummary(courses, dashboard.recentTests, dashboard.subjectsPerformance, dashboard.user?.targetScore),
-    [courses, dashboard.recentTests, dashboard.subjectsPerformance, dashboard.user?.targetScore],
+    () => buildScoreSummary(courses, dashboard.recentTests, dashboard.user?.targetScore),
+    [courses, dashboard.recentTests, dashboard.user?.targetScore],
   );
 
   const focus = useMemo(
@@ -41,9 +41,9 @@ export const useDashboardSummary = () => {
     userLoading: dashboard.userLoading,
     userError: dashboard.userError,
     score,
-    scoreLoading: dashboard.recentTestsLoading || dashboard.subjectsPerformanceLoading,
+    scoreLoading: dashboard.recentTestsLoading,
     // Without recent tests we can't tell whether a full test exists, so the slip says so
-    scoreError: dashboard.recentTestsError || dashboard.subjectsPerformanceError,
+    scoreError: dashboard.recentTestsError,
     focus,
     focusLoading: dashboard.subjectsPerformanceLoading || dashboard.topicConfidencesLoading,
     ledger,

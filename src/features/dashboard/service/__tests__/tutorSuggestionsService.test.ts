@@ -19,7 +19,7 @@ describe("buildTutorSuggestions", () => {
       "Quiz me on Mathematics",
       "Explain a question I got wrong",
     ]);
-    expect(suggestions[1].reason).toBe("Your best subject so far, at 40%");
+    expect(suggestions[1].reason).toBe("Your best subject in full UTME practice, at 40%");
     expect(suggestions[2].fillOnly).toBe(true);
   });
 
