@@ -26,7 +26,8 @@ export const isFullTest = (test: TestRecord) => test.type === TestType.Standard 
 
 export const isUnfinished = (test: TestRecord) => test.status === "in-progress" || test.status === "not-started";
 
-export const outOf400 = (test: TestRecord) => Math.round(test.subjects.reduce((sum, s) => sum + s.percentage, 0));
+/** The whole subject marks added up, so the total matches the marks shown (weighted marks have decimals). */
+export const outOf400 = (test: TestRecord) => test.subjects.reduce((sum, s) => sum + Math.round(s.percentage), 0);
 
 export const percentRight = (test: TestRecord) =>
   test.numberOfQuestions > 0 ? Math.round((test.numberOfCorrect / test.numberOfQuestions) * 100) : 0;

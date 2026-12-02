@@ -7,8 +7,8 @@ import { Change, SECTION, SectionError, Skeleton, secondaryButton, textLink } fr
 
 /**
  * The result slip: the latest full UTME practice as a score out of 400, the four subject
- * marks with the target pace drawn on every bar. Without a full test it shows practice
- * averages per subject and says plainly that there is no total yet.
+ * marks with the target pace drawn on every bar. Without a full test it says plainly that
+ * there is no score yet: custom practice is not scored out of 400.
  */
 
 interface ScoreSlipProps {
@@ -65,9 +65,8 @@ const Headline = ({ summary }: { summary: ScoreSummary }) => {
         <span className="ml-1 text-3xl font-bold tracking-[-0.02em] text-muted-foreground">/ {UTME_MAX}</span>
       </p>
       <p className="mt-3 max-w-md text-pretty text-muted-foreground">
-        {summary.kind === "practice"
-          ? "Your score out of 400 comes from a full UTME practice: four subjects, timed. Until then, the marks below are your practice averages."
-          : "Sit a full UTME practice in your four subjects, timed like the real exam, to get your score out of 400."}
+        Sit a full UTME practice in your four subjects, timed like the real exam, to get your score out of 400.
+        Custom practice still counts toward your weak topics.
       </p>
     </>
   );
@@ -98,7 +97,7 @@ const ScoreSlip = ({ summary, isLoading, error, onStartFullTest }: ScoreSlipProp
 
           <table className="mt-6 w-full text-sm">
             <caption className="sr-only">
-              {summary.kind === "full-test" ? "Marks per subject out of 100" : "Practice average per subject, out of 100"}
+              {summary.kind === "full-test" ? "Marks per subject out of 100" : "Your subjects, not scored yet"}
             </caption>
             <tbody>
               {summary.subjects.map((s) => (
@@ -113,12 +112,10 @@ const ScoreSlip = ({ summary, isLoading, error, onStartFullTest }: ScoreSlipProp
                     {s.mark === null ? (
                       <>
                         <span aria-hidden="true" className="text-muted-foreground">—</span>
-                        <span className="sr-only">not taken yet</span>
+                        <span className="sr-only">no score yet</span>
                       </>
-                    ) : summary.kind === "full-test" ? (
-                      s.mark
                     ) : (
-                      `${s.mark}%`
+                      s.mark
                     )}
                   </td>
                 </tr>
