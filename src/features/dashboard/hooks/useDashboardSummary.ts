@@ -8,6 +8,7 @@ import {
   monthTotal,
   pickStudyFocus,
 } from "../service/dashboardSummaryService";
+import { buildPerformanceAnalysis } from "../service/performanceAnalysisService";
 
 /**
  * The dashboard's view model: raw dashboard and daily-challenge data passed through the
@@ -29,6 +30,19 @@ export const useDashboardSummary = () => {
     [courses, dashboard.subjectsPerformance, dashboard.topicConfidences],
   );
 
+  const analysis = useMemo(
+    () =>
+      buildPerformanceAnalysis(
+        courses,
+        dashboard.user?.targetScore,
+        dashboard.cards,
+        dashboard.recentTests,
+        dashboard.topicConfidences,
+        focus.kind === "topic" ? focus.topic : undefined,
+      ),
+    [courses, dashboard.user?.targetScore, dashboard.cards, dashboard.recentTests, dashboard.topicConfidences, focus],
+  );
+
   const ledger = useMemo(() => buildLedger(dashboard.recentTests), [dashboard.recentTests]);
   const totals = useMemo(() => monthTotal(month.calendarDays), [month.calendarDays]);
   const testDates = useMemo(
@@ -46,6 +60,10 @@ export const useDashboardSummary = () => {
     scoreError: dashboard.recentTestsError,
     focus,
     focusLoading: dashboard.subjectsPerformanceLoading || dashboard.topicConfidencesLoading,
+    analysis,
+    analysisLoading: dashboard.cardsLoading || dashboard.recentTestsLoading || dashboard.topicConfidencesLoading,
+    // Either source alone still gives findings; only both failing is an error
+    analysisError: dashboard.cardsError && dashboard.recentTestsError ? dashboard.cardsError : "",
     ledger,
     ledgerLoading: dashboard.recentTestsLoading,
     ledgerError: dashboard.recentTestsError,

@@ -17,7 +17,10 @@ type StartTestContextValue = ReturnType<typeof usePrepareTest> & {
   setSetupOpen: (open: boolean) => void;
   isProgressOpen: boolean;
   setProgressOpen: (open: boolean) => void;
-  openSetup: (opener: HTMLElement) => void;
+  /** Opens New Test; with a subject, the custom tab opens with only that subject picked. */
+  openSetup: (opener: HTMLElement, subject?: string) => void;
+  /** The subject the open setup was asked to start with, if any. */
+  setupSubject: string | null;
   startPreparing: (options: PrepareTestPayload) => Promise<void>;
   returnFocus: () => void;
 };
@@ -33,6 +36,7 @@ export function StartTestProvider({ children }: { children: ReactNode }) {
   const { handlePrepareTest, resetPrepareTest } = prepare;
   const [isSetupOpen, setSetupOpen] = useState(false);
   const [isProgressOpen, setProgressOpen] = useState(true);
+  const [setupSubject, setSetupSubject] = useState<string | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const { pathname } = useLocation();
 
@@ -42,8 +46,9 @@ export function StartTestProvider({ children }: { children: ReactNode }) {
     if (!getAccessToken()) resetPrepareTest();
   }, [pathname, resetPrepareTest]);
 
-  const openSetup = (opener: HTMLElement) => {
+  const openSetup = (opener: HTMLElement, subject?: string) => {
     openerRef.current = opener;
+    setSetupSubject(subject ?? null);
     setSetupOpen(true);
   };
 
@@ -71,6 +76,7 @@ export function StartTestProvider({ children }: { children: ReactNode }) {
         isProgressOpen,
         setProgressOpen,
         openSetup,
+        setupSubject,
         startPreparing,
         returnFocus,
       }}

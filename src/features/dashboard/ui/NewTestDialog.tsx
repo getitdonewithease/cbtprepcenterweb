@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Check } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -64,6 +64,8 @@ interface NewTestDialogProps {
   onCloseAutoFocus?: (event: Event) => void;
   onStart?: (opts: PrepareTestPayload) => void;
   subjects?: string[];
+  /** Opened from "Practise <subject>": the custom tab starts with only this subject picked. */
+  preselectedSubject?: string | null;
 }
 
 export default function NewTestDialog({
@@ -72,11 +74,18 @@ export default function NewTestDialog({
   onCloseAutoFocus,
   onStart,
   subjects = [],
+  preselectedSubject = null,
 }: NewTestDialogProps) {
   const id = useId();
   // One entry per selected subject; null while its field is empty
   const [questionCounts, setQuestionCounts] = useState<Record<string, number | null>>({});
   const [durationMinutes, setDurationMinutes] = useState(60);
+
+  useEffect(() => {
+    if (open && preselectedSubject && subjects.includes(preselectedSubject)) {
+      setQuestionCounts({ [preselectedSubject]: DEFAULT_QUESTIONS });
+    }
+  }, [open, preselectedSubject, subjects]);
 
   const selectedSubjects = Object.keys(questionCounts);
   const isValidCount = (count: number | null) =>

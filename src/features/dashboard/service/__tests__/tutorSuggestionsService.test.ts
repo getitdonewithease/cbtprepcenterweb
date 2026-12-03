@@ -25,7 +25,7 @@ describe("buildTutorSuggestions", () => {
 
   it("names the weakest topic when topic data exists", () => {
     const [first] = buildTutorSuggestions(COURSES, [{ subjectName: "physics", percentage: 30 }], [
-      { topicName: "Projectile motion", subjectName: "physics", confidenceLevelValue: 0.2, confidenceLevel: "Low" },
+      { topicName: "Projectile motion", subjectName: "physics", confidenceLevelValue: 0.2, confidenceLevel: "Low", numberOfTopicQuestionAttempted: 10, numberOfTopicQuestionCorrect: 2 },
     ]);
     expect(first.label).toBe("Teach me Projectile motion");
   });

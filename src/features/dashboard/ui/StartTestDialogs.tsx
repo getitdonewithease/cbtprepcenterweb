@@ -37,6 +37,7 @@ const StartTestDialogs = () => {
     handleGoToTest,
     isSetupOpen,
     setSetupOpen,
+    setupSubject,
     isProgressOpen,
     setProgressOpen,
     startPreparing,
@@ -60,6 +61,7 @@ const StartTestDialogs = () => {
         onCloseAutoFocus={handleCloseAutoFocus}
         onStart={startPreparing}
         subjects={user?.courses ?? []}
+        preselectedSubject={setupSubject}
       />
 
       <Dialog open={preparing && isProgressOpen} onOpenChange={setProgressOpen}>
