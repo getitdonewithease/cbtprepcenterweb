@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type DashboardCards, PracticeTestType, type RecentTest, type TopicConfidence } from "../../types/dashboardTypes";
-import { buildPerformanceAnalysis, neededPerHundred } from "../performanceAnalysisService";
+import { buildPerformanceAnalysis, neededPerHundred, weakestPracticeSubject } from "../performanceAnalysisService";
 
 const COURSES = ["english", "mathematics", "physics", "biology"];
 
@@ -134,11 +134,38 @@ describe("buildPerformanceAnalysis", () => {
         topic("Projectiles", "physics", 7, 9),
         topic("Genetics", "biology", 2, 8),
         topic("Titration", "chemistry", 0, 6),
-      ], "Integration"),
+      ], { topic: "Integration", subject: "Mathematics" }),
     );
     expect(a.topics.map((t) => [t.topic, t.right, t.answered])).toEqual([
       ["Genetics", 2, 8],
       ["Cell structure", 3, 6],
     ]);
+  });
+
+  it("offers practice in the weakest subject unless Study next already does", () => {
+    const tests = [
+      custom("c1", "2026-11-19", { english: 10, physics: 20 }),
+      custom("c2", "2026-11-25", { english: 10, physics: 24 }),
+    ];
+    const plain = ready(buildPerformanceAnalysis(COURSES, 250, cards(), tests, []));
+    expect(plain.subjects).toMatchObject({ weakest: { label: "Use of English" }, showPractise: true });
+    const shared = ready(buildPerformanceAnalysis(COURSES, 250, cards(), tests, [], { subject: "Use of English" }));
+    expect(shared.subjects?.showPractise).toBe(false);
+    expect(shared.studyNextTopic).toBe(false);
+  });
+});
+
+describe("weakestPracticeSubject", () => {
+  it("is the same weakest subject the analysis names, with its test count", () => {
+    const tests = [
+      custom("c1", "2026-11-19", { english: 30, mathematics: 30, biology: 0 }),
+      custom("c2", "2026-11-25", { english: 80, mathematics: 60, biology: 30 }),
+    ];
+    expect(weakestPracticeSubject(COURSES, tests)).toMatchObject({ label: "Biology", value: 15, tests: 2 });
+  });
+
+  it("stays out of the way once there is a full test, or without two tests a subject", () => {
+    expect(weakestPracticeSubject(COURSES, [full("f", "2026-12-01", [58, 47, 54, 45])])).toBeNull();
+    expect(weakestPracticeSubject(COURSES, [custom("c", "2026-12-01", { english: 80, biology: 10 })])).toBeNull();
   });
 });

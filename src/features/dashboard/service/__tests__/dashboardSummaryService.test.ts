@@ -122,6 +122,15 @@ describe("pickStudyFocus", () => {
     });
     expect(pickStudyFocus(COURSES, [], [])).toEqual({ kind: "none" });
   });
+
+  it("falls back to the weakest subject in practice before any full test", () => {
+    expect(pickStudyFocus(COURSES, [], [], { label: "Biology", value: 8, tests: 4 })).toEqual({
+      kind: "practice-subject",
+      subject: "Biology",
+      percent: 8,
+      tests: 4,
+    });
+  });
 });
 
 describe("monthTotal", () => {

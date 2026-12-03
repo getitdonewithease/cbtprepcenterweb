@@ -139,9 +139,12 @@ const Findings = ({ analysis, onPractise }: { analysis: Extract<Analysis, { kind
               : `In practice you get ${subjects.strongest.value}% and ${subjects.weakest.value}% right. A full UTME practice gives each a mark out of 100.`
           }
           action={
-            <button type="button" className={textLink} onClick={(event) => onPractise(event, subjects.weakest.course)}>
-              Practise {subjects.weakest.label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+            // Study next already offers this subject's practice
+            subjects.showPractise && (
+              <button type="button" className={textLink} onClick={(event) => onPractise(event, subjects.weakest.course)}>
+                Practise {subjects.weakest.label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )
           }
         />
       )}
@@ -229,7 +232,10 @@ const PerformanceAnalysis = ({ analysis, isLoading, error, onPractise, onAskTuto
                 </ul>
               ) : (
                 <p className="mt-2 max-w-prose text-pretty text-sm text-muted-foreground">
-                  No other topic is below your {analysis.needed} pace yet. A topic is measured after 6 answers in it.
+                  {analysis.studyNextTopic
+                    ? `No other topic is below your ${analysis.needed} pace yet.`
+                    : `No topic is below your ${analysis.needed} pace yet.`}{" "}
+                  A topic is measured after 6 answers to questions in it.
                 </p>
               )}
             </div>

@@ -42,6 +42,13 @@ export const buildTutorSuggestions = (
       prompt: `Teach me ${focus.subject} from the start for the UTME`,
       reason: "Not in any of your full UTME practices yet",
     });
+  } else if (focus.kind === "practice-subject") {
+    suggestions.push({
+      id: "focus",
+      label: `Help me improve in ${focus.subject}`,
+      prompt: `Help me improve in ${focus.subject} for the UTME`,
+      reason: `Your weakest subject in practice, at ${focus.percent}%`,
+    });
   } else if (focus.kind === "subject") {
     suggestions.push({
       id: "focus",
