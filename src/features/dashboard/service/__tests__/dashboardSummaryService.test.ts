@@ -49,7 +49,6 @@ describe("buildScoreSummary", () => {
     const summary = buildScoreSummary(
       COURSES,
       [fullTest("old", "2026-11-18T10:00:00Z", [60, 55, 50, 59]), fullTest("new", "2026-11-22T10:00:00Z", [68, 61, 64, 55])],
-      [],
       250,
     );
     expect(summary.kind).toBe("full-test");
@@ -100,8 +99,8 @@ describe("targetPace", () => {
 describe("pickStudyFocus", () => {
   it("names the weakest topic in the candidate's own subjects first", () => {
     const focus = pickStudyFocus(COURSES, [{ subjectName: "chemistry", percentage: 10 }], [
-      { topicName: "Titration", subjectName: "chemistry", confidenceLevelValue: 0.1, confidenceLevel: "Low" },
-      { topicName: "Projectiles", subjectName: "physics", confidenceLevelValue: 0.3, confidenceLevel: "Low" },
+      { topicName: "Titration", subjectName: "chemistry", confidenceLevelValue: 0.1, confidenceLevel: "Low", numberOfTopicQuestionAttempted: 10, numberOfTopicQuestionCorrect: 1 },
+      { topicName: "Projectiles", subjectName: "physics", confidenceLevelValue: 0.3, confidenceLevel: "Low", numberOfTopicQuestionAttempted: 10, numberOfTopicQuestionCorrect: 3 },
     ]);
     expect(focus).toEqual({ kind: "topic", topic: "Projectiles", subject: "Physics" });
   });
@@ -122,6 +121,15 @@ describe("pickStudyFocus", () => {
       mark: 40,
     });
     expect(pickStudyFocus(COURSES, [], [])).toEqual({ kind: "none" });
+  });
+
+  it("falls back to the weakest subject in practice before any full test", () => {
+    expect(pickStudyFocus(COURSES, [], [], { label: "Biology", value: 8, tests: 4 })).toEqual({
+      kind: "practice-subject",
+      subject: "Biology",
+      percent: 8,
+      tests: 4,
+    });
   });
 });
 

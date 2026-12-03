@@ -35,6 +35,9 @@ export interface SubjectPerformanceDetail {
 export interface TopicConfidence {
   topicName: string;
   subjectName: string;
+  /** Answers in this topic, and how many were right (the API measures a topic after 6). */
+  numberOfTopicQuestionAttempted: number;
+  numberOfTopicQuestionCorrect: number;
   confidenceLevelValue: number;
   confidenceLevel: "Low" | "Medium" | "High" | string;
 }

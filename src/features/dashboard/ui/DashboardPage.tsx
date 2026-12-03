@@ -1,19 +1,22 @@
 import { useState, type MouseEvent } from "react";
 import Layout from "@/components/common/Layout";
 import { cn } from "@/core/ui/cn";
+import { subjectLabel } from "@/core/utils/subjectLabel";
 import { useStartTest } from "../contexts/StartTestContext";
 import { useDashboardSummary } from "../hooks/useDashboardSummary";
 import ScoreSlip from "./overview/ScoreSlip";
 import StudyNext from "./overview/StudyNext";
 import ChallengeMonth from "./overview/ChallengeMonth";
 import RecentTests from "./overview/RecentTests";
+import PerformanceAnalysis from "./overview/PerformanceAnalysis";
 import { Skeleton, secondaryButton } from "./overview/sheetParts";
 
 /**
  * Dashboard, "one sheet" (design-system/fasiti/MASTER.md, approved as option A2):
  * one continuous surface divided by hairlines instead of separate floating cards.
- * Phone, DOM and reading order: score, study next, daily challenge month, recent tests.
- * Desktop: score over study next on the left; the month over recent tests on the right.
+ * Phone, DOM and reading order: score, study next, daily challenge month, recent tests,
+ * then what your tests show. Desktop: score over study next on the left; the month over
+ * recent tests on the right; the analysis across both columns under them.
  */
 
 interface ChatLaunchRequest {
@@ -38,6 +41,13 @@ const DashboardPage = () => {
   const [chatLaunchRequest, setChatLaunchRequest] = useState<ChatLaunchRequest | null>(null);
 
   const startTest = (event: MouseEvent<HTMLButtonElement>) => openSetup(event.currentTarget);
+  /** New Test opens with this subject already picked. */
+  const practise = (event: MouseEvent<HTMLButtonElement>, course: string) => openSetup(event.currentTarget, course);
+  const courseFor = (label: string) => summary.user?.courses.find((c) => subjectLabel(c) === label);
+  const practiseFocus = (event: MouseEvent<HTMLButtonElement>) => {
+    const course = summary.focus.kind === "none" ? undefined : courseFor(summary.focus.subject);
+    openSetup(event.currentTarget, course);
+  };
 
   const askTutor = (subject: string, topic?: string) =>
     setChatLaunchRequest({
@@ -86,7 +96,7 @@ const DashboardPage = () => {
                 <StudyNext
                   focus={summary.focus}
                   isLoading={summary.focusLoading}
-                  onPractise={startTest}
+                  onPractise={practiseFocus}
                   onAskTutor={askTutor}
                 />
               </div>
@@ -110,6 +120,15 @@ const DashboardPage = () => {
               <div className="border-t">
                 <RecentTests rows={summary.ledger} isLoading={summary.ledgerLoading} error={summary.ledgerError} />
               </div>
+            </div>
+            <div className="border-t lg:col-span-12">
+              <PerformanceAnalysis
+                analysis={summary.analysis}
+                isLoading={summary.analysisLoading}
+                error={summary.analysisError}
+                onPractise={practise}
+                onAskTutor={askTutor}
+              />
             </div>
           </div>
         )}

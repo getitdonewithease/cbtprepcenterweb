@@ -103,12 +103,16 @@ export type StudyFocus =
   | { kind: "topic"; topic: string; subject: string }
   | { kind: "unpractised"; subject: string }
   | { kind: "subject"; subject: string; mark: number }
+  /** No topic and no full test yet: the weakest subject in custom practice. */
+  | { kind: "practice-subject"; subject: string; percent: number; tests: number }
   | { kind: "none" };
 
 export const pickStudyFocus = (
   courses: string[],
   aggregate: SubjectPerformance[],
   confidences: TopicConfidence[],
+  /** From performanceAnalysisService.weakestPracticeSubject, so Study next and the analysis agree. */
+  weakestInPractice: { label: string; value: number; tests?: number } | null = null,
 ): StudyFocus => {
   const inCourses = (subject: string) => courses.some((c) => sameSubject(c, subject));
 
@@ -127,6 +131,15 @@ export const pickStudyFocus = (
   const lowest = aggregate.filter((a) => inCourses(a.subjectName)).sort((a, b) => a.percentage - b.percentage)[0];
   if (lowest) {
     return { kind: "subject", subject: subjectLabel(lowest.subjectName), mark: Math.round(lowest.percentage) };
+  }
+
+  if (weakestInPractice) {
+    return {
+      kind: "practice-subject",
+      subject: weakestInPractice.label,
+      percent: weakestInPractice.value,
+      tests: weakestInPractice.tests ?? 0,
+    };
   }
 
   return { kind: "none" };
