@@ -35,6 +35,8 @@ export interface SubjectFigure {
   course: string;
   label: string;
   value: number;
+  /** Practice tests behind a practice figure. */
+  tests?: number;
 }
 
 export interface PracticeBar {
@@ -74,10 +76,14 @@ export type PerformanceAnalysis =
         weakest: SubjectFigure;
         /** Latest full test (marks out of 100) or custom practice (share right). */
         source: "full" | "practice";
+        /** False when Study next already offers practice in the weakest subject. */
+        showPractise: boolean;
       } | null;
       /** Only before the first full test: what practice shows per subject. */
       practiceBars: PracticeBar[] | null;
       topics: TopicFinding[];
+      /** Study next names a topic, so the list leaves it out. */
+      studyNextTopic: boolean;
     };
 
 const byOldest = (a: RecentTest, b: RecentTest) => a.dateTaken.localeCompare(b.dateTaken);
@@ -104,14 +110,29 @@ const extremes = (rows: SubjectFigure[]) => {
   return strongest.value === weakest.value ? null : { strongest, weakest };
 };
 
+/** Strongest and weakest subject in custom practice, each from MIN_PRACTICE_TESTS tests up. */
+const practiceExtremes = (bars: PracticeBar[]) =>
+  extremes(
+    bars
+      .filter((b): b is PracticeBar & { percent: number } => b.percent !== null && b.tests >= MIN_PRACTICE_TESTS)
+      .map(({ course, label, percent, tests }) => ({ course, label, value: percent, tests })),
+  );
+
+/**
+ * Before the first full test, the subject where practice gets the smallest share right.
+ * Study next falls back to it; the analysis names the same one, so the two never disagree.
+ */
+export const weakestPracticeSubject = (courses: string[], recentTests: RecentTest[]): SubjectFigure | null =>
+  recentTests.some(isFullTest) ? null : practiceExtremes(practiceFigures(courses, recentTests))?.weakest ?? null;
+
 export const buildPerformanceAnalysis = (
   courses: string[],
   targetScore: number | null | undefined,
   cards: DashboardCards | null,
   recentTests: RecentTest[],
   confidences: TopicConfidence[],
-  /** The topic Study next already names, so it is not said twice. */
-  focusTopic?: string,
+  /** What Study next already names (a topic, and the subject its Practise button opens), so it is not said twice. */
+  focus: { topic?: string; subject?: string } = {},
 ): PerformanceAnalysis => {
   const testsCompleted = Math.max(cards?.numberOfTestCompleted ?? 0, recentTests.length);
   if (testsCompleted === 0) return { kind: "none" };
@@ -141,20 +162,16 @@ export const buildPerformanceAnalysis = (
       return result ? [{ course, label: subjectLabel(course), value: Math.round(result.scorePercentage ?? 0) }] : [];
     });
     const pair = extremes(marks);
-    subjects = pair && { ...pair, source: "full" };
+    subjects = pair && { ...pair, source: "full", showPractise: pair.weakest.label !== focus.subject };
   } else {
     practiceBars = practiceFigures(courses, recentTests);
-    const pair = extremes(
-      practiceBars
-        .filter((b): b is PracticeBar & { percent: number } => b.percent !== null && b.tests >= MIN_PRACTICE_TESTS)
-        .map(({ course, label, percent }) => ({ course, label, value: percent })),
-    );
-    subjects = pair && { ...pair, source: "practice" };
+    const pair = practiceExtremes(practiceBars);
+    subjects = pair && { ...pair, source: "practice", showPractise: pair.weakest.label !== focus.subject };
   }
 
   const topics = confidences
     .filter((t) => t.numberOfTopicQuestionAttempted > 0)
-    .filter((t) => !focusTopic || t.topicName !== focusTopic)
+    .filter((t) => !focus.topic || t.topicName !== focus.topic)
     .filter((t) => courses.some((c) => sameCourse(c, t.subjectName)))
     .filter((t) => (t.numberOfTopicQuestionCorrect / t.numberOfTopicQuestionAttempted) * 100 < needed)
     .sort(
@@ -186,5 +203,6 @@ export const buildPerformanceAnalysis = (
     subjects,
     practiceBars,
     topics,
+    studyNextTopic: Boolean(focus.topic),
   };
 };

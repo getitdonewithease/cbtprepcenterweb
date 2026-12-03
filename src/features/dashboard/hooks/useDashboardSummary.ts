@@ -8,7 +8,7 @@ import {
   monthTotal,
   pickStudyFocus,
 } from "../service/dashboardSummaryService";
-import { buildPerformanceAnalysis } from "../service/performanceAnalysisService";
+import { buildPerformanceAnalysis, weakestPracticeSubject } from "../service/performanceAnalysisService";
 
 /**
  * The dashboard's view model: raw dashboard and daily-challenge data passed through the
@@ -26,8 +26,14 @@ export const useDashboardSummary = () => {
   );
 
   const focus = useMemo(
-    () => pickStudyFocus(courses, dashboard.subjectsPerformance, dashboard.topicConfidences),
-    [courses, dashboard.subjectsPerformance, dashboard.topicConfidences],
+    () =>
+      pickStudyFocus(
+        courses,
+        dashboard.subjectsPerformance,
+        dashboard.topicConfidences,
+        weakestPracticeSubject(courses, dashboard.recentTests),
+      ),
+    [courses, dashboard.subjectsPerformance, dashboard.topicConfidences, dashboard.recentTests],
   );
 
   const analysis = useMemo(
@@ -38,7 +44,9 @@ export const useDashboardSummary = () => {
         dashboard.cards,
         dashboard.recentTests,
         dashboard.topicConfidences,
-        focus.kind === "topic" ? focus.topic : undefined,
+        focus.kind === "none"
+          ? {}
+          : { topic: focus.kind === "topic" ? focus.topic : undefined, subject: focus.subject },
       ),
     [courses, dashboard.user?.targetScore, dashboard.cards, dashboard.recentTests, dashboard.topicConfidences, focus],
   );
@@ -59,7 +67,8 @@ export const useDashboardSummary = () => {
     // Without recent tests we can't tell whether a full test exists, so the slip says so
     scoreError: dashboard.recentTestsError,
     focus,
-    focusLoading: dashboard.subjectsPerformanceLoading || dashboard.topicConfidencesLoading,
+    focusLoading:
+      dashboard.subjectsPerformanceLoading || dashboard.topicConfidencesLoading || dashboard.recentTestsLoading,
     analysis,
     analysisLoading: dashboard.cardsLoading || dashboard.recentTestsLoading || dashboard.topicConfidencesLoading,
     // Either source alone still gives findings; only both failing is an error
