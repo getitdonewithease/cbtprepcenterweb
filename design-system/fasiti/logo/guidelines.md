@@ -20,6 +20,10 @@ The dot echoes the dots of the i's in "Fasiti".
 **The logo stands free.** Place it straight on the page, transparent, never inside a tile, badge or circle. The
 only exception is where a platform forces a shape: the iOS and Android launcher icons and the PWA maskable icon.
 Those use the orange symbol on a navy tile (`public/apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `maskable-512.png`).
+Social media profile pictures are the same case (every platform needs a filled square and crops it to a circle):
+`final/fasiti-avatar-1080.png` (source `final/fasiti-avatar.svg`), Fasiti orange `#E9590C` on white, with the symbol
+at 58% of the width and centred so a circle crop leaves even space around it. White was chosen over navy (2026-12-08)
+because it stands out most in dark feeds; in white feeds the circle's edge disappears and only the mark shows.
 
 ## 2. Clear space
 
