@@ -16,7 +16,7 @@ import type { UserProfile } from "@/features/dashboard";
 
 /**
  * The account menu: Settings, plans (every plan: Upgrade on Free, Change plan on a paid one) and
- * Sign out. The only way to the plans page, so the side nav stays navigation. The trigger is a real
+ * Sign out. The plans item is disabled ("Coming soon") for now, so nobody reaches the plans page. The trigger is a real
  * button, so the keyboard can open it (it was a div before, which locked keyboard users
  * out of signing out).
  */
@@ -119,11 +119,12 @@ const AccountMenu = ({ user, isLoading, hasError, isPaid, onSignOut, variant, si
             Settings
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild className="min-h-11 cursor-pointer gap-2">
-          <Link to="/upgrage">
-            <Crown className="h-4 w-4 text-brand-text" aria-hidden="true" />
-            {isPaid ? "Change plan" : "Upgrade to Premium"}
-          </Link>
+        {/* Plans are switched off until there is a real paid offer to move to; restore the
+            <Link to="/upgrage"> here when there is */}
+        <DropdownMenuItem disabled className="min-h-11 gap-2">
+          <Crown className="h-4 w-4" aria-hidden="true" />
+          <span className="flex-1">{isPaid ? "Change plan" : "Upgrade to Premium"}</span>
+          <span className="text-xs text-muted-foreground">Coming soon</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         {/* Signing out is undone by signing in: no alarm red */}
