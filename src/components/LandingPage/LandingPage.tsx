@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { CrossSiteLink, type SiteArea } from "@/core/domains";
 import { cn } from "@/core/ui/cn";
 import { useThemePreference } from "@/core/theme/useThemePreference";
 import BrandMark from "./BrandMark";
@@ -7,6 +8,15 @@ import FeaturesSection from "./FeaturesSection";
 import HeroSection from "./HeroSection";
 import SiteNav from "./SiteNav";
 import { ArrowRight, ChevronRight } from "lucide-react";
+
+/** Footer quick links; sign-in pages live on the app address. */
+const QUICK_LINKS: { label: string; href: string; area?: SiteArea }[] = [
+  { label: "Features", href: "#features" },
+  { label: "Process", href: "#how-it-works" },
+  { label: "For centres", href: "#centres" },
+  { label: "Sign In", href: "/signin", area: "app" },
+  { label: "Sign Up", href: "/signup", area: "app" },
+];
 
 // ── Component ────────────────────────────────────────────────────────────────
 
@@ -63,13 +73,14 @@ const LandingPage = () => {
             ))}
           </ol>
 
-          <Link
+          <CrossSiteLink
+            area="app"
             to="/signup"
             className="mt-12 inline-flex items-center gap-1.5 rounded-md text-base font-semibold text-brand-text underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Start free practice
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          </CrossSiteLink>
         </div>
       </section>
 
@@ -99,13 +110,14 @@ const LandingPage = () => {
                 </li>
               ))}
               <li className="pt-3">
-                <Link
+                <CrossSiteLink
+                  area="app"
                   to="/signup"
                   className="inline-flex items-center gap-1.5 rounded-md text-sm font-semibold text-brand-text underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   Create a free student account
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
+                </CrossSiteLink>
               </li>
             </ul>
           </div>
@@ -143,17 +155,11 @@ const LandingPage = () => {
             <div>
               <h3 className="mb-4 text-sm font-bold">Quick Links</h3>
               <ul className="space-y-2.5">
-                {[
-                  { label: "Features", href: "#features" },
-                  { label: "Process", href: "#how-it-works" },
-                  { label: "For centres", href: "#centres" },
-                  { label: "Sign In", href: "/signin" },
-                  { label: "Sign Up", href: "/signup" },
-                ].map(({ label, href }) => (
+                {QUICK_LINKS.map(({ label, href, area = "public" }) => (
                   <li key={label}>
-                    <Link to={href} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+                    <CrossSiteLink area={area} to={href} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
                       {label}
-                    </Link>
+                    </CrossSiteLink>
                   </li>
                 ))}
               </ul>

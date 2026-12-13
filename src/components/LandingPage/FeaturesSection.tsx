@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { CrossSiteLink } from "@/core/domains";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/core/ui/cn";
 import {
@@ -158,19 +158,21 @@ const FeaturesSection = () => (
           </p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Link
+          <CrossSiteLink
+            area="app"
             to="/signup"
             className="group inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-6 text-base font-semibold text-primary-foreground shadow-soft transition-[transform,filter] duration-200 hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             Start free practice
             <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-          </Link>
-          <Link
+          </CrossSiteLink>
+          <CrossSiteLink
+            area="app"
             to="/signin"
             className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-xl px-4 text-base font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Sign in
-          </Link>
+          </CrossSiteLink>
         </div>
       </div>
     </div>

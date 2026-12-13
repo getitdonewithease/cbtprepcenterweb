@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { CrossSiteLink } from "@/core/domains";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Clock3 } from "lucide-react";
 import { cn } from "@/core/ui/cn";
@@ -224,19 +224,21 @@ const HeroSection = ({ theme }: HeroSectionProps) => {
           </motion.p>
 
           <motion.div {...enter(0.18)} className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center lg:flex-col lg:items-stretch lg:max-w-sm xl:max-w-none xl:flex-row xl:items-center">
-            <Link
+            <CrossSiteLink
+              area="app"
               to="/signup"
               className="group inline-flex h-12 whitespace-nowrap items-center justify-center gap-2 rounded-xl bg-primary px-6 text-base font-semibold text-primary-foreground shadow-soft transition-[transform,filter] duration-200 hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               Start free practice
               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-            </Link>
-            <Link
+            </CrossSiteLink>
+            <CrossSiteLink
+              area="app"
               to="/signin"
               className="inline-flex h-12 whitespace-nowrap items-center justify-center rounded-xl border border-border px-6 text-base font-medium text-foreground transition-[transform,background-color,border-color] duration-200 hover:-translate-y-0.5 hover:border-foreground/30 hover:bg-foreground/5 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               Sign in to your account
-            </Link>
+            </CrossSiteLink>
           </motion.div>
 
           <motion.p {...enter(0.24)} className="mt-6 text-sm text-muted-foreground">

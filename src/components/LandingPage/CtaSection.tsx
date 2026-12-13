@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { CrossSiteLink } from "@/core/domains";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 
 /**
@@ -82,7 +82,8 @@ const CtaSection = () => (
           question you miss as soon as you submit.
         </p>
         <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Link
+          <CrossSiteLink
+            area="app"
             to="/signup"
             className="group inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary px-6 text-base font-semibold text-primary-foreground shadow-soft transition-[transform,filter] duration-200 hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
@@ -91,13 +92,14 @@ const CtaSection = () => (
               className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
               aria-hidden="true"
             />
-          </Link>
-          <Link
+          </CrossSiteLink>
+          <CrossSiteLink
+            area="app"
             to="/signin"
             className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-xl border border-border px-6 text-base font-medium text-foreground transition-[transform,background-color,border-color] duration-200 hover:-translate-y-0.5 hover:border-foreground/30 hover:bg-foreground/5 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             Sign in
-          </Link>
+          </CrossSiteLink>
         </div>
       </div>
 

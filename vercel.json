@@ -1,4 +1,31 @@
 {
+  "redirects": [
+    {
+      "source": "/:page(signin|signup|forgot-password|confirm-email|complete-profile|dashboard|history|test-history|subjects|resources|settings|upgrage|leaderboard|practice|submission-success|saved-questions|daily-challenge|organization-invitations)/:rest*",
+      "has": [{ "type": "host", "value": "fasiti.io" }],
+      "destination": "https://app.fasiti.io/:page/:rest*",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "app.fasiti.io" }],
+      "destination": "/dashboard",
+      "permanent": false
+    },
+    {
+      "source": "/demo/:rest*",
+      "has": [{ "type": "host", "value": "app.fasiti.io" }],
+      "destination": "https://fasiti.io/demo/:rest*",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "app.fasiti.io" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",
