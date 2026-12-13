@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { CrossSiteLink } from "@/core/domains";
 import { Moon, Sun } from "lucide-react";
 import { cn } from "@/core/ui/cn";
 import { useThemePreference } from "@/core/theme/useThemePreference";
@@ -43,9 +43,9 @@ const AuthLayout = ({ children }: AuthLayoutProps) => {
     >
       {/* ── Brand panel (desktop) ── */}
       <aside className="relative hidden overflow-hidden border-r bg-card p-12 text-foreground lg:flex lg:flex-col">
-        <Link to="/" aria-label="Fasiti home" className="relative self-start rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <CrossSiteLink area="public" to="/" aria-label="Fasiti home" className="relative self-start rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <BrandMark />
-        </Link>
+        </CrossSiteLink>
 
         <div className="relative flex flex-1 flex-col justify-center py-12">
           <p className="max-w-md text-balance font-display text-3xl font-extrabold tracking-[-0.02em]">
@@ -68,9 +68,9 @@ const AuthLayout = ({ children }: AuthLayoutProps) => {
       {/* ── Form column ── */}
       <div className="flex min-h-screen flex-col">
         <header className="flex items-center justify-between px-6 pt-6 sm:px-10">
-          <Link to="/" aria-label="Fasiti home" className={cn("rounded-md lg:invisible", FOCUS_RING)}>
+          <CrossSiteLink area="public" to="/" aria-label="Fasiti home" className={cn("rounded-md lg:invisible", FOCUS_RING)}>
             <BrandMark />
-          </Link>
+          </CrossSiteLink>
           <ThemeToggle theme={theme} onToggle={toggleTheme} />
         </header>
         <p className="px-6 pt-1 text-sm text-muted-foreground sm:px-10 lg:hidden">

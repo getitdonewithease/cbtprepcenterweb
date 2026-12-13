@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { CrossSiteLink } from "@/core/domains";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { cn } from "@/core/ui/cn";
 import type { ThemePreference } from "@/core/theme/useThemePreference";
@@ -103,7 +104,8 @@ const SiteNav = ({ theme, onToggleTheme }: SiteNavProps) => {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-5">
-          <Link
+          <CrossSiteLink
+            area="app"
             to="/signin"
             className={cn(
               "hidden whitespace-nowrap rounded-md px-1 py-2 text-[15px] font-medium text-foreground/80 transition-colors duration-200 hover:text-foreground sm:inline-block",
@@ -111,7 +113,7 @@ const SiteNav = ({ theme, onToggleTheme }: SiteNavProps) => {
             )}
           >
             Sign in
-          </Link>
+          </CrossSiteLink>
           <button
             type="button"
             onClick={onToggleTheme}
@@ -123,9 +125,9 @@ const SiteNav = ({ theme, onToggleTheme }: SiteNavProps) => {
           >
             {theme === "dark" ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
           </button>
-          <Link to="/signup" className={PRIMARY_BUTTON}>
+          <CrossSiteLink area="app" to="/signup" className={PRIMARY_BUTTON}>
             Get started
-          </Link>
+          </CrossSiteLink>
           <button
             ref={toggleRef}
             type="button"
@@ -167,7 +169,8 @@ const SiteNav = ({ theme, onToggleTheme }: SiteNavProps) => {
               </li>
             ))}
             <li className="border-b border-border">
-              <Link
+              <CrossSiteLink
+                area="app"
                 to="/signin"
                 onClick={() => closeMenu(false)}
                 className={cn(
@@ -176,7 +179,7 @@ const SiteNav = ({ theme, onToggleTheme }: SiteNavProps) => {
                 )}
               >
                 Sign in
-              </Link>
+              </CrossSiteLink>
             </li>
           </ul>
         </nav>
