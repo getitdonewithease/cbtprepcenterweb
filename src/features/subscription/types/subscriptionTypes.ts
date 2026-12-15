@@ -7,7 +7,15 @@ export interface RawPlanDto {
   price: number;
   interval: string;
   features: string[];
-  limits?: Record<string, number>;
+  limits?: Record<string, RawPlanLimitDto>;
+  /** "Free" (custom tests use the free question set) or "All". */
+  customQuestionPool?: string;
+}
+
+/** One plan limit from the API: at most `max` per `window`; `max: null` means no limit. */
+export interface RawPlanLimitDto {
+  max: number | null;
+  window: "Day" | "Week" | "Month" | "Total";
 }
 
 export interface GetPlansApiResponse {
@@ -18,7 +26,7 @@ export interface GetPlansApiResponse {
   message: string;
 }
 
-/** One of a plan's limits, ready to show: "AI explanations" / "250" or "No limit". */
+/** One of a plan's limits, ready to show: "Standard practice tests" / "1 a week" or "No limit". */
 export interface PlanLimit {
   label: string;
   value: string;
