@@ -1,19 +1,24 @@
 import { describe, expect, it } from "vitest";
 import type { Entitlements, LimitUsage } from "../../types/subscriptionTypes";
-import { describeStandardAllowance, formatResetDay } from "../entitlementsService";
+import { describeFreeQuestionPool, describeStandardAllowance, formatResetDay } from "../entitlementsService";
 
 const usage = (used: number, max: number | null, window: LimitUsage["window"], resetsAt: string | null): LimitUsage => {
   const remaining = max === null ? null : Math.max(0, max - used);
   return { used, max, window, resetsAt: resetsAt ? new Date(resetsAt) : null, remaining, isUsedUp: remaining === 0 };
 };
 
-const entitlements = (isPaid: boolean, standardTests: LimitUsage | null): Entitlements => ({
+const entitlements = (
+  isPaid: boolean,
+  standardTests: LimitUsage | null,
+  freeQuestionCounts: Record<string, number> | null = null,
+): Entitlements => ({
   planSlug: isPaid ? "scholar" : "free",
   planName: isPaid ? "Scholar" : "Free",
   isPaid,
   periodEnd: null,
   standardTests,
   aiMessages: null,
+  freeQuestionCounts,
 });
 
 const NEXT_MONDAY = "2026-12-20T23:00:00Z";
@@ -60,5 +65,18 @@ describe("describeStandardAllowance", () => {
   it("says nothing when the plan has no limit", () => {
     expect(describeStandardAllowance(entitlements(true, usage(7, null, "Day", TONIGHT)))).toBeNull();
     expect(describeStandardAllowance(entitlements(true, null))).toBeNull();
+  });
+});
+
+describe("describeFreeQuestionPool", () => {
+  it("caps each subject at its free set on the free plan", () => {
+    expect(describeFreeQuestionPool(entitlements(false, null, { physics: 40, english: 40 }))).toEqual({
+      maxBySubject: { physics: 40, english: 40 },
+      summary: "On the Free plan, custom tests use a free set of questions in each subject.",
+    });
+  });
+
+  it("has no free set on a paid plan", () => {
+    expect(describeFreeQuestionPool(entitlements(true, null, null))).toBeNull();
   });
 });

@@ -65,6 +65,17 @@ describe("prepareTestService", () => {
     expect(message).toBe("You've used your standard tests for now. You can take a custom test now.");
   });
 
+  it("explains a subject with no free questions", async () => {
+    const message = await messageFor(
+      new DomainError(
+        "Subject.NoFreeQuestions",
+        { "Subject.NoFreeQuestions": ["There are no free practice questions for biology yet."] },
+        { statusCode: 404 },
+      ),
+    );
+    expect(message).toBe("One of your subjects has no free questions yet. Remove it from the test, then try again.");
+  });
+
   it("reads validation messages from the error values", async () => {
     const message = await messageFor(
       new DomainError("Data.Courses", {

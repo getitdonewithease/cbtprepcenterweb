@@ -88,6 +88,8 @@ export interface RawEntitlementsDto {
   standardTests: RawLimitUsageDto | null;
   aiMessages: RawLimitUsageDto | null;
   customQuestionPool: string;
+  /** Free questions per subject (lowercase) for free-pool plans; null when custom tests use every question. */
+  freeQuestionCounts: Record<string, number> | null;
 }
 
 export interface GetEntitlementsApiResponse {
@@ -116,6 +118,15 @@ export interface Entitlements {
   periodEnd: Date | null;
   standardTests: LimitUsage | null;
   aiMessages: LimitUsage | null;
+  /** Free questions per subject (lowercase keys); null when custom tests use every question. */
+  freeQuestionCounts: Record<string, number> | null;
+}
+
+/** On the free plan, custom tests draw from a free set of questions in each subject. */
+export interface FreeQuestionPool {
+  /** Most questions a custom test can take per subject (lowercase); a missing subject has none. */
+  maxBySubject: Record<string, number>;
+  summary: string;
 }
 
 /** The Standard tab's lines: what's left, or why the student can't start one now. */

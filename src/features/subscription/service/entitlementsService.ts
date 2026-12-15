@@ -2,6 +2,7 @@ import { AppError } from "@/core/errors";
 import { subscriptionApi } from "../api/subscriptionApi";
 import type {
   Entitlements,
+  FreeQuestionPool,
   LimitUsage,
   RawLimitUsageDto,
   StandardTestAllowance,
@@ -80,6 +81,18 @@ export const describeStandardAllowance = (entitlements: Entitlements): StandardT
   return { summary: summary.replace(/\s+\./, "."), blockedMessage: null, showUpgrade: false };
 };
 
+/** The free plan's custom-test question set; null when custom tests can use every question. */
+export const describeFreeQuestionPool = (entitlements: Entitlements): FreeQuestionPool | null => {
+  if (entitlements.isPaid || !entitlements.freeQuestionCounts) return null;
+  return {
+    maxBySubject: entitlements.freeQuestionCounts,
+    summary: "On the Free plan, custom tests use a free set of questions in each subject.",
+  };
+};
+
+const lowercaseKeys = (counts: Record<string, number> | null): Record<string, number> | null =>
+  counts && Object.fromEntries(Object.entries(counts).map(([subject, count]) => [subject.toLowerCase(), count]));
+
 export const entitlementsService = {
   /** Rejects only with an AppError whose message is safe to show. */
   async getEntitlements(): Promise<Entitlements> {
@@ -92,6 +105,7 @@ export const entitlementsService = {
         periodEnd: raw.plan.periodEndUtc ? new Date(raw.plan.periodEndUtc) : null,
         standardTests: toLimitUsage(raw.standardTests),
         aiMessages: toLimitUsage(raw.aiMessages),
+        freeQuestionCounts: lowercaseKeys(raw.freeQuestionCounts ?? null),
       };
     } catch (error: unknown) {
       throw new AppError("We couldn't load your plan.", "ENTITLEMENTS_FAILED", undefined, error);

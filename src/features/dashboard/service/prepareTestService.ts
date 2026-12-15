@@ -5,6 +5,7 @@ import type { PrepareTestPayload } from "../types/dashboardTypes";
 
 const FALLBACK = "We couldn't prepare your questions. Please try again.";
 const STANDARD_LIMIT_CODE = "Plan.StandardTestLimitReached";
+const NO_FREE_QUESTIONS_CODE = "Subject.NoFreeQuestions";
 const OFFLINE = "We couldn't reach Fasiti. Check your connection, then try again.";
 
 /**
@@ -31,6 +32,11 @@ const toStudentMessage = (error: unknown): string => {
     return resetsAt
       ? `You've used your standard tests for now. Your next one opens ${formatResetDay(new Date(resetsAt[1]))}. You can take a custom test now.`
       : "You've used your standard tests for now. You can take a custom test now.";
+  }
+
+  // A free-plan custom test asked for a subject whose free set is empty
+  if (reported.includes(NO_FREE_QUESTIONS_CODE)) {
+    return "One of your subjects has no free questions yet. Remove it from the test, then try again.";
   }
 
   if (/consists of 4 subjects/i.test(reported)) {
