@@ -73,3 +73,62 @@ export interface InitiatePaymentApiResponse {
   value: string;
   message: string;
 }
+
+/** One limit from GET /students/me/entitlements: `used` of `max` in the current `window`; `max: null` = no limit. */
+export interface RawLimitUsageDto {
+  used: number;
+  max: number | null;
+  window: RawPlanLimitDto["window"];
+  /** ISO time the window resets; null for "Total". */
+  resetsAtUtc: string | null;
+}
+
+export interface RawEntitlementsDto {
+  plan: { slug: string; name: string; periodEndUtc: string | null };
+  standardTests: RawLimitUsageDto | null;
+  aiMessages: RawLimitUsageDto | null;
+  customQuestionPool: string;
+}
+
+export interface GetEntitlementsApiResponse {
+  isSuccess: boolean;
+  value: RawEntitlementsDto;
+  message: string;
+}
+
+export interface LimitUsage {
+  used: number;
+  max: number | null;
+  window: RawPlanLimitDto["window"];
+  resetsAt: Date | null;
+  /** null when there is no limit. */
+  remaining: number | null;
+  isUsedUp: boolean;
+}
+
+/** What the student's current plan allows, from the API. */
+export interface Entitlements {
+  planSlug: string;
+  planName: string;
+  /** True on any plan the student paid for. */
+  isPaid: boolean;
+  /** When a paid plan ends; null on Free. */
+  periodEnd: Date | null;
+  standardTests: LimitUsage | null;
+  aiMessages: LimitUsage | null;
+}
+
+/** The Standard tab's lines: what's left, or why the student can't start one now. */
+export interface StandardTestAllowance {
+  /** "Your free standard test for this week is ready." or "2 of 3 left today."; null when unlimited. */
+  summary: string | null;
+  /** Set when no test is left in this window; the start button is disabled. */
+  blockedMessage: string | null;
+  /** Offer the plans page (free students only). */
+  showUpgrade: boolean;
+}
+
+export type EntitlementsState =
+  | { status: "loading" }
+  | { status: "error"; message: string }
+  | { status: "success"; entitlements: Entitlements };

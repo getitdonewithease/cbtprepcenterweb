@@ -1,6 +1,8 @@
 export { default as SubscriptionPlanPage } from "./ui/SubscriptionPlanPage";
 export { useSubscriptionPlans } from "./hooks/useSubscriptionPlans";
 export { useSubscriptionPayment } from "./hooks/useSubscriptionPayment";
+export { useEntitlements } from "./hooks/useEntitlements";
+export { entitlementsService, describeStandardAllowance, formatResetDay } from "./service/entitlementsService";
 export { subscriptionService } from "./service/subscriptionService";
 export { subscriptionApi } from "./api/subscriptionApi";
 export type {
@@ -11,5 +13,9 @@ export type {
   InitiatePaymentPayload,
   InitiatePaymentApiResponse,
   PlanLimit,
+  Entitlements,
+  EntitlementsState,
+  LimitUsage,
+  StandardTestAllowance,
 } from "./types/subscriptionTypes";
 export type { UseSubscriptionPaymentResult } from "./hooks/useSubscriptionPayment";

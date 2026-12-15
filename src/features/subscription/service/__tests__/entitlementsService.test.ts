@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import type { Entitlements, LimitUsage } from "../../types/subscriptionTypes";
+import { describeStandardAllowance, formatResetDay } from "../entitlementsService";
+
+const usage = (used: number, max: number | null, window: LimitUsage["window"], resetsAt: string | null): LimitUsage => {
+  const remaining = max === null ? null : Math.max(0, max - used);
+  return { used, max, window, resetsAt: resetsAt ? new Date(resetsAt) : null, remaining, isUsedUp: remaining === 0 };
+};
+
+const entitlements = (isPaid: boolean, standardTests: LimitUsage | null): Entitlements => ({
+  planSlug: isPaid ? "scholar" : "free",
+  planName: isPaid ? "Scholar" : "Free",
+  isPaid,
+  periodEnd: null,
+  standardTests,
+  aiMessages: null,
+});
+
+const NEXT_MONDAY = "2026-12-20T23:00:00Z";
+const TONIGHT = "2026-12-15T23:00:00Z";
+
+describe("formatResetDay", () => {
+  it("names the day in Lagos time", () => {
+    // 23:00 UTC on Sunday is Monday 00:00 in Lagos
+    expect(formatResetDay(new Date(NEXT_MONDAY))).toBe("Monday 21 Dec");
+  });
+});
+
+describe("describeStandardAllowance", () => {
+  it("says the free weekly test is ready", () => {
+    expect(describeStandardAllowance(entitlements(false, usage(0, 1, "Week", NEXT_MONDAY)))).toEqual({
+      summary: "Your free standard test for this week is ready.",
+      blockedMessage: null,
+      showUpgrade: false,
+    });
+  });
+
+  it("blocks a free student who used this week's test, says when the next opens, and offers plans", () => {
+    expect(describeStandardAllowance(entitlements(false, usage(1, 1, "Week", NEXT_MONDAY)))).toEqual({
+      summary: null,
+      blockedMessage: "You've used this week's free standard test. Your next one opens Monday 21 Dec.",
+      showUpgrade: true,
+    });
+  });
+
+  it("counts down a paid daily allowance", () => {
+    expect(describeStandardAllowance(entitlements(true, usage(1, 3, "Day", TONIGHT)))?.summary).toBe(
+      "2 of 3 standard tests left today.",
+    );
+  });
+
+  it("blocks a paid student at the daily limit without offering plans", () => {
+    expect(describeStandardAllowance(entitlements(true, usage(3, 3, "Day", TONIGHT)))).toEqual({
+      summary: null,
+      blockedMessage: "You've used today's standard tests. More open tomorrow.",
+      showUpgrade: false,
+    });
+  });
+
+  it("says nothing when the plan has no limit", () => {
+    expect(describeStandardAllowance(entitlements(true, usage(7, null, "Day", TONIGHT)))).toBeNull();
+    expect(describeStandardAllowance(entitlements(true, null))).toBeNull();
+  });
+});

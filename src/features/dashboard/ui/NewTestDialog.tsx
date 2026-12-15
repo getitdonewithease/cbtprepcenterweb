@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { Check } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Slider } from "@/components/ui/slider";
@@ -12,6 +13,7 @@ import {
   PRESSABLE,
   PRIMARY_ACTION,
 } from "@/core/ui/styles";
+import type { StandardTestAllowance } from "@/features/subscription";
 import { PrepareTestPayload, PracticeTestType } from "../types/dashboardTypes";
 
 const MAX_SUBJECTS = 4;
@@ -66,6 +68,8 @@ interface NewTestDialogProps {
   subjects?: string[];
   /** Opened from "Practise <subject>": the custom tab starts with only this subject picked. */
   preselectedSubject?: string | null;
+  /** What the plan has left for standard tests; null while unknown (the API still decides). */
+  standardAllowance?: StandardTestAllowance | null;
 }
 
 export default function NewTestDialog({
@@ -75,6 +79,7 @@ export default function NewTestDialog({
   onStart,
   subjects = [],
   preselectedSubject = null,
+  standardAllowance = null,
 }: NewTestDialogProps) {
   const id = useId();
   // One entry per selected subject; null while its field is empty
@@ -99,9 +104,9 @@ export default function NewTestDialog({
         : `Use ${MIN_QUESTIONS} to ${MAX_QUESTIONS} questions for each subject.`;
 
   const standardProblem =
-    subjects.length === MAX_SUBJECTS
-      ? null
-      : "A standard test needs 4 subjects. Choose yours in Settings.";
+    subjects.length !== MAX_SUBJECTS
+      ? "A standard test needs 4 subjects. Choose yours in Settings."
+      : (standardAllowance?.blockedMessage ?? null);
 
   const toggleSubject = (subject: string) => {
     setQuestionCounts((previous) => {
@@ -318,8 +323,25 @@ export default function NewTestDialog({
               </p>
 
               <div>
-                {standardProblem && (
-                  <p className="mb-2 text-sm text-muted-foreground">{standardProblem}</p>
+                {standardProblem ? (
+                  <p className="mb-2 text-pretty text-sm text-muted-foreground">
+                    {standardProblem}
+                    {standardAllowance?.blockedMessage === standardProblem && standardAllowance.showUpgrade && (
+                      <>
+                        {" "}
+                        <Link
+                          to="/upgrage"
+                          className={cn("font-semibold text-brand-text underline-offset-4 hover:underline", FOCUS_RING)}
+                        >
+                          See plans
+                        </Link>
+                      </>
+                    )}
+                  </p>
+                ) : (
+                  standardAllowance?.summary && (
+                    <p className="mb-2 text-pretty text-sm text-muted-foreground">{standardAllowance.summary}</p>
+                  )
                 )}
                 <button
                   type="button"

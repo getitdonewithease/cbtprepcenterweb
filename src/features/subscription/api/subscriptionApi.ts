@@ -1,8 +1,10 @@
 import api from "@/core/api/httpClient";
 import type {
+  GetEntitlementsApiResponse,
   GetPlansApiResponse,
   InitiatePaymentApiResponse,
   InitiatePaymentPayload,
+  RawEntitlementsDto,
   RawPlanDto,
 } from "../types/subscriptionTypes";
 
@@ -28,5 +30,15 @@ export const subscriptionApi = {
     }
 
     throw new Error(response.data?.message || "Failed to initiate payment");
+  },
+
+  async getEntitlements(): Promise<RawEntitlementsDto> {
+    const response = await api.get<GetEntitlementsApiResponse>("/api/v1/students/me/entitlements");
+
+    if (response.data?.isSuccess && response.data.value) {
+      return response.data.value;
+    }
+
+    throw new Error(response.data?.message || "Failed to fetch entitlements");
   },
 };
