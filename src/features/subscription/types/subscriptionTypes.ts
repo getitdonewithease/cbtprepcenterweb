@@ -122,6 +122,16 @@ export interface Entitlements {
   freeQuestionCounts: Record<string, number> | null;
 }
 
+/** The AI tutor's line: messages left today, or why the student can't send one now. */
+export interface AiMessageAllowance {
+  /** "7 of 10 free AI messages left today."; null when there's no need to say (plenty left on a paid plan). */
+  summary: string | null;
+  /** Set when no message is left today; the message box is disabled. */
+  blockedMessage: string | null;
+  /** Offer the plans page (free students only). */
+  showUpgrade: boolean;
+}
+
 /** On the free plan, custom tests draw from a free set of questions in each subject. */
 export interface FreeQuestionPool {
   /** Most questions a custom test can take per subject (lowercase); a missing subject has none. */

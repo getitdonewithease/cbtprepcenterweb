@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/core/ui/cn";
 import { useThemePreference } from "@/core/theme/useThemePreference";
 import { FOCUS_RING, PRESSABLE, SECONDARY_ACTION } from "@/core/ui/styles";
@@ -20,6 +20,7 @@ import AppSidebar from "./frame/AppSidebar";
 import AppTabBar from "./frame/AppTabBar";
 import AccountMenu from "./frame/AccountMenu";
 import { useAuth } from "@/features/auth";
+import { describeAiAllowance, useEntitlements } from "@/features/subscription";
 import { StudyChatPanel, type ChatHistorySession, type StudyChatMessage } from "./StudyChatPanel";
 import {
   createBackendChatSession,
@@ -31,6 +32,7 @@ import {
   useChatSession,
   useChatStreaming,
   buildQuestionContext,
+  isAiMessageLimitError,
   withQuestionContext,
   type ChatSessionMetadata,
   type TutorQuestion,
@@ -195,6 +197,11 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
   const { signOut } = useAuth();
   const { prepareError, clearPrepareError, preparing, openSetup } = useStartTest();
   const tutorSuggestions = useTutorSuggestions(user?.courses ?? [], isChatOpen);
+  // The plan's daily AI messages: loaded when the tutor opens and refreshed after each message
+  const { state: entitlementsState, refresh: refreshEntitlements } = useEntitlements(isChatOpen);
+  const aiAllowance =
+    entitlementsState.status === "success" ? describeAiAllowance(entitlementsState.entitlements) : null;
+  const isAiBlocked = Boolean(aiAllowance?.blockedMessage);
   const tutorButtonRef = useRef<HTMLButtonElement>(null);
   const mainColumnRef = useRef<HTMLDivElement>(null);
   const chatColumnRef = useRef<HTMLDivElement>(null);
@@ -278,6 +285,9 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
     });
   }, [flushPendingStreamUpdate]);
 
+  // The empty reply shown while waiting; a refused message turns it into the limit note
+  const replyPlaceholderIdRef = useRef<string | null>(null);
+
   const { streamMessage, isStreaming, streamingMessageId, abortStream } = useChatStreaming<{ explanation: string }>({
     conversationId: activeSession?.conversationId ?? null,
     createConversation: createBackendChatSession,
@@ -306,6 +316,8 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
       if (!targetSessionId) {
         return;
       }
+
+      replyPlaceholderIdRef.current = messageId;
 
       appendMessage({
         id: messageId,
@@ -461,8 +473,24 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
       }
 
       await refetchMetadata().catch(() => undefined);
+      void refreshEntitlements();
     } catch (caughtError) {
       if (caughtError instanceof Error && caughtError.name === "AbortError") {
+        return;
+      }
+
+      // The plan's daily limit: the waiting reply becomes a plain note (no retry), and the
+      // allowance reloads so the message box is disabled
+      if (isAiMessageLimitError(caughtError)) {
+        const placeholderId = replyPlaceholderIdRef.current;
+        if (placeholderId) {
+          updateMessage(placeholderId, (message) => ({
+            ...message,
+            id: `limit-${Date.now()}`,
+            content: "This message wasn't sent: you've used today's AI messages.",
+          }), sessionId);
+        }
+        void refreshEntitlements();
         return;
       }
 
@@ -474,7 +502,7 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
     } finally {
       streamTargetSessionIdRef.current = null;
     }
-  }, [appendMessage, chatSessions, getSessionContent, invalidateSessionContent, refetchMetadata, replaceMessages, streamMessage, updateSession]);
+  }, [appendMessage, chatSessions, getSessionContent, invalidateSessionContent, refetchMetadata, refreshEntitlements, replaceMessages, streamMessage, updateMessage, updateSession]);
 
   const sendPromptRef = React.useRef(sendPrompt);
   React.useEffect(() => {
@@ -499,6 +527,14 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
     // A failed send used to show up as a fake tutor reply; it is an error with a retry now
     if (message.id.startsWith("error-")) {
       return <TutorNoAnswer key={message.id} isError onRetry={() => retryBefore(message.id)} />;
+    }
+
+    if (message.id.startsWith("limit-")) {
+      return (
+        <p key={message.id} className="text-pretty text-sm text-muted-foreground">
+          {message.content}
+        </p>
+      );
     }
 
     if (!message.content) {
@@ -528,7 +564,7 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
 
   /** Suggestions and follow-ups go straight to the tutor, like a typed message. */
   const askTutor = (prompt: string) => {
-    if (!activeSession || isStreaming) return;
+    if (!activeSession || isStreaming || isAiBlocked) return;
     setChatInput("");
     void sendPrompt(prompt, activeSession.id, 0);
   };
@@ -537,11 +573,34 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
 
   const lastMessage = activeSessionMessages[activeSessionMessages.length - 1];
   const showWhereNext =
-    !isStreaming && lastMessage?.role === "assistant" && Boolean(lastMessage.content) && !lastMessage.id.startsWith("error-");
+    !isStreaming &&
+    !isAiBlocked &&
+    lastMessage?.role === "assistant" &&
+    Boolean(lastMessage.content) &&
+    !lastMessage.id.startsWith("error-") &&
+    !lastMessage.id.startsWith("limit-");
+
+  const aiNoticeText = aiAllowance?.blockedMessage ?? aiAllowance?.summary ?? null;
+  const aiNotice = aiNoticeText ? (
+    <p aria-live="polite" className="text-pretty text-sm text-muted-foreground">
+      {aiNoticeText}
+      {aiAllowance?.showUpgrade && (
+        <>
+          {" "}
+          <Link
+            to="/upgrage"
+            className={cn("font-semibold text-brand-text underline-offset-4 hover:underline", FOCUS_RING)}
+          >
+            See plans
+          </Link>
+        </>
+      )}
+    </p>
+  ) : undefined;
 
   const handleSendChatMessage = async (mode: 0 | 1 = 0) => {
     const nextMessage = chatInput.trim();
-    if (!nextMessage || !activeSession || isStreaming) {
+    if (!nextMessage || !activeSession || isStreaming || isAiBlocked) {
       return;
     }
 
@@ -863,7 +922,9 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
               onSelectSession={handleSelectChatSession}
               onToggleFullscreen={handleToggleChatFullscreen}
               onClose={handleCloseChat}
-              sendDisabled={isStreaming || historyContentLoading}
+              sendDisabled={isStreaming || historyContentLoading || isAiBlocked}
+              composerDisabled={isAiBlocked}
+              composerNotice={aiNotice}
               isStreaming={isStreaming}
               onStop={abortStream}
               renderMessage={renderMessage}

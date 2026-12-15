@@ -4,6 +4,7 @@ export { useSubscriptionPayment } from "./hooks/useSubscriptionPayment";
 export { useEntitlements } from "./hooks/useEntitlements";
 export {
   entitlementsService,
+  describeAiAllowance,
   describeFreeQuestionPool,
   describeStandardAllowance,
   formatResetDay,
@@ -19,6 +20,7 @@ export type {
   InitiatePaymentApiResponse,
   PlanLimit,
   Entitlements,
+  AiMessageAllowance,
   EntitlementsState,
   FreeQuestionPool,
   LimitUsage,

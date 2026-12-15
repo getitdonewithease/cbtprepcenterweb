@@ -1,6 +1,7 @@
 import { AppError } from "@/core/errors";
 import { subscriptionApi } from "../api/subscriptionApi";
 import type {
+  AiMessageAllowance,
   Entitlements,
   FreeQuestionPool,
   LimitUsage,
@@ -79,6 +80,41 @@ export const describeStandardAllowance = (entitlements: Entitlements): StandardT
       : `${usage.remaining} of ${usage.max} ${tests(usage.max)} left ${WINDOW_PHRASE[usage.window]}.`;
 
   return { summary: summary.replace(/\s+\./, "."), blockedMessage: null, showUpgrade: false };
+};
+
+/** Paid plans only hear about the AI allowance when this few messages are left. */
+const PAID_AI_WARNING_AT = 10;
+
+const messages = (count: number) => `AI message${count === 1 ? "" : "s"}`;
+
+/** Turns the plan's AI usage into the tutor's line. */
+export const describeAiAllowance = (entitlements: Entitlements): AiMessageAllowance | null => {
+  const usage = entitlements.aiMessages;
+  if (!usage || usage.max === null || usage.remaining === null) return null;
+
+  const free = entitlements.isPaid ? "" : "free ";
+  const today = WINDOW_PHRASE[usage.window];
+
+  if (usage.isUsedUp) {
+    const when =
+      usage.window === "Day"
+        ? "More open tomorrow."
+        : usage.resetsAt
+          ? `More open ${formatResetDay(usage.resetsAt)}.`
+          : "";
+    return {
+      summary: null,
+      blockedMessage: `You've used ${WINDOW_POSSESSIVE[usage.window]} ${free}${messages(usage.max)}. ${when}`.trim(),
+      showUpgrade: !entitlements.isPaid,
+    };
+  }
+
+  const worthSaying = !entitlements.isPaid || usage.remaining <= PAID_AI_WARNING_AT;
+  return {
+    summary: worthSaying ? `${usage.remaining} of ${usage.max} ${free}${messages(usage.max)} left ${today}`.trim() + "." : null,
+    blockedMessage: null,
+    showUpgrade: false,
+  };
 };
 
 /** The free plan's custom-test question set; null when custom tests can use every question. */

@@ -35,6 +35,10 @@ interface StudyChatPanelProps {
   messageListFooter?: React.ReactNode;
   /** Placeholder for the message box. */
   composerPlaceholder?: string;
+  /** A line inside the message box, above where the student types (the plan's AI allowance). */
+  composerNotice?: React.ReactNode;
+  /** No message can be sent at all (the plan's AI messages are used up). */
+  composerDisabled?: boolean;
 }
 
 /** The AI tutor in the app frame: the shared chat panel with the frame's message box. */
@@ -43,12 +47,22 @@ export const StudyChatPanel = ({
   isStreaming = false,
   onStop,
   composerPlaceholder,
+  composerNotice,
+  composerDisabled = false,
   ...panelProps
 }: StudyChatPanelProps) => (
   <ChatPanelBase
     {...panelProps}
     renderComposer={(composerProps) => (
-      <ChatInputBar {...composerProps} placeholder={composerPlaceholder} sendDisabled={sendDisabled} isStreaming={isStreaming} onStop={onStop} />
+      <ChatInputBar
+        {...composerProps}
+        placeholder={composerPlaceholder}
+        sendDisabled={sendDisabled}
+        disabled={composerDisabled}
+        isStreaming={isStreaming}
+        onStop={onStop}
+        headerSlot={composerNotice}
+      />
     )}
   />
 );

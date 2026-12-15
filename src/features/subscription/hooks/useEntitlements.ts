@@ -5,7 +5,7 @@ import type { EntitlementsState } from "../types/subscriptionTypes";
 
 /**
  * Loads what the student's plan allows. Loads each time `enabled` turns true (for example when
- * a dialog opens), so counts are fresh after a test starts.
+ * a dialog opens), so counts are fresh after a test starts; `refresh` reloads on demand.
  */
 export const useEntitlements = (enabled = true) => {
   const [state, setState] = useState<EntitlementsState>({ status: "loading" });
@@ -13,7 +13,8 @@ export const useEntitlements = (enabled = true) => {
 
   const load = useCallback(async () => {
     const requestId = ++latestRequest.current;
-    setState({ status: "loading" });
+    // A refresh keeps the last answer on screen until the new one arrives, so lines don't flicker
+    setState((previous) => (previous.status === "success" ? previous : { status: "loading" }));
     try {
       const entitlements = await entitlementsService.getEntitlements();
       if (requestId === latestRequest.current) setState({ status: "success", entitlements });

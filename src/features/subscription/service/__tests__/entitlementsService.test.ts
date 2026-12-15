@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { Entitlements, LimitUsage } from "../../types/subscriptionTypes";
-import { describeFreeQuestionPool, describeStandardAllowance, formatResetDay } from "../entitlementsService";
+import {
+  describeAiAllowance,
+  describeFreeQuestionPool,
+  describeStandardAllowance,
+  formatResetDay,
+} from "../entitlementsService";
 
 const usage = (used: number, max: number | null, window: LimitUsage["window"], resetsAt: string | null): LimitUsage => {
   const remaining = max === null ? null : Math.max(0, max - used);
@@ -11,13 +16,14 @@ const entitlements = (
   isPaid: boolean,
   standardTests: LimitUsage | null,
   freeQuestionCounts: Record<string, number> | null = null,
+  aiMessages: LimitUsage | null = null,
 ): Entitlements => ({
   planSlug: isPaid ? "scholar" : "free",
   planName: isPaid ? "Scholar" : "Free",
   isPaid,
   periodEnd: null,
   standardTests,
-  aiMessages: null,
+  aiMessages,
   freeQuestionCounts,
 });
 
@@ -78,5 +84,43 @@ describe("describeFreeQuestionPool", () => {
 
   it("has no free set on a paid plan", () => {
     expect(describeFreeQuestionPool(entitlements(true, null, null))).toBeNull();
+  });
+});
+
+describe("describeAiAllowance", () => {
+  const withAi = (isPaid: boolean, ai: LimitUsage) => entitlements(isPaid, null, null, ai);
+
+  it("tells a free student how many messages are left today", () => {
+    expect(describeAiAllowance(withAi(false, usage(3, 10, "Day", TONIGHT)))).toEqual({
+      summary: "7 of 10 free AI messages left today.",
+      blockedMessage: null,
+      showUpgrade: false,
+    });
+  });
+
+  it("blocks a free student at the limit and offers plans", () => {
+    expect(describeAiAllowance(withAi(false, usage(10, 10, "Day", TONIGHT)))).toEqual({
+      summary: null,
+      blockedMessage: "You've used today's free AI messages. More open tomorrow.",
+      showUpgrade: true,
+    });
+  });
+
+  it("says nothing to a paid student with plenty left", () => {
+    expect(describeAiAllowance(withAi(true, usage(20, 100, "Day", TONIGHT)))?.summary).toBeNull();
+  });
+
+  it("warns a paid student when few are left", () => {
+    expect(describeAiAllowance(withAi(true, usage(95, 100, "Day", TONIGHT)))?.summary).toBe(
+      "5 of 100 AI messages left today.",
+    );
+  });
+
+  it("blocks a paid student at the limit without offering plans", () => {
+    expect(describeAiAllowance(withAi(true, usage(100, 100, "Day", TONIGHT)))).toEqual({
+      summary: null,
+      blockedMessage: "You've used today's AI messages. More open tomorrow.",
+      showUpgrade: false,
+    });
   });
 });
