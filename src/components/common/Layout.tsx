@@ -20,7 +20,7 @@ import AppSidebar from "./frame/AppSidebar";
 import AppTabBar from "./frame/AppTabBar";
 import AccountMenu from "./frame/AccountMenu";
 import { useAuth } from "@/features/auth";
-import { describeAiAllowance, useEntitlements } from "@/features/subscription";
+import { describeAiAllowance, describePlan, useEntitlements } from "@/features/subscription";
 import { StudyChatPanel, type ChatHistorySession, type StudyChatMessage } from "./StudyChatPanel";
 import {
   createBackendChatSession,
@@ -197,8 +197,12 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
   const { signOut } = useAuth();
   const { prepareError, clearPrepareError, preparing, openSetup } = useStartTest();
   const tutorSuggestions = useTutorSuggestions(user?.courses ?? [], isChatOpen);
-  // The plan's daily AI messages: loaded when the tutor opens and refreshed after each message
-  const { state: entitlementsState, refresh: refreshEntitlements } = useEntitlements(isChatOpen);
+  // The plan (account menu) and its daily AI messages: loaded with the page, again when the tutor
+  // opens, and after each message
+  const { state: entitlementsState, refresh: refreshEntitlements } = useEntitlements();
+  useEffect(() => {
+    if (isChatOpen) void refreshEntitlements();
+  }, [isChatOpen, refreshEntitlements]);
   const aiAllowance =
     entitlementsState.status === "success" ? describeAiAllowance(entitlementsState.entitlements) : null;
   const isAiBlocked = Boolean(aiAllowance?.blockedMessage);
@@ -206,12 +210,12 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
   const mainColumnRef = useRef<HTMLDivElement>(null);
   const chatColumnRef = useRef<HTMLDivElement>(null);
 
-  const isPaidUser = Boolean(
-    user && (
-      user.isPremium ||
-      (user.planName && user.planName.trim().toLowerCase() !== "free")
-    )
-  );
+  // The API's plan wins: the profile's plan name can lag a day behind an ended plan
+  const isPaidUser =
+    entitlementsState.status === "success"
+      ? entitlementsState.entitlements.isPaid
+      : Boolean(user && (user.isPremium || (user.planName && user.planName.trim().toLowerCase() !== "free")));
+  const planLine = entitlementsState.status === "success" ? describePlan(entitlementsState.entitlements) : undefined;
 
   const historyAdapter = React.useMemo(() => ({
     fetchSessions: async (): Promise<ChatSessionMetadata[]> => {
@@ -588,7 +592,7 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
         <>
           {" "}
           <Link
-            to="/upgrage"
+            to="/upgrade"
             className={cn("font-semibold text-brand-text underline-offset-4 hover:underline", FOCUS_RING)}
           >
             See plans
@@ -805,6 +809,7 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
       isLoading={userLoading}
       hasError={Boolean(userError)}
       isPaid={isPaidUser}
+      planLine={planLine}
       onSignOut={() => void handleLogout()}
       variant={variant}
       side={side}

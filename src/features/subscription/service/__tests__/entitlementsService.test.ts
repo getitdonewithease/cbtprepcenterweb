@@ -3,7 +3,9 @@ import type { Entitlements, LimitUsage } from "../../types/subscriptionTypes";
 import {
   describeAiAllowance,
   describeFreeQuestionPool,
+  describePlan,
   describeStandardAllowance,
+  formatPlanName,
   formatResetDay,
 } from "../entitlementsService";
 
@@ -122,5 +124,27 @@ describe("describeAiAllowance", () => {
       blockedMessage: "You've used today's AI messages. More open tomorrow.",
       showUpgrade: false,
     });
+  });
+});
+
+describe("describePlan", () => {
+  it("names a paid plan and the day it ends, in Lagos time", () => {
+    // 23:30 UTC on 13 Jan is already 14 Jan in Lagos
+    const plan = { ...entitlements(true, null), periodEnd: new Date("2027-01-13T23:30:00Z") };
+    expect(describePlan(plan)).toBe("Scholar · ends 14 Jan");
+  });
+
+  it("names the free plan with no end", () => {
+    expect(describePlan(entitlements(false, null))).toBe("Free");
+  });
+
+  it("leaves out the end when a paid plan has none", () => {
+    expect(describePlan(entitlements(true, null))).toBe("Scholar");
+  });
+});
+
+describe("formatPlanName", () => {
+  it("drops a trailing 'plan' and uses sentence case", () => {
+    expect(formatPlanName("SCHOLAR Plan ")).toBe("Scholar");
   });
 });

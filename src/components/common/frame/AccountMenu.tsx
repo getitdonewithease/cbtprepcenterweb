@@ -13,10 +13,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { UserProfile } from "@/features/dashboard";
+import { formatPlanName } from "@/features/subscription";
 
 /**
- * The account menu: Settings, plans (every plan: Upgrade on Free, Change plan on a paid one) and
- * Sign out. The plans item is disabled ("Coming soon") for now, so nobody reaches the plans page. The trigger is a real
+ * The account menu: Settings, "Upgrade plan" (the same on every plan) and Sign out. The trigger is a real
  * button, so the keyboard can open it (it was a div before, which locked keyboard users
  * out of signing out).
  */
@@ -26,6 +26,8 @@ interface AccountMenuProps {
   isLoading: boolean;
   hasError: boolean;
   isPaid: boolean;
+  /** The plan line from the API ("Scholar · ends 14 Jan"); until it loads, the profile's plan name is shown. */
+  planLine?: string;
   onSignOut: () => void;
   /** "full": avatar, name and plan (open sidebar). "avatar": avatar only (rail, phone bar). */
   variant: "full" | "avatar";
@@ -36,11 +38,8 @@ interface AccountMenuProps {
 const firstName = (user: UserProfile) => user.firstName?.trim().split(/\s+/)[0] || user.email || "You";
 const initial = (user: UserProfile) => (user.firstName?.trim()[0] || user.email?.[0] || "U").toUpperCase();
 const fullName = (user: UserProfile) => [user.firstName, user.lastName].map((p) => p?.trim()).filter(Boolean).join(" ") || user.email || "You";
-/** The plan's own name, "Scholar" or "Free": sentence case, without a trailing "plan". */
-const planLabel = (user: UserProfile, isPaid: boolean) => {
-  const name = (user.planName || (isPaid ? "Premium" : "Free")).trim().replace(/\s*plan$/i, "");
-  return `${name.charAt(0).toUpperCase()}${name.slice(1).toLowerCase()}`;
-};
+/** The profile's plan name, shown until the API's plan line arrives. */
+const profilePlanName = (user: UserProfile, isPaid: boolean) => formatPlanName(user.planName || (isPaid ? "Paid" : "Free"));
 
 /** The paid ring only where the plan isn't written next to it (rail and phone bar). */
 const Avatar = ({ user, isPaid, showPlanRing }: { user: UserProfile; isPaid: boolean; showPlanRing: boolean }) => (
@@ -56,7 +55,7 @@ const Avatar = ({ user, isPaid, showPlanRing }: { user: UserProfile; isPaid: boo
   </span>
 );
 
-const AccountMenu = ({ user, isLoading, hasError, isPaid, onSignOut, variant, side = "top" }: AccountMenuProps) => {
+const AccountMenu = ({ user, isLoading, hasError, isPaid, planLine, onSignOut, variant, side = "top" }: AccountMenuProps) => {
   const location = useLocation();
   const triggerRef = useRef<HTMLButtonElement>(null);
   if (isLoading) {
@@ -76,11 +75,13 @@ const AccountMenu = ({ user, isLoading, hasError, isPaid, onSignOut, variant, si
     );
   }
 
+  const planLabel = planLine ?? profilePlanName(user, isPaid);
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         ref={triggerRef}
-        aria-label={`Account: ${firstName(user)}, ${planLabel(user, isPaid)}`}
+        aria-label={`Account: ${firstName(user)}, ${planLabel}`}
         className={cn(
           "flex min-h-11 items-center gap-3 rounded-xl text-left hover:bg-muted",
           variant === "full" ? "w-full px-2 py-1.5" : "min-w-11 justify-center",
@@ -93,7 +94,7 @@ const AccountMenu = ({ user, isLoading, hasError, isPaid, onSignOut, variant, si
           <>
             <span className="min-w-0 flex-1" aria-hidden="true">
               <span className="block truncate text-sm font-semibold">{firstName(user)}</span>
-              <span className="block truncate text-xs text-muted-foreground">{planLabel(user, isPaid)}</span>
+              <span className="block truncate text-xs text-muted-foreground">{planLabel}</span>
             </span>
             <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           </>
@@ -110,7 +111,7 @@ const AccountMenu = ({ user, isLoading, hasError, isPaid, onSignOut, variant, si
           {/* The full name here; the button keeps it short */}
           <span className="block truncate text-sm font-semibold">{fullName(user)}</span>
           {user.email && <span className="block truncate text-xs text-muted-foreground">{user.email}</span>}
-          <span className="mt-0.5 block text-xs text-muted-foreground">{planLabel(user, isPaid)}</span>
+          <span className="mt-0.5 block text-xs text-muted-foreground">{planLabel}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild className="min-h-11 cursor-pointer gap-2">
@@ -119,12 +120,11 @@ const AccountMenu = ({ user, isLoading, hasError, isPaid, onSignOut, variant, si
             Settings
           </Link>
         </DropdownMenuItem>
-        {/* Plans are switched off until there is a real paid offer to move to; restore the
-            <Link to="/upgrage"> here when there is */}
-        <DropdownMenuItem disabled className="min-h-11 gap-2">
-          <Crown className="h-4 w-4" aria-hidden="true" />
-          <span className="flex-1">{isPaid ? "Change plan" : "Upgrade to Premium"}</span>
-          <span className="text-xs text-muted-foreground">Coming soon</span>
+        <DropdownMenuItem asChild className="min-h-11 cursor-pointer gap-2">
+          <Link to="/upgrade">
+            <Crown className="h-4 w-4 text-brand-text" aria-hidden="true" />
+            Upgrade plan
+          </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         {/* Signing out is undone by signing in: no alarm red */}

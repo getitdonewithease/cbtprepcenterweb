@@ -37,7 +37,7 @@ const SUBMIT_CLASS = cn(
 );
 
 const SeePlansLink = () => (
-  <Link to="/upgrage" className={cn("font-semibold text-brand-text underline-offset-4 hover:underline", FOCUS_RING)}>
+  <Link to="/upgrade" className={cn("font-semibold text-brand-text underline-offset-4 hover:underline", FOCUS_RING)}>
     See plans
   </Link>
 );

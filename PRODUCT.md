@@ -31,7 +31,7 @@ Fasiti's distinctive claims, in the owner's order of priority:
 - Candidates pick an exam, choose exactly 4 subjects (UTME), and set a target score (100 to 400, default 250).
 - Core loop: timed practice test → submission → summary → question-by-question review with AI explanations → saved questions and recommendations → next test.
 - Supporting rituals: daily challenge, test history, leaderboard, subscription upgrade.
-- Routes: `/`, `/signin`, `/signup`, `/complete-profile`, `/dashboard`, `/subjects`, `/resources`, `/practice/test/:id`, `/practice/summary/:id`, `/practice/review/:id`, `/saved-questions`, `/daily-challenge/:date`, `/test-history`, `/leaderboard`, `/settings`, `/upgrage`.
+- Routes: `/`, `/signin`, `/signup`, `/complete-profile`, `/dashboard`, `/subjects`, `/resources`, `/practice/test/:id`, `/practice/summary/:id`, `/practice/review/:id`, `/saved-questions`, `/daily-challenge/:date`, `/test-history`, `/leaderboard`, `/settings`, `/upgrade` (`/upgrage` redirects to it).
 
 ## Capabilities and Constraints
 

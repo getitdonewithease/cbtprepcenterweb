@@ -6,7 +6,9 @@ export {
   entitlementsService,
   describeAiAllowance,
   describeFreeQuestionPool,
+  describePlan,
   describeStandardAllowance,
+  formatPlanName,
   formatResetDay,
 } from "./service/entitlementsService";
 export { subscriptionService } from "./service/subscriptionService";
