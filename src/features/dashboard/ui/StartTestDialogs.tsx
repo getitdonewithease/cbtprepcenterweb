@@ -13,6 +13,7 @@ import {
   PRESSABLE,
   PRIMARY_ACTION,
 } from "@/core/ui/styles";
+import { describeFreeQuestionPool, describeStandardAllowance, useEntitlements } from "@/features/subscription";
 import { useStartTest } from "../contexts/StartTestContext";
 import { useUserContext } from "../contexts/UserContext";
 import NewTestDialog from "./NewTestDialog";
@@ -44,6 +45,12 @@ const StartTestDialogs = () => {
     returnFocus,
   } = useStartTest();
 
+  // Reloaded each time the dialog opens, so the count includes a test just started
+  const { state: entitlementsState } = useEntitlements(isSetupOpen);
+  const entitlements = entitlementsState.status === "success" ? entitlementsState.entitlements : null;
+  const standardAllowance = entitlements ? describeStandardAllowance(entitlements) : null;
+  const freeQuestionPool = entitlements ? describeFreeQuestionPool(entitlements) : null;
+
   const handleCloseAutoFocus = (event: Event) => {
     event.preventDefault();
     returnFocus();
@@ -62,6 +69,8 @@ const StartTestDialogs = () => {
         onStart={startPreparing}
         subjects={user?.courses ?? []}
         preselectedSubject={setupSubject}
+        standardAllowance={standardAllowance}
+        freeQuestionPool={freeQuestionPool}
       />
 
       <Dialog open={preparing && isProgressOpen} onOpenChange={setProgressOpen}>

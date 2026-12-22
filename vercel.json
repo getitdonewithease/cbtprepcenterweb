@@ -1,7 +1,7 @@
 {
   "redirects": [
     {
-      "source": "/:page(signin|signup|forgot-password|confirm-email|complete-profile|dashboard|history|test-history|subjects|resources|settings|upgrage|leaderboard|practice|submission-success|saved-questions|daily-challenge|organization-invitations)/:rest*",
+      "source": "/:page(signin|signup|forgot-password|confirm-email|complete-profile|dashboard|history|test-history|subjects|resources|settings|upgrade|upgrage|leaderboard|practice|submission-success|saved-questions|daily-challenge|organization-invitations)/:rest*",
       "has": [{ "type": "host", "value": "fasiti.io" }],
       "destination": "https://app.fasiti.io/:page/:rest*",
       "permanent": true

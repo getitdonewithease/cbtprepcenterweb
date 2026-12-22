@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Routes, Route, useLocation, type Location } from "react-router-dom";
+import { Navigate, Routes, Route, useLocation, type Location } from "react-router-dom";
 import Subjects from "./components/Subjects";
 import Resources from "./components/Resources";
 import { LeaderboardTable } from "@/features/leaderboard/ui/LeaderboardTable";
@@ -46,7 +46,9 @@ function App() {
         <Route path="/resources" element={<RequireAuth><UserProvider><Resources /></UserProvider></RequireAuth>} />
         {/* Opened directly (typed, refreshed, shared): the dialog over the dashboard */}
         <Route path="/settings/:section?" element={<RequireAuth><UserProvider><DashboardPage /><SettingsDialog /></UserProvider></RequireAuth>} />
-        <Route path="/upgrage" element={<RequireAuth><UserProvider><SubscriptionPlanPage /></UserProvider></RequireAuth>} />
+        <Route path="/upgrade" element={<RequireAuth><UserProvider><SubscriptionPlanPage /></UserProvider></RequireAuth>} />
+        {/* The old, misspelt address: links and bookmarks to it still work */}
+        <Route path="/upgrage" element={<Navigate to="/upgrade" replace />} />
         <Route path="/test-history" element={<RequireAuth><UserProvider><TestHistoryPage /></UserProvider></RequireAuth>} />
         {/* <Route path="/leaderboard" element={<RequireAuth><UserProvider><LeaderboardPage /></UserProvider></RequireAuth>} /> */}
         <Route path="/practice/summary/:cbtSessionId" element={<RequireAuth><UserProvider><TestSummaryPage /></UserProvider></RequireAuth>} />

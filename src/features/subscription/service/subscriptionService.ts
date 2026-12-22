@@ -1,5 +1,5 @@
 import { subscriptionApi } from "../api/subscriptionApi";
-import type { PlanLimit, RawPlanDto, SubscriptionPlan } from "../types/subscriptionTypes";
+import type { PlanLimit, RawPlanDto, RawPlanLimitDto, SubscriptionPlan } from "../types/subscriptionTypes";
 
 /** What the backend gives for one payment: a plan for its interval in days, then it ends (nothing renews). */
 const INTERVAL_DAYS: Record<string, number> = { monthly: 30, yearly: 365 };
@@ -7,17 +7,37 @@ const daysOf = (interval?: string) => INTERVAL_DAYS[(interval ?? "").trim().toLo
 
 const formatPlanPrice = (price: number): string => `₦${price.toLocaleString("en-NG")}`;
 
-/** The limits the page shows, in this order; -1 from the API means no limit. */
+/** The limits the page shows, in this order. */
 const LIMIT_LABELS: Array<[key: string, label: string]> = [
-  ["ai_explanation_limit", "AI explanations"],
-  ["daily_practice_limit", "Daily practice"],
-  ["saved_questions_limit", "Saved questions"],
+  ["standard_tests", "Standard practice tests"],
+  ["ai_messages", "AI tutor messages"],
+  ["saved_questions", "Saved questions"],
 ];
 
-const limitsOf = (raw: RawPlanDto): PlanLimit[] =>
-  LIMIT_LABELS.filter(([key]) => typeof raw.limits?.[key] === "number").map(([key, label]) => {
-    const n = raw.limits?.[key] ?? 0;
-    return { label, value: n < 0 ? "No limit" : n.toLocaleString("en-NG") };
+const WINDOW_SUFFIX: Record<RawPlanLimitDto["window"], string> = {
+  Day: " a day",
+  Week: " a week",
+  Month: " a month",
+  Total: "",
+};
+
+const isPlanLimit = (value: unknown): value is RawPlanLimitDto =>
+  typeof value === "object" &&
+  value !== null &&
+  "window" in value &&
+  typeof value.window === "string" &&
+  value.window in WINDOW_SUFFIX &&
+  "max" in value &&
+  (value.max === null || typeof value.max === "number");
+
+/** "1 a week", "100 a day", "25", or "No limit" when the plan sets no maximum. */
+export const formatPlanLimit = ({ max, window }: RawPlanLimitDto): string =>
+  max === null ? "No limit" : `${max.toLocaleString("en-NG")}${WINDOW_SUFFIX[window]}`;
+
+export const limitsOf = (raw: Pick<RawPlanDto, "limits">): PlanLimit[] =>
+  LIMIT_LABELS.flatMap(([key, label]) => {
+    const limit = raw.limits?.[key];
+    return isPlanLimit(limit) ? [{ label, value: formatPlanLimit(limit) }] : [];
   });
 
 const norm = (text: string) => text.trim().toLowerCase();

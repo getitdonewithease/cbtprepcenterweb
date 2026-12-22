@@ -41,20 +41,39 @@ describe("prepareTestService", () => {
     );
   });
 
-  it.each([
-    ["01:12:33.1234567", "1 hour 13 minutes"],
-    ["01:00:00", "1 hour"],
-    ["01:59:30", "2 hours"],
-    ["00:00:20.5", "1 minute"],
-  ])("turns a wait of %s into plain time", async (wait, expected) => {
+  it("explains the plan's standard test limit with the day it resets", async () => {
     const message = await messageFor(
-      apiFailure(
-        `Cannot take Standard Practice Test Now. Wait for ${wait} or Go Premium. You can keep taking Custom Test for the mian time`,
+      new DomainError(
+        "Plan.StandardTestLimitReached",
+        { "Plan.StandardTestLimitReached": ["Standard test limit reached. It resets at 2026-12-20T23:00:00Z."] },
+        { statusCode: 403 },
       ),
     );
     expect(message).toBe(
-      `You can take your next standard test in ${expected}. You can take a custom test now.`,
+      "You've used your standard tests for now. Your next one opens Monday 21 Dec. You can take a custom test now.",
     );
+  });
+
+  it("explains the limit without a day when the API gives no reset time", async () => {
+    const message = await messageFor(
+      new DomainError(
+        "Plan.StandardTestLimitReached",
+        { "Plan.StandardTestLimitReached": ["Standard test limit reached."] },
+        { statusCode: 403 },
+      ),
+    );
+    expect(message).toBe("You've used your standard tests for now. You can take a custom test now.");
+  });
+
+  it("explains a subject with no free questions", async () => {
+    const message = await messageFor(
+      new DomainError(
+        "Subject.NoFreeQuestions",
+        { "Subject.NoFreeQuestions": ["There are no free practice questions for biology yet."] },
+        { statusCode: 404 },
+      ),
+    );
+    expect(message).toBe("One of your subjects has no free questions yet. Remove it from the test, then try again.");
   });
 
   it("reads validation messages from the error values", async () => {

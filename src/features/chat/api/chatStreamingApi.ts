@@ -1,5 +1,11 @@
-import { getErrorMessage } from "@/core/errors";
+import { AppError, getErrorMessage } from "@/core/errors";
 import type { StreamChatApiRequest, StreamChatApiResponse } from "../types/chatStreamingTypes";
+
+/** AppError code when the plan's daily AI message limit is reached (API code Plan.AiMessageLimitReached). */
+export const AI_MESSAGE_LIMIT_CODE = "AI_MESSAGE_LIMIT_REACHED";
+
+export const isAiMessageLimitError = (error: unknown): error is AppError =>
+  error instanceof AppError && error.code === AI_MESSAGE_LIMIT_CODE;
 
 export const streamChatApiResponse = async ({
   prompt,
@@ -28,6 +34,11 @@ export const streamChatApiResponse = async ({
     });
 
     if (!response.ok) {
+      // The limit is refused before the stream starts, as a normal JSON problem
+      const body = await response.text().catch(() => "");
+      if (response.status === 403 && body.includes("Plan.AiMessageLimitReached")) {
+        throw new AppError("You've used today's AI messages.", AI_MESSAGE_LIMIT_CODE, { statusCode: 403 });
+      }
       throw new Error(`HTTP error! status: ${response.status}`);
     }
 
@@ -99,7 +110,7 @@ export const streamChatApiResponse = async ({
       conversationId: chatId,
     };
   } catch (error: unknown) {
-    if (error instanceof Error && error.name === "AbortError") {
+    if ((error instanceof Error && error.name === "AbortError") || isAiMessageLimitError(error)) {
       throw error;
     }
     throw new Error(getErrorMessage(error, "Failed to stream AI response."));

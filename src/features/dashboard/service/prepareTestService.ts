@@ -1,27 +1,16 @@
 import { AppError, DomainError } from "@/core/errors";
+import { formatResetDay } from "@/features/subscription";
 import { prepareTest as requestPreparedTest } from "../api/dashboardApi";
 import type { PrepareTestPayload } from "../types/dashboardTypes";
 
 const FALLBACK = "We couldn't prepare your questions. Please try again.";
+const STANDARD_LIMIT_CODE = "Plan.StandardTestLimitReached";
+const NO_FREE_QUESTIONS_CODE = "Subject.NoFreeQuestions";
 const OFFLINE = "We couldn't reach Fasiti. Check your connection, then try again.";
 
-const plural = (count: number, unit: string) => `${count} ${unit}${count === 1 ? "" : "s"}`;
-
-/** "01:12:33.1234567" becomes "1 hour 13 minutes"; always rounds up. */
-const describeWait = (hours: string, minutes: string, seconds: string) => {
-  const total = Math.max(
-    1,
-    Number(hours) * 60 + Number(minutes) + (Number(seconds) > 0 ? 1 : 0),
-  );
-  const h = Math.floor(total / 60);
-  const m = total % 60;
-
-  return [h > 0 && plural(h, "hour"), m > 0 && plural(m, "minute")].filter(Boolean).join(" ");
-};
-
 /**
- * The API has no machine-readable error codes: its English sentence arrives as either the
- * key or the value of `errors`. Known sentences become our own copy; nothing else is shown.
+ * Most API errors have no machine-readable code: their English sentence arrives as either the
+ * key or the value of `errors`. Known codes and sentences become our own copy; nothing else is shown.
  */
 const toStudentMessage = (error: unknown): string => {
   if (!(error instanceof AppError)) return FALLBACK;
@@ -37,9 +26,17 @@ const toStudentMessage = (error: unknown): string => {
     return "You already have a test in progress. Finish or cancel it in Test History, then start a new one.";
   }
 
-  const wait = reported.match(/Wait for (\d\d):(\d\d):(\d\d(?:\.\d+)?)/i);
-  if (wait) {
-    return `You can take your next standard test in ${describeWait(wait[1], wait[2], wait[3])}. You can take a custom test now.`;
+  // The plan's standard-test limit: the API sends this code with the reset time in its sentence
+  if (reported.includes(STANDARD_LIMIT_CODE)) {
+    const resetsAt = reported.match(/resets at (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)/i);
+    return resetsAt
+      ? `You've used your standard tests for now. Your next one opens ${formatResetDay(new Date(resetsAt[1]))}. You can take a custom test now.`
+      : "You've used your standard tests for now. You can take a custom test now.";
+  }
+
+  // A free-plan custom test asked for a subject whose free set is empty
+  if (reported.includes(NO_FREE_QUESTIONS_CODE)) {
+    return "One of your subjects has no free questions yet. Remove it from the test, then try again.";
   }
 
   if (/consists of 4 subjects/i.test(reported)) {
