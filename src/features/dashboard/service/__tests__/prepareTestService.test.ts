@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AppError, DomainError, ServerError } from "@/core/errors";
 import { prepareTest as prepareTestRequest } from "../../api/dashboardApi";
 import { PracticeTestType } from "../../types/dashboardTypes";
-import { prepareTest } from "../prepareTestService";
+import { prepareTest, STANDARD_TEST_LIMIT_CODE } from "../prepareTestService";
 
 vi.mock("../../api/dashboardApi", () => ({ prepareTest: vi.fn() }));
 
@@ -97,5 +97,23 @@ describe("prepareTestService", () => {
     new Error("Cannot read properties of undefined"),
   ])("never passes unknown backend text through: %s", async (error) => {
     expect(await messageFor(error)).toBe("We couldn't prepare your questions. Please try again.");
+  });
+
+  it("marks the standard test limit so the upgrade modal opens instead of an error", async () => {
+    request.mockRejectedValueOnce(
+      new DomainError(
+        "Plan.StandardTestLimitReached",
+        { "Plan.StandardTestLimitReached": ["Standard test limit reached."] },
+        { statusCode: 403 },
+      ),
+    );
+    const caught = (await prepareTest(options).catch((e: unknown) => e)) as AppError;
+    expect(caught.code).toBe(STANDARD_TEST_LIMIT_CODE);
+  });
+
+  it("leaves other failures as plain errors", async () => {
+    request.mockRejectedValueOnce(apiFailure("Something else went wrong"));
+    const caught = (await prepareTest(options).catch((e: unknown) => e)) as AppError;
+    expect(caught.code).toBe("PREPARE_TEST_FAILED");
   });
 });

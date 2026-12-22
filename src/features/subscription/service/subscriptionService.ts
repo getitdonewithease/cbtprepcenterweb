@@ -1,5 +1,5 @@
 import { subscriptionApi } from "../api/subscriptionApi";
-import type { PlanLimit, RawPlanDto, RawPlanLimitDto, SubscriptionPlan } from "../types/subscriptionTypes";
+import type { PlanLimit, PlanOfferLines, RawPlanDto, RawPlanLimitDto, SubscriptionPlan } from "../types/subscriptionTypes";
 
 /** What the backend gives for one payment: a plan for its interval in days, then it ends (nothing renews). */
 const INTERVAL_DAYS: Record<string, number> = { monthly: 30, yearly: 365 };
@@ -39,6 +39,28 @@ export const limitsOf = (raw: Pick<RawPlanDto, "limits">): PlanLimit[] =>
     const limit = raw.limits?.[key];
     return isPlanLimit(limit) ? [{ label, value: formatPlanLimit(limit) }] : [];
   });
+
+const plural = (count: number, word: string) => `${count.toLocaleString("en-NG")} ${word}${count === 1 ? "" : "s"}`;
+
+/** One sentence per limit: "3 standard practice tests a day", "Unlimited AI tutor messages", "Up to 500 saved questions". */
+export const offerLinesOf = (raw: Pick<RawPlanDto, "limits" | "customQuestionPool">): PlanOfferLines => {
+  const limit = (key: string) => {
+    const value = raw.limits?.[key];
+    return isPlanLimit(value) ? value : null;
+  };
+  const counted = (key: string, word: string) => {
+    const value = limit(key);
+    if (!value) return null;
+    return value.max === null ? `Unlimited ${word}s` : `${plural(value.max, word)}${WINDOW_SUFFIX[value.window]}`;
+  };
+  const saved = limit("saved_questions");
+  return {
+    standard: counted("standard_tests", "standard practice test"),
+    ai: counted("ai_messages", "AI tutor message"),
+    custom: raw.customQuestionPool?.toLowerCase() === "all" ? "Custom tests from the whole question bank" : null,
+    saved: saved ? (saved.max === null ? "Unlimited saved questions" : `Up to ${plural(saved.max, "saved question")}`) : null,
+  };
+};
 
 const norm = (text: string) => text.trim().toLowerCase();
 
@@ -85,6 +107,7 @@ const transformPlans = (rawPlans: RawPlanDto[], activePlanName?: string): Subscr
       highlighted: rawPlan.slug?.toLowerCase() === "scholar" || index === 1,
       includedLabel: index === 0 ? null : `Everything in ${rawPlans[index - 1].name}, plus:`,
       limits: limitsOf(rawPlan),
+      offerLines: offerLinesOf(rawPlan),
       features,
     };
   });

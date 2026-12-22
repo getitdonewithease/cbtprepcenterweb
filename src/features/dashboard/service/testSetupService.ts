@@ -1,0 +1,57 @@
+import { PracticeTestType, type PrepareTestPayload } from "../types/dashboardTypes";
+
+/** Subjects as the student reads them: "english" → "Use of English", others capitalised. */
+export const subjectLabel = (key: string): string =>
+  key.toLowerCase() === "english" ? "Use of English" : key.charAt(0).toUpperCase() + key.slice(1);
+
+/** "02:00:00" → "2 hours"; "00:45:00" → "45 minutes"; "01:30:00" → "1 hour 30 minutes". */
+export const durationLabel = (duration: string): string => {
+  const [hours = 0, minutes = 0] = duration.split(":").map(Number);
+  const parts = [
+    hours > 0 ? `${hours} ${hours === 1 ? "hour" : "hours"}` : null,
+    minutes > 0 ? `${minutes} ${minutes === 1 ? "minute" : "minutes"}` : null,
+  ].filter(Boolean);
+  return parts.length ? parts.join(" ") : "0 minutes";
+};
+
+export const totalQuestions = (payload: PrepareTestPayload): number =>
+  Object.values(payload.courses).reduce((sum, count) => sum + count, 0);
+
+/**
+ * What the student set up, in one line, for the upgrade modal:
+ * "Standard test · Use of English, Biology, Chemistry, Physics · 2 hours" or
+ * "Custom test · Use of English · 60 questions · 45 minutes".
+ */
+export const describeTestSetup = (payload: PrepareTestPayload): string => {
+  const subjects = Object.keys(payload.courses).map(subjectLabel).join(", ");
+  if (payload.practiceTestType === PracticeTestType.Standard) {
+    return `Standard test · ${subjects} · ${durationLabel(payload.duration)}`;
+  }
+  const total = totalQuestions(payload);
+  return `Custom test · ${subjects} · ${total} ${total === 1 ? "question" : "questions"} · ${durationLabel(payload.duration)}`;
+};
+
+/** Fewest questions a subject can have in a test. */
+export const MIN_QUESTIONS_PER_SUBJECT = 5;
+
+/** The first subject asking for more than its free set, or null when the test fits the free sets. */
+export const findFreeSetOverage = (
+  payload: PrepareTestPayload,
+  freeBySubject: Record<string, number>,
+): { subject: string; freeCount: number } | null => {
+  const over = Object.entries(payload.courses).find(([subject, count]) => count > (freeBySubject[subject.toLowerCase()] ?? 0));
+  return over ? { subject: subjectLabel(over[0]), freeCount: freeBySubject[over[0].toLowerCase()] ?? 0 } : null;
+};
+
+/**
+ * The same test cut down to the free sets: each subject keeps at most its free questions, and a
+ * subject with too few free ones is left out. Null when nothing is left to take.
+ */
+export const capToFreeSets = (payload: PrepareTestPayload, freeBySubject: Record<string, number>): PrepareTestPayload | null => {
+  const courses = Object.fromEntries(
+    Object.entries(payload.courses)
+      .map(([subject, count]) => [subject, Math.min(count, freeBySubject[subject.toLowerCase()] ?? 0)] as const)
+      .filter(([, count]) => count >= MIN_QUESTIONS_PER_SUBJECT),
+  );
+  return Object.keys(courses).length ? { ...payload, courses } : null;
+};

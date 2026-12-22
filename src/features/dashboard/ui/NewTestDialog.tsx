@@ -1,6 +1,5 @@
 import { useEffect, useId, useState } from "react";
 import { Check } from "lucide-react";
-import { Link } from "react-router-dom";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Slider } from "@/components/ui/slider";
@@ -13,7 +12,6 @@ import {
   PRESSABLE,
   PRIMARY_ACTION,
 } from "@/core/ui/styles";
-import type { FreeQuestionPool, StandardTestAllowance } from "@/features/subscription";
 import { PrepareTestPayload, PracticeTestType } from "../types/dashboardTypes";
 
 const MAX_SUBJECTS = 4;
@@ -34,12 +32,6 @@ const SUBMIT_CLASS = cn(
   PRESSABLE,
   PRIMARY_ACTION,
   FOCUS_RING,
-);
-
-const SeePlansLink = () => (
-  <Link to="/upgrade" className={cn("font-semibold text-brand-text underline-offset-4 hover:underline", FOCUS_RING)}>
-    See plans
-  </Link>
 );
 
 const formatDuration = (mins: number) => {
@@ -74,10 +66,6 @@ interface NewTestDialogProps {
   subjects?: string[];
   /** Opened from "Practise <subject>": the custom tab starts with only this subject picked. */
   preselectedSubject?: string | null;
-  /** What the plan has left for standard tests; null while unknown (the API still decides). */
-  standardAllowance?: StandardTestAllowance | null;
-  /** Free plan: custom tests use each subject's free set, capped at its size; null otherwise. */
-  freeQuestionPool?: FreeQuestionPool | null;
 }
 
 export default function NewTestDialog({
@@ -87,22 +75,12 @@ export default function NewTestDialog({
   onStart,
   subjects = [],
   preselectedSubject = null,
-  standardAllowance = null,
-  freeQuestionPool = null,
 }: NewTestDialogProps) {
   const id = useId();
   // One entry per selected subject; null while its field is empty
   const [questionCounts, setQuestionCounts] = useState<Record<string, number | null>>({});
   const [durationMinutes, setDurationMinutes] = useState(60);
 
-  // On the free plan a subject takes at most its free set; one with too few can't be picked
-  const maxQuestionsFor = (subject: string) =>
-    freeQuestionPool
-      ? Math.min(MAX_QUESTIONS, freeQuestionPool.maxBySubject[subject.toLowerCase()] ?? 0)
-      : MAX_QUESTIONS;
-  const isAvailable = (subject: string) => maxQuestionsFor(subject) >= MIN_QUESTIONS;
-  const defaultCountFor = (subject: string) => Math.min(DEFAULT_QUESTIONS, maxQuestionsFor(subject));
-  const unavailableSubjects = subjects.filter((subject) => !isAvailable(subject));
 
   useEffect(() => {
     if (open && preselectedSubject && subjects.includes(preselectedSubject)) {
@@ -112,7 +90,7 @@ export default function NewTestDialog({
 
   const selectedSubjects = Object.keys(questionCounts);
   const isValidCount = (subject: string, count: number | null) =>
-    count !== null && Number.isInteger(count) && count >= MIN_QUESTIONS && count <= maxQuestionsFor(subject);
+    count !== null && Number.isInteger(count) && count >= MIN_QUESTIONS && count <= MAX_QUESTIONS;
   const firstInvalidSubject = selectedSubjects.find((subject) => !isValidCount(subject, questionCounts[subject]));
 
   const customProblem =
@@ -120,20 +98,14 @@ export default function NewTestDialog({
       ? "Pick at least one subject."
       : firstInvalidSubject === undefined
         ? null
-        : !isAvailable(firstInvalidSubject)
-          ? `${firstInvalidSubject} has no free questions yet. Remove it from the test.`
-          : freeQuestionPool
-            ? `Use ${MIN_QUESTIONS} to ${maxQuestionsFor(firstInvalidSubject)} questions for ${firstInvalidSubject}.`
-            : `Use ${MIN_QUESTIONS} to ${MAX_QUESTIONS} questions for each subject.`;
+        : `Use ${MIN_QUESTIONS} to ${MAX_QUESTIONS} questions for each subject.`;
 
-  const standardProblem =
-    subjects.length !== MAX_SUBJECTS
-      ? "A standard test needs 4 subjects. Choose yours in Settings."
-      : (standardAllowance?.blockedMessage ?? null);
+  // Plan limits are checked when the student presses Prepare Questions, not shown up front
+  const standardProblem = subjects.length !== MAX_SUBJECTS ? "A standard test needs 4 subjects. Choose yours in Settings." : null;
 
   const toggleSubject = (subject: string) => {
     setQuestionCounts((previous) => {
-      if (!(subject in previous)) return { ...previous, [subject]: defaultCountFor(subject) };
+      if (!(subject in previous)) return { ...previous, [subject]: DEFAULT_QUESTIONS };
       const { [subject]: _removed, ...rest } = previous;
       return rest;
     });
@@ -231,7 +203,7 @@ export default function NewTestDialog({
                         key={subject}
                         type="button"
                         aria-pressed={selected}
-                        disabled={!selected && (selectedSubjects.length >= MAX_SUBJECTS || !isAvailable(subject))}
+                        disabled={!selected && selectedSubjects.length >= MAX_SUBJECTS}
                         onClick={() => toggleSubject(subject)}
                         className={cn(
                           "inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-xl border px-3 text-sm capitalize disabled:opacity-50",
@@ -248,29 +220,21 @@ export default function NewTestDialog({
                     );
                   })}
                 </div>
-                {freeQuestionPool && unavailableSubjects.length > 0 && (
-                  <p className="mt-2 text-pretty text-sm text-muted-foreground">
-                    No free questions yet in <span className="capitalize">{unavailableSubjects.join(", ")}</span>.
-                  </p>
-                )}
               </fieldset>
 
               {selectedSubjects.length > 0 && (
                 <fieldset className="min-w-0">
                   <legend className="mb-2 text-sm font-semibold">
                     Questions per subject
-                    {!freeQuestionPool && (
-                      <span className="font-normal text-muted-foreground">
-                        {" "}
-                        ({MIN_QUESTIONS} to {MAX_QUESTIONS})
-                      </span>
-                    )}
+                    <span className="font-normal text-muted-foreground">
+                      {" "}
+                      ({MIN_QUESTIONS} to {MAX_QUESTIONS})
+                    </span>
                   </legend>
                   <div className="space-y-2">
                     {selectedSubjects.map((subject, index) => {
                       const count = questionCounts[subject];
                       const isValid = isValidCount(subject, count);
-                      const max = maxQuestionsFor(subject);
                       return (
                         <div key={subject} className="flex flex-wrap items-center justify-between gap-x-4">
                           <label htmlFor={`${id}-count-${index}`} className="text-sm capitalize">
@@ -282,14 +246,10 @@ export default function NewTestDialog({
                               type="number"
                               inputMode="numeric"
                               min={MIN_QUESTIONS}
-                              max={max}
+                              max={MAX_QUESTIONS}
                               step={1}
                               aria-invalid={!isValid}
-                              aria-describedby={
-                                [freeQuestionPool && `${id}-max-${index}`, !isValid && `${id}-custom-problem`]
-                                  .filter(Boolean)
-                                  .join(" ") || undefined
-                              }
+                              aria-describedby={isValid ? undefined : `${id}-custom-problem`}
                               value={count ?? ""}
                               onChange={(event) => {
                                 const { value } = event.target;
@@ -304,23 +264,12 @@ export default function NewTestDialog({
                                 FOCUS_RING,
                               )}
                             />
-                            {freeQuestionPool && (
-                              <span id={`${id}-max-${index}`} className="text-sm tabular-nums text-muted-foreground">
-                                up to {max}
-                              </span>
-                            )}
                           </div>
                         </div>
                       );
                     })}
                   </div>
                 </fieldset>
-              )}
-
-              {freeQuestionPool && (
-                <p className="text-pretty text-sm text-muted-foreground">
-                  {freeQuestionPool.summary} <SeePlansLink />
-                </p>
               )}
 
               <div>
@@ -372,21 +321,7 @@ export default function NewTestDialog({
               </p>
 
               <div>
-                {standardProblem ? (
-                  <p className="mb-2 text-pretty text-sm text-muted-foreground">
-                    {standardProblem}
-                    {standardAllowance?.blockedMessage === standardProblem && standardAllowance.showUpgrade && (
-                      <>
-                        {" "}
-                        <SeePlansLink />
-                      </>
-                    )}
-                  </p>
-                ) : (
-                  standardAllowance?.summary && (
-                    <p className="mb-2 text-pretty text-sm text-muted-foreground">{standardAllowance.summary}</p>
-                  )
-                )}
+                {standardProblem && <p className="mb-2 text-pretty text-sm text-muted-foreground">{standardProblem}</p>}
                 <button
                   type="button"
                   className={SUBMIT_CLASS}
