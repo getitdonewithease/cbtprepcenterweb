@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPlanLimit, limitsOf } from "../subscriptionService";
+import { formatPlanLimit, limitsOf, offerLinesOf } from "../subscriptionService";
 
 describe("formatPlanLimit", () => {
   it("names the window", () => {
@@ -38,5 +38,34 @@ describe("limitsOf", () => {
   it("returns nothing for the old numeric shape", () => {
     const legacy = { limits: { standard_tests: 1 } } as unknown as Parameters<typeof limitsOf>[0];
     expect(limitsOf(legacy)).toEqual([]);
+  });
+});
+
+describe("offerLinesOf", () => {
+  it("says each limit as a sentence, with the whole bank only when custom tests use it", () => {
+    expect(
+      offerLinesOf({
+        limits: {
+          standard_tests: { max: 3, window: "Day" },
+          ai_messages: { max: 100, window: "Day" },
+          saved_questions: { max: 500, window: "Total" },
+        },
+        customQuestionPool: "All",
+      }),
+    ).toEqual({
+      standard: "3 standard practice tests a day",
+      ai: "100 AI tutor messages a day",
+      custom: "Custom tests from the whole question bank",
+      saved: "Up to 500 saved questions",
+    });
+  });
+
+  it("says unlimited, singular and missing plainly", () => {
+    expect(
+      offerLinesOf({
+        limits: { standard_tests: { max: 1, window: "Week" }, saved_questions: { max: null, window: "Total" } },
+        customQuestionPool: "Free",
+      }),
+    ).toEqual({ standard: "1 standard practice test a week", ai: null, custom: null, saved: "Unlimited saved questions" });
   });
 });

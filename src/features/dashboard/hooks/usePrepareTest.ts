@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getErrorMessage } from "@/core/errors";
-import { prepareTest } from "../service/prepareTestService";
+import { AppError, getErrorMessage } from "@/core/errors";
+import { prepareTest, STANDARD_TEST_LIMIT_CODE } from "../service/prepareTestService";
 import { PrepareTestPayload } from "../types/dashboardTypes";
 
 /**
@@ -13,6 +13,8 @@ export const usePrepareTest = () => {
   const [cbtSessionId, setCbtSessionId] = useState<string | null>(null);
   const [showPreparedDialog, setShowPreparedDialog] = useState(false);
   const [prepareError, setPrepareError] = useState<string | null>(null);
+  /** The test a plan limit stopped: the upgrade modal opens with it, not an error. */
+  const [limitReachedFor, setLimitReachedFor] = useState<PrepareTestPayload | null>(null);
   const navigate = useNavigate();
   const latestRequestRef = useRef(0);
 
@@ -29,6 +31,10 @@ export const usePrepareTest = () => {
       setShowPreparedDialog(true);
     } catch (err) {
       if (isStale()) return;
+      if (err instanceof AppError && err.code === STANDARD_TEST_LIMIT_CODE) {
+        setLimitReachedFor(options);
+        return;
+      }
       // The service only rejects with copy that is safe to show
       setPrepareError(getErrorMessage(err, "We couldn't prepare your questions. Please try again."));
     } finally {
@@ -51,12 +57,15 @@ export const usePrepareTest = () => {
     }
   };
 
+  const clearLimitReached = useCallback(() => setLimitReachedFor(null), []);
+
   const resetPrepareTest = useCallback(() => {
     latestRequestRef.current += 1;
     setPreparing(false);
     setCbtSessionId(null);
     setShowPreparedDialog(false);
     setPrepareError(null);
+    setLimitReachedFor(null);
   }, []);
 
   return {
@@ -69,5 +78,7 @@ export const usePrepareTest = () => {
     setShowPreparedDialog,
     resetPrepareTest,
     clearPrepareError: () => setPrepareError(null),
+    limitReachedFor,
+    clearLimitReached,
   };
 };

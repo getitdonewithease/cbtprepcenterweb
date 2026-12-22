@@ -1,13 +1,15 @@
 export { default as SubscriptionPlanPage } from "./ui/SubscriptionPlanPage";
+export { default as UpgradeModal } from "./ui/UpgradeModal";
+export type { UpgradeModalProps, UpgradeFreeWay } from "./ui/UpgradeModal";
+export { describeUpgrade, nextPlanUp } from "./service/upgradeService";
+export type { CustomTestOverage, UpgradeCopy, UpgradeOffer, UpgradeReason } from "./service/upgradeService";
 export { useSubscriptionPlans } from "./hooks/useSubscriptionPlans";
 export { useSubscriptionPayment } from "./hooks/useSubscriptionPayment";
 export { useEntitlements } from "./hooks/useEntitlements";
 export {
   entitlementsService,
-  describeAiAllowance,
   describeFreeQuestionPool,
   describePlan,
-  describeStandardAllowance,
   formatPlanName,
   formatResetDay,
 } from "./service/entitlementsService";
@@ -22,10 +24,9 @@ export type {
   InitiatePaymentApiResponse,
   PlanLimit,
   Entitlements,
-  AiMessageAllowance,
   EntitlementsState,
   FreeQuestionPool,
   LimitUsage,
-  StandardTestAllowance,
+  PlanOfferLines,
 } from "./types/subscriptionTypes";
 export type { UseSubscriptionPaymentResult } from "./hooks/useSubscriptionPayment";

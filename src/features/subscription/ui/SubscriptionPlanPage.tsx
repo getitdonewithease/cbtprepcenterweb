@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { useUserContext } from "@/features/dashboard";
 import { secondaryButton } from "@/features/practice";
 import { useSubscriptionPayment } from "../hooks/useSubscriptionPayment";
@@ -16,6 +17,11 @@ const SubscriptionPlanPage = () => {
   const activePlanName = user?.planName || (user?.isPremium ? "Premium" : "Free");
   const { plans, isLoading, error, refetch } = useSubscriptionPlans(activePlanName);
   const { initiatingPlanId, initiatePayment } = useSubscriptionPayment();
+  // From the upgrade modal: /upgrade?plan=fellowship marks the plan the student came for
+  const [searchParams] = useSearchParams();
+  const requested = searchParams.get("plan")?.toLowerCase();
+  const canHighlight = plans.some((plan) => plan.slug.toLowerCase() === requested && plan.price > 0 && !plan.isCurrentPlan);
+  const shownPlans = canHighlight ? plans.map((plan) => ({ ...plan, highlighted: plan.slug.toLowerCase() === requested })) : plans;
 
   let body;
   if (isLoading) {
@@ -42,7 +48,7 @@ const SubscriptionPlanPage = () => {
   } else {
     body = (
       <div className="mt-6 grid grid-cols-1 gap-y-8 md:grid-cols-3 md:gap-y-0">
-        {plans.map((plan) => (
+        {shownPlans.map((plan) => (
           <PlanColumn key={plan.id} plan={plan} initiatingPlanId={initiatingPlanId} onChoose={(p) => void initiatePayment(p)} />
         ))}
       </div>

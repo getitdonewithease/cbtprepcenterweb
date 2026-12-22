@@ -1,13 +1,6 @@
 import { AppError } from "@/core/errors";
 import { subscriptionApi } from "../api/subscriptionApi";
-import type {
-  AiMessageAllowance,
-  Entitlements,
-  FreeQuestionPool,
-  LimitUsage,
-  RawLimitUsageDto,
-  StandardTestAllowance,
-} from "../types/subscriptionTypes";
+import type { Entitlements, FreeQuestionPool, LimitUsage, RawLimitUsageDto } from "../types/subscriptionTypes";
 
 const FREE_PLAN = "free";
 
@@ -58,94 +51,10 @@ export const describePlan = (entitlements: Entitlements): string => {
   return entitlements.isPaid && entitlements.periodEnd ? `${name} · ends ${formatDayMonth(entitlements.periodEnd)}` : name;
 };
 
-const WINDOW_PHRASE: Record<LimitUsage["window"], string> = {
-  Day: "today",
-  Week: "this week",
-  Month: "this month",
-  Total: "",
-};
-
-const WINDOW_POSSESSIVE: Record<LimitUsage["window"], string> = {
-  Day: "today's",
-  Week: "this week's",
-  Month: "this month's",
-  Total: "your",
-};
-
-const tests = (count: number) => `standard test${count === 1 ? "" : "s"}`;
-
-/** Turns the plan's standard-test usage into the Standard tab's copy. */
-export const describeStandardAllowance = (entitlements: Entitlements): StandardTestAllowance | null => {
-  const usage = entitlements.standardTests;
-  if (!usage || usage.max === null || usage.remaining === null) return null;
-
-  const showUpgrade = !entitlements.isPaid;
-  const free = entitlements.isPaid ? "" : "free ";
-
-  if (usage.isUsedUp) {
-    const when =
-      usage.window === "Day"
-        ? "More open tomorrow."
-        : usage.resetsAt
-          ? `Your next one opens ${formatResetDay(usage.resetsAt)}.`
-          : "";
-    return {
-      summary: null,
-      blockedMessage: `You've used ${WINDOW_POSSESSIVE[usage.window]} ${free}${tests(usage.max)}. ${when}`.trim(),
-      showUpgrade,
-    };
-  }
-
-  const summary =
-    usage.max === 1
-      ? `Your ${free}standard test for ${WINDOW_PHRASE[usage.window]} is ready.`
-      : `${usage.remaining} of ${usage.max} ${tests(usage.max)} left ${WINDOW_PHRASE[usage.window]}.`;
-
-  return { summary: summary.replace(/\s+\./, "."), blockedMessage: null, showUpgrade: false };
-};
-
-/** Paid plans only hear about the AI allowance when this few messages are left. */
-const PAID_AI_WARNING_AT = 10;
-
-const messages = (count: number) => `AI message${count === 1 ? "" : "s"}`;
-
-/** Turns the plan's AI usage into the tutor's line. */
-export const describeAiAllowance = (entitlements: Entitlements): AiMessageAllowance | null => {
-  const usage = entitlements.aiMessages;
-  if (!usage || usage.max === null || usage.remaining === null) return null;
-
-  const free = entitlements.isPaid ? "" : "free ";
-  const today = WINDOW_PHRASE[usage.window];
-
-  if (usage.isUsedUp) {
-    const when =
-      usage.window === "Day"
-        ? "More open tomorrow."
-        : usage.resetsAt
-          ? `More open ${formatResetDay(usage.resetsAt)}.`
-          : "";
-    return {
-      summary: null,
-      blockedMessage: `You've used ${WINDOW_POSSESSIVE[usage.window]} ${free}${messages(usage.max)}. ${when}`.trim(),
-      showUpgrade: !entitlements.isPaid,
-    };
-  }
-
-  const worthSaying = !entitlements.isPaid || usage.remaining <= PAID_AI_WARNING_AT;
-  return {
-    summary: worthSaying ? `${usage.remaining} of ${usage.max} ${free}${messages(usage.max)} left ${today}`.trim() + "." : null,
-    blockedMessage: null,
-    showUpgrade: false,
-  };
-};
-
 /** The free plan's custom-test question set; null when custom tests can use every question. */
 export const describeFreeQuestionPool = (entitlements: Entitlements): FreeQuestionPool | null => {
   if (entitlements.isPaid || !entitlements.freeQuestionCounts) return null;
-  return {
-    maxBySubject: entitlements.freeQuestionCounts,
-    summary: "On the Free plan, custom tests use a free set of questions in each subject.",
-  };
+  return { maxBySubject: entitlements.freeQuestionCounts };
 };
 
 const lowercaseKeys = (counts: Record<string, number> | null): Record<string, number> | null =>

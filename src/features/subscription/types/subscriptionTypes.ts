@@ -32,6 +32,14 @@ export interface PlanLimit {
   value: string;
 }
 
+/** "3 standard practice tests a day", "Custom tests from the whole question bank", … */
+export interface PlanOfferLines {
+  standard: string | null;
+  ai: string | null;
+  custom: string | null;
+  saved: string | null;
+}
+
 export interface SubscriptionPlan {
   id: string;
   name: string;
@@ -51,6 +59,8 @@ export interface SubscriptionPlan {
   /** "Everything in Free, plus:" on every plan after the first; null on the first. */
   includedLabel: string | null;
   limits: PlanLimit[];
+  /** What this plan gives, one line per limit, for the upgrade modal; null where the plan says nothing. */
+  offerLines: PlanOfferLines;
   /** Only what this plan adds: lines an earlier plan already lists are left out. */
   features: string[];
 }
@@ -122,31 +132,10 @@ export interface Entitlements {
   freeQuestionCounts: Record<string, number> | null;
 }
 
-/** The AI tutor's line: messages left today, or why the student can't send one now. */
-export interface AiMessageAllowance {
-  /** "7 of 10 free AI messages left today."; null when there's no need to say (plenty left on a paid plan). */
-  summary: string | null;
-  /** Set when no message is left today; the message box is disabled. */
-  blockedMessage: string | null;
-  /** Offer the plans page (free students only). */
-  showUpgrade: boolean;
-}
-
 /** On the free plan, custom tests draw from a free set of questions in each subject. */
 export interface FreeQuestionPool {
   /** Most questions a custom test can take per subject (lowercase); a missing subject has none. */
   maxBySubject: Record<string, number>;
-  summary: string;
-}
-
-/** The Standard tab's lines: what's left, or why the student can't start one now. */
-export interface StandardTestAllowance {
-  /** "Your free standard test for this week is ready." or "2 of 3 left today."; null when unlimited. */
-  summary: string | null;
-  /** Set when no test is left in this window; the start button is disabled. */
-  blockedMessage: string | null;
-  /** Offer the plans page (free students only). */
-  showUpgrade: boolean;
 }
 
 export type EntitlementsState =

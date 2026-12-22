@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { cn } from "@/core/ui/cn";
 import { useThemePreference } from "@/core/theme/useThemePreference";
 import { FOCUS_RING, PRESSABLE, SECONDARY_ACTION } from "@/core/ui/styles";
@@ -20,7 +20,7 @@ import AppSidebar from "./frame/AppSidebar";
 import AppTabBar from "./frame/AppTabBar";
 import AccountMenu from "./frame/AccountMenu";
 import { useAuth } from "@/features/auth";
-import { describeAiAllowance, describePlan, useEntitlements } from "@/features/subscription";
+import { describePlan, UpgradeModal, useEntitlements } from "@/features/subscription";
 import { StudyChatPanel, type ChatHistorySession, type StudyChatMessage } from "./StudyChatPanel";
 import {
   createBackendChatSession,
@@ -203,9 +203,16 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
   useEffect(() => {
     if (isChatOpen) void refreshEntitlements();
   }, [isChatOpen, refreshEntitlements]);
-  const aiAllowance =
-    entitlementsState.status === "success" ? describeAiAllowance(entitlementsState.entitlements) : null;
-  const isAiBlocked = Boolean(aiAllowance?.blockedMessage);
+  // Today's AI messages are used up: Send opens the upgrade modal instead (nothing is said up front)
+  const isAiBlocked =
+    entitlementsState.status === "success" && Boolean(entitlementsState.entitlements.aiMessages?.isUsedUp);
+  /** The question a limit stopped, quoted in the upgrade modal; it stays in the message box. */
+  const [stoppedQuestion, setStoppedQuestion] = useState<string | null>(null);
+  const [isTutorUpgradeOpen, setTutorUpgradeOpen] = useState(false);
+  const showTutorUpgrade = React.useCallback((question: string) => {
+    setStoppedQuestion(question);
+    setTutorUpgradeOpen(true);
+  }, []);
   const tutorButtonRef = useRef<HTMLButtonElement>(null);
   const mainColumnRef = useRef<HTMLDivElement>(null);
   const chatColumnRef = useRef<HTMLDivElement>(null);
@@ -483,17 +490,19 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
         return;
       }
 
-      // The plan's daily limit: the waiting reply becomes a plain note (no retry), and the
-      // allowance reloads so the message box is disabled
+      // The plan's daily limit (our copy of the plan thought one was left): the waiting reply
+      // becomes a plain note, the question goes back in the box, and the upgrade modal opens
       if (isAiMessageLimitError(caughtError)) {
         const placeholderId = replyPlaceholderIdRef.current;
         if (placeholderId) {
           updateMessage(placeholderId, (message) => ({
             ...message,
             id: `limit-${Date.now()}`,
-            content: "This message wasn't sent: you've used today's AI messages.",
+            content: "This message wasn't sent. It's back in the message box.",
           }), sessionId);
         }
+        setChatInput(trimmedPrompt);
+        showTutorUpgrade(trimmedPrompt);
         void refreshEntitlements();
         return;
       }
@@ -506,7 +515,7 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
     } finally {
       streamTargetSessionIdRef.current = null;
     }
-  }, [appendMessage, chatSessions, getSessionContent, invalidateSessionContent, refetchMetadata, refreshEntitlements, replaceMessages, streamMessage, updateMessage, updateSession]);
+  }, [appendMessage, chatSessions, getSessionContent, invalidateSessionContent, refetchMetadata, refreshEntitlements, replaceMessages, showTutorUpgrade, streamMessage, updateMessage, updateSession]);
 
   const sendPromptRef = React.useRef(sendPrompt);
   React.useEffect(() => {
@@ -568,7 +577,12 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
 
   /** Suggestions and follow-ups go straight to the tutor, like a typed message. */
   const askTutor = (prompt: string) => {
-    if (!activeSession || isStreaming || isAiBlocked) return;
+    if (!activeSession || isStreaming) return;
+    if (isAiBlocked) {
+      setChatInput(prompt);
+      showTutorUpgrade(prompt);
+      return;
+    }
     setChatInput("");
     void sendPrompt(prompt, activeSession.id, 0);
   };
@@ -578,33 +592,19 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
   const lastMessage = activeSessionMessages[activeSessionMessages.length - 1];
   const showWhereNext =
     !isStreaming &&
-    !isAiBlocked &&
     lastMessage?.role === "assistant" &&
     Boolean(lastMessage.content) &&
     !lastMessage.id.startsWith("error-") &&
     !lastMessage.id.startsWith("limit-");
 
-  const aiNoticeText = aiAllowance?.blockedMessage ?? aiAllowance?.summary ?? null;
-  const aiNotice = aiNoticeText ? (
-    <p aria-live="polite" className="text-pretty text-sm text-muted-foreground">
-      {aiNoticeText}
-      {aiAllowance?.showUpgrade && (
-        <>
-          {" "}
-          <Link
-            to="/upgrade"
-            className={cn("font-semibold text-brand-text underline-offset-4 hover:underline", FOCUS_RING)}
-          >
-            See plans
-          </Link>
-        </>
-      )}
-    </p>
-  ) : undefined;
-
   const handleSendChatMessage = async (mode: 0 | 1 = 0) => {
     const nextMessage = chatInput.trim();
-    if (!nextMessage || !activeSession || isStreaming || isAiBlocked) {
+    if (!nextMessage || !activeSession || isStreaming) {
+      return;
+    }
+    if (isAiBlocked) {
+      // Their question stays in the box; the modal quotes it
+      showTutorUpgrade(nextMessage);
       return;
     }
 
@@ -927,9 +927,7 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
               onSelectSession={handleSelectChatSession}
               onToggleFullscreen={handleToggleChatFullscreen}
               onClose={handleCloseChat}
-              sendDisabled={isStreaming || historyContentLoading || isAiBlocked}
-              composerDisabled={isAiBlocked}
-              composerNotice={aiNotice}
+              sendDisabled={isStreaming || historyContentLoading}
               isStreaming={isStreaming}
               onStop={abortStream}
               renderMessage={renderMessage}
@@ -956,6 +954,15 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
               }
               messageListFooter={showWhereNext ? <WhereNext onAsk={askTutor} /> : undefined}
             />
+            {stoppedQuestion !== null && (
+              <UpgradeModal
+                open={isTutorUpgradeOpen}
+                onOpenChange={setTutorUpgradeOpen}
+                reason="tutor"
+                entitlements={entitlementsState.status === "success" ? entitlementsState.entitlements : null}
+                intent={`“${stoppedQuestion}”`}
+              />
+            )}
             </div>
           </ResizablePanel>
         </ResizablePanelGroup>

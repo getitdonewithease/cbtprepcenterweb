@@ -6,6 +6,12 @@ import type { PrepareTestPayload } from "../types/dashboardTypes";
 const FALLBACK = "We couldn't prepare your questions. Please try again.";
 const STANDARD_LIMIT_CODE = "Plan.StandardTestLimitReached";
 const NO_FREE_QUESTIONS_CODE = "Subject.NoFreeQuestions";
+/** AppError code when the plan's standard-test limit stopped the test: the upgrade modal opens instead of an error. */
+export const STANDARD_TEST_LIMIT_CODE = "STANDARD_TEST_LIMIT_REACHED";
+
+const isStandardLimit = (error: unknown) =>
+  error instanceof DomainError && Object.entries(error.details).flat(2).join(" ").includes(STANDARD_LIMIT_CODE);
+
 const OFFLINE = "We couldn't reach Fasiti. Check your connection, then try again.";
 
 /**
@@ -51,6 +57,7 @@ export const prepareTest = async (options: PrepareTestPayload): Promise<string> 
   try {
     return await requestPreparedTest(options);
   } catch (error: unknown) {
-    throw new AppError(toStudentMessage(error), "PREPARE_TEST_FAILED", undefined, error);
+    const code = isStandardLimit(error) ? STANDARD_TEST_LIMIT_CODE : "PREPARE_TEST_FAILED";
+    throw new AppError(toStudentMessage(error), code, undefined, error);
   }
 };
