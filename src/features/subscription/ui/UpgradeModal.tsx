@@ -83,9 +83,6 @@ const ModalBody = ({ reason, entitlements, intent, overage, freeWay, onClose }: 
             {freeWay.label}
           </button>
         )}
-        <button type="button" onClick={onClose} className={cn(textButton, "-ml-3 mt-2")}>
-          Not now
-        </button>
       </>
     );
   }
@@ -123,15 +120,11 @@ const ModalBody = ({ reason, entitlements, intent, overage, freeWay, onClose }: 
           <Link to={offer.href} className={cn(primaryButton, "mt-6")}>
             {offer.actionLabel}
           </Link>
-          <p className="mt-2 text-center text-xs text-muted-foreground">You&apos;ll pay on the plans page, through Paystack.</p>
           {freeWay && (
             <button type="button" onClick={freeWay.onSelect} className={cn(secondaryButton, "mt-4")}>
               {freeWay.label}
             </button>
           )}
-          <button type="button" onClick={onClose} className={cn(textButton, "-ml-3 mt-2")}>
-            Not now
-          </button>
         </>
       ) : (
         // The top plan: nothing to sell, only the free way on
@@ -155,8 +148,8 @@ const ModalBody = ({ reason, entitlements, intent, overage, freeWay, onClose }: 
 /**
  * Opens at the moment a limit stops the student, after they've set up what they want: it quotes
  * that back, says why and when the limit lifts, and offers the next plan up. Paying happens on the
- * plans page (the button goes there with the plan picked); there's always a way to say no, and a
- * free way on where one exists. Centred on desktop, a bottom sheet on a phone.
+ * plans page (the button goes there with the plan picked); the X, Esc or a click outside closes it,
+ * and there's a free way on where one exists. Centred on desktop, a bottom sheet on a phone.
  */
 const UpgradeModal = ({ open, onOpenChange, onCloseAutoFocus, ...body }: UpgradeModalProps) => {
   const contentRef = useRef<HTMLDivElement>(null);
