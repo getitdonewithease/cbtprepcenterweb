@@ -13,16 +13,14 @@ const plan = (slug: string, price: number, lines: Partial<SubscriptionPlan["offe
   days: 30,
   formattedPrice: `₦${price.toLocaleString("en-NG")}`,
   billingNote: price ? "for 30 days, paid once" : "always free",
-  includedLabel: null,
-  limits: [],
   offerLines: { standard: null, ai: null, custom: null, saved: null, ...lines },
-  features: [],
+  checklist: [],
 });
 
 const PLANS = [
-  plan("fellowship", 12500, { standard: "5 standard practice tests a day", ai: "300 AI tutor messages a day", custom: "Custom tests from the whole question bank", saved: "Unlimited saved questions" }),
+  plan("fellowship", 12500, { standard: "Unlimited standard practice tests", ai: "300 AI tutor messages a day", custom: "Custom tests from the whole question bank", saved: "Unlimited saved questions" }),
   plan("free", 0, { standard: "1 standard practice test a week", ai: "10 AI tutor messages a day" }),
-  plan("scholar", 5000, { standard: "3 standard practice tests a day", ai: "100 AI tutor messages a day", custom: "Custom tests from the whole question bank", saved: "Up to 500 saved questions" }),
+  plan("scholar", 5000, { standard: "Unlimited standard practice tests", ai: "100 AI tutor messages a day", custom: "Custom tests from the whole question bank", saved: "Up to 500 saved questions" }),
 ];
 
 const usedUp = (max: number, window: LimitUsage["window"], resetsAt: string): LimitUsage => ({
@@ -70,7 +68,7 @@ describe("describeUpgrade", () => {
     });
     expect(copy.heading).toBe("Sit this test now with Scholar");
     expect(copy.description).toBe("You've taken this week's free standard test. Your next free one opens Monday 28 Dec.");
-    expect(copy.offer?.lines[0]).toBe("3 standard practice tests a day");
+    expect(copy.offer?.lines[0]).toBe("Unlimited standard practice tests");
     expect(copy.offer?.lines).toHaveLength(4);
     expect(copy.offer?.href).toBe("/upgrade?plan=scholar");
     expect(copy.offer?.actionLabel).toBe("Continue with Scholar · ₦5,000");

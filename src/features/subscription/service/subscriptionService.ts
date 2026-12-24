@@ -1,18 +1,11 @@
 import { subscriptionApi } from "../api/subscriptionApi";
-import type { PlanLimit, PlanOfferLines, RawPlanDto, RawPlanLimitDto, SubscriptionPlan } from "../types/subscriptionTypes";
+import type { PlanOfferLines, RawPlanDto, RawPlanLimitDto, SubscriptionPlan } from "../types/subscriptionTypes";
 
 /** What the backend gives for one payment: a plan for its interval in days, then it ends (nothing renews). */
 const INTERVAL_DAYS: Record<string, number> = { monthly: 30, yearly: 365 };
 const daysOf = (interval?: string) => INTERVAL_DAYS[(interval ?? "").trim().toLowerCase()] ?? 30;
 
 const formatPlanPrice = (price: number): string => `₦${price.toLocaleString("en-NG")}`;
-
-/** The limits the page shows, in this order. */
-const LIMIT_LABELS: Array<[key: string, label: string]> = [
-  ["standard_tests", "Standard practice tests"],
-  ["ai_messages", "AI tutor messages"],
-  ["saved_questions", "Saved questions"],
-];
 
 const WINDOW_SUFFIX: Record<RawPlanLimitDto["window"], string> = {
   Day: " a day",
@@ -29,16 +22,6 @@ const isPlanLimit = (value: unknown): value is RawPlanLimitDto =>
   value.window in WINDOW_SUFFIX &&
   "max" in value &&
   (value.max === null || typeof value.max === "number");
-
-/** "1 a week", "100 a day", "25", or "No limit" when the plan sets no maximum. */
-export const formatPlanLimit = ({ max, window }: RawPlanLimitDto): string =>
-  max === null ? "No limit" : `${max.toLocaleString("en-NG")}${WINDOW_SUFFIX[window]}`;
-
-export const limitsOf = (raw: Pick<RawPlanDto, "limits">): PlanLimit[] =>
-  LIMIT_LABELS.flatMap(([key, label]) => {
-    const limit = raw.limits?.[key];
-    return isPlanLimit(limit) ? [{ label, value: formatPlanLimit(limit) }] : [];
-  });
 
 const plural = (count: number, word: string) => `${count.toLocaleString("en-NG")} ${word}${count === 1 ? "" : "s"}`;
 
@@ -60,6 +43,13 @@ export const offerLinesOf = (raw: Pick<RawPlanDto, "limits" | "customQuestionPoo
     custom: raw.customQuestionPool?.toLowerCase() === "all" ? "Custom tests from the whole question bank" : null,
     saved: saved ? (saved.max === null ? "Unlimited saved questions" : `Up to ${plural(saved.max, "saved question")}`) : null,
   };
+};
+
+/** Everything a plan gives, one line each and in the same order on every plan, so plans compare line by line. */
+export const checklistOf = (raw: Pick<RawPlanDto, "limits" | "customQuestionPool" | "features">): string[] => {
+  const { standard, ai, saved } = offerLinesOf(raw);
+  const limits = [standard, ai, saved].filter((line): line is string => line !== null);
+  return [...new Set([...limits, ...(raw.features ?? [])])];
 };
 
 const norm = (text: string) => text.trim().toLowerCase();
@@ -86,11 +76,7 @@ const checkIsCurrentPlan = (rawPlan: RawPlanDto, activePlanName?: string): boole
 };
 
 const transformPlans = (rawPlans: RawPlanDto[], activePlanName?: string): SubscriptionPlan[] => {
-  // "Everything in X, plus": a line an earlier plan already lists isn't repeated
-  const seen = new Set<string>();
   return rawPlans.map((rawPlan, index) => {
-    const features = (rawPlan.features ?? []).filter((feature) => !seen.has(norm(feature)));
-    (rawPlan.features ?? []).forEach((feature) => seen.add(norm(feature)));
     const days = daysOf(rawPlan.interval);
     return {
       id: rawPlan.planId,
@@ -105,10 +91,8 @@ const transformPlans = (rawPlans: RawPlanDto[], activePlanName?: string): Subscr
       billingNote: rawPlan.price === 0 ? "always free" : `for ${days} days, paid once`,
       isCurrentPlan: checkIsCurrentPlan(rawPlan, activePlanName),
       highlighted: rawPlan.slug?.toLowerCase() === "scholar" || index === 1,
-      includedLabel: index === 0 ? null : `Everything in ${rawPlans[index - 1].name}, plus:`,
-      limits: limitsOf(rawPlan),
       offerLines: offerLinesOf(rawPlan),
-      features,
+      checklist: checklistOf(rawPlan),
     };
   });
 };

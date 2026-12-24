@@ -14,7 +14,7 @@ export const STANDARD_TEST_LIMIT_CODE = "STANDARD_TEST_LIMIT_REACHED";
 export const DAILY_LIMIT_CODE = "DAILY_QUESTION_LIMIT_REACHED";
 
 /** Questions a student can start in a day. Set by the API (EntitlementService.DailyQuestionCap): keep the two in step. */
-const DAILY_QUESTION_LIMIT = 1800;
+export const DAILY_QUESTION_LIMIT = 1800;
 
 const MINUTE = 60_000;
 

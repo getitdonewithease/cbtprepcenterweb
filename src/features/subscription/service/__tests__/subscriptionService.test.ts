@@ -1,43 +1,37 @@
 import { describe, expect, it } from "vitest";
-import { formatPlanLimit, limitsOf, offerLinesOf } from "../subscriptionService";
+import { checklistOf, offerLinesOf } from "../subscriptionService";
 
-describe("formatPlanLimit", () => {
-  it("names the window", () => {
-    expect(formatPlanLimit({ max: 1, window: "Week" })).toBe("1 a week");
-    expect(formatPlanLimit({ max: 100, window: "Day" })).toBe("100 a day");
-    expect(formatPlanLimit({ max: 2, window: "Month" })).toBe("2 a month");
-  });
-
-  it("shows a total as the number alone", () => {
-    expect(formatPlanLimit({ max: 500, window: "Total" })).toBe("500");
-  });
-
-  it("shows no maximum as No limit", () => {
-    expect(formatPlanLimit({ max: null, window: "Total" })).toBe("No limit");
-  });
-});
-
-describe("limitsOf", () => {
-  it("lists known limits in page order and skips unknown or malformed ones", () => {
-    const limits = limitsOf({
+describe("checklistOf", () => {
+  it("lists the limits first, then the plan's other lines, in the same order on every plan", () => {
+    const free = checklistOf({
       limits: {
         saved_questions: { max: 25, window: "Total" },
-        standard_tests: { max: 1, window: "Week" },
-        ai_messages: { max: null, window: "Day" },
+        ai_messages: { max: 10, window: "Day" },
         something_new: { max: 3, window: "Day" },
+        standard_tests: { max: 1, window: "Week" },
       },
+      customQuestionPool: "Free",
+      features: ["Custom tests from the free practice set", "Notes on saved questions"],
     });
-
-    expect(limits).toEqual([
-      { label: "Standard practice tests", value: "1 a week" },
-      { label: "AI tutor messages", value: "No limit" },
-      { label: "Saved questions", value: "25" },
+    expect(free).toEqual([
+      "1 standard practice test a week",
+      "10 AI tutor messages a day",
+      "Up to 25 saved questions",
+      "Custom tests from the free practice set",
+      "Notes on saved questions",
     ]);
   });
 
-  it("returns nothing for the old numeric shape", () => {
-    const legacy = { limits: { standard_tests: 1 } } as unknown as Parameters<typeof limitsOf>[0];
-    expect(limitsOf(legacy)).toEqual([]);
+  it("says the whole question bank once, though both the pool and the plan's lines give it", () => {
+    const custom = "Custom tests from the whole question bank";
+    expect(
+      checklistOf({ limits: { standard_tests: { max: null, window: "Day" } }, customQuestionPool: "All", features: [custom] }),
+    ).toEqual(["Unlimited standard practice tests", custom]);
+  });
+
+  it("skips limits in the old numeric shape", () => {
+    const legacy = { limits: { standard_tests: 1 }, features: ["A line"] } as unknown as Parameters<typeof checklistOf>[0];
+    expect(checklistOf(legacy)).toEqual(["A line"]);
   });
 });
 
@@ -58,6 +52,10 @@ describe("offerLinesOf", () => {
       custom: "Custom tests from the whole question bank",
       saved: "Up to 500 saved questions",
     });
+  });
+
+  it("says a paid plan's standard tests are unlimited", () => {
+    expect(offerLinesOf({ limits: { standard_tests: { max: null, window: "Day" } } }).standard).toBe("Unlimited standard practice tests");
   });
 
   it("says unlimited, singular and missing plainly", () => {
