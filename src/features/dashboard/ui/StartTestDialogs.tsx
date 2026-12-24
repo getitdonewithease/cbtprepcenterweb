@@ -63,6 +63,7 @@ const StartTestDialogs = () => {
     returnFocus,
     limitReachedFor,
     clearLimitReached,
+    dailyLimitMessage,
   } = useStartTest();
 
   // Reloaded each time the dialog opens, so the count includes a test just started
@@ -151,6 +152,8 @@ const StartTestDialogs = () => {
         onStart={handleStart}
         subjects={user?.courses ?? []}
         preselectedSubject={setupSubject}
+        notice={dailyLimitMessage}
+        canTakeStandardTest={entitlements !== null && !entitlements.standardTests?.isUsedUp}
       />
 
       {stoppedTest && (

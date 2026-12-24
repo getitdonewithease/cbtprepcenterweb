@@ -4,9 +4,10 @@ import { primaryButton, secondaryButton } from "@/features/practice";
 import type { SubscriptionPlan } from "../types/subscriptionTypes";
 
 /**
- * One plan as a column (picked 2026-12-01): name, who it's for, price, the button, then what
- * it gives. A later plan opens with "Everything in <previous>, plus:" and lists only what it
- * adds. Separated by rules, not boxed; the recommended plan sits on a light orange tint.
+ * One plan as a column (picked 2026-12-01): name, who it's for, price, the button, then a
+ * checklist of everything it gives (2026-12-24: the full list on every plan, not "Everything
+ * in <previous>, plus"). Separated by rules, not boxed; the recommended plan sits on a light
+ * orange tint.
  */
 
 interface PlanColumnProps {
@@ -72,18 +73,11 @@ const PlanColumn = (props: PlanColumnProps) => {
         <Action {...props} />
       </div>
 
-      {plan.includedLabel && <p className="mt-6 text-sm font-semibold">{plan.includedLabel}</p>}
-      <ul className={cn("border-t", plan.includedLabel ? "mt-2" : "mt-6")} aria-label={`${plan.name} gives you`}>
-        {plan.limits.map((limit) => (
-          <li key={limit.label} className="flex min-h-11 items-center justify-between gap-3 border-b py-2 text-sm">
-            <span>{limit.label}</span>
-            <span className="font-semibold tabular-nums">{limit.value}</span>
-          </li>
-        ))}
-        {plan.features.map((feature) => (
-          <li key={feature} className="flex min-h-11 items-center gap-2.5 border-b py-2 text-sm">
+      <ul className="mt-6 border-t" aria-label={`${plan.name} gives you`}>
+        {plan.checklist.map((line) => (
+          <li key={line} className="flex min-h-11 items-center gap-2.5 border-b py-2 text-sm">
             <Check className="h-4 w-4 shrink-0 text-brand-text" strokeWidth={2.5} aria-hidden="true" />
-            <span>{feature}</span>
+            <span>{line}</span>
           </li>
         ))}
       </ul>

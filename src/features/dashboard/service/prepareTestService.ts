@@ -6,11 +6,40 @@ import type { PrepareTestPayload } from "../types/dashboardTypes";
 const FALLBACK = "We couldn't prepare your questions. Please try again.";
 const STANDARD_LIMIT_CODE = "Plan.StandardTestLimitReached";
 const NO_FREE_QUESTIONS_CODE = "Subject.NoFreeQuestions";
+const DAILY_CAP_CODE = "Test.DailyQuestionCapReached";
 /** AppError code when the plan's standard-test limit stopped the test: the upgrade modal opens instead of an error. */
 export const STANDARD_TEST_LIMIT_CODE = "STANDARD_TEST_LIMIT_REACHED";
 
-const isStandardLimit = (error: unknown) =>
-  error instanceof DomainError && Object.entries(error.details).flat(2).join(" ").includes(STANDARD_LIMIT_CODE);
+/** AppError code when the student has used the day's questions: New Test comes back with the message in it. */
+export const DAILY_LIMIT_CODE = "DAILY_QUESTION_LIMIT_REACHED";
+
+/** Questions a student can start in a day. Set by the API (EntitlementService.DailyQuestionCap): keep the two in step. */
+export const DAILY_QUESTION_LIMIT = 1800;
+
+const MINUTE = 60_000;
+
+/** "5 hours", "1 hour", "25 minutes": rounded up, so a test never opens later than we said. */
+const timeUntil = (date: Date, now: Date): string => {
+  const minutes = Math.max(1, Math.ceil((date.getTime() - now.getTime()) / MINUTE));
+  const [count, unit] = minutes < 60 ? [minutes, "minute"] : [Math.ceil(minutes / 60), "hour"];
+  return `${count} ${unit}${count === 1 ? "" : "s"}`;
+};
+
+const RESETS_AT = /resets at (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)/i;
+
+const dailyLimitMessage = (reported: string): string => {
+  const resetsAt = reported.match(RESETS_AT);
+  const reset = resetsAt ? `in ${timeUntil(new Date(resetsAt[1]), new Date())}` : "at midnight";
+  return `You've reached today's ${DAILY_QUESTION_LIMIT.toLocaleString("en-NG")} questions. Your limit resets ${reset}.`;
+};
+
+const reports = (error: unknown, code: string) =>
+  error instanceof DomainError && Object.entries(error.details).flat(2).join(" ").includes(code);
+
+const failureCode = (error: unknown): string => {
+  if (reports(error, DAILY_CAP_CODE)) return DAILY_LIMIT_CODE;
+  return reports(error, STANDARD_LIMIT_CODE) ? STANDARD_TEST_LIMIT_CODE : "PREPARE_TEST_FAILED";
+};
 
 const OFFLINE = "We couldn't reach Fasiti. Check your connection, then try again.";
 
@@ -32,9 +61,11 @@ const toStudentMessage = (error: unknown): string => {
     return "You already have a test in progress. Finish or cancel it in Test History, then start a new one.";
   }
 
+  if (reported.includes(DAILY_CAP_CODE)) return dailyLimitMessage(reported);
+
   // The plan's standard-test limit: the API sends this code with the reset time in its sentence
   if (reported.includes(STANDARD_LIMIT_CODE)) {
-    const resetsAt = reported.match(/resets at (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)/i);
+    const resetsAt = reported.match(RESETS_AT);
     return resetsAt
       ? `You've used your standard tests for now. Your next one opens ${formatResetDay(new Date(resetsAt[1]))}. You can take a custom test now.`
       : "You've used your standard tests for now. You can take a custom test now.";
@@ -57,7 +88,6 @@ export const prepareTest = async (options: PrepareTestPayload): Promise<string> 
   try {
     return await requestPreparedTest(options);
   } catch (error: unknown) {
-    const code = isStandardLimit(error) ? STANDARD_TEST_LIMIT_CODE : "PREPARE_TEST_FAILED";
-    throw new AppError(toStudentMessage(error), code, undefined, error);
+    throw new AppError(toStudentMessage(error), failureCode(error), undefined, error);
   }
 };

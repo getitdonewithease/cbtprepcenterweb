@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppError, getErrorMessage } from "@/core/errors";
-import { prepareTest, STANDARD_TEST_LIMIT_CODE } from "../service/prepareTestService";
+import { DAILY_LIMIT_CODE, prepareTest, STANDARD_TEST_LIMIT_CODE } from "../service/prepareTestService";
 import { PrepareTestPayload } from "../types/dashboardTypes";
 
 /**
@@ -15,6 +15,8 @@ export const usePrepareTest = () => {
   const [prepareError, setPrepareError] = useState<string | null>(null);
   /** The test a plan limit stopped: the upgrade modal opens with it, not an error. */
   const [limitReachedFor, setLimitReachedFor] = useState<PrepareTestPayload | null>(null);
+  /** Set when the day's questions are used up: New Test reopens with this line above its button. */
+  const [dailyLimitMessage, setDailyLimitMessage] = useState<string | null>(null);
   const navigate = useNavigate();
   const latestRequestRef = useRef(0);
 
@@ -24,6 +26,7 @@ export const usePrepareTest = () => {
     setPreparing(true);
     setCbtSessionId(null);
     setPrepareError(null);
+    setDailyLimitMessage(null);
     try {
       const sessionId = await prepareTest(options);
       if (isStale()) return;
@@ -33,6 +36,10 @@ export const usePrepareTest = () => {
       if (isStale()) return;
       if (err instanceof AppError && err.code === STANDARD_TEST_LIMIT_CODE) {
         setLimitReachedFor(options);
+        return;
+      }
+      if (err instanceof AppError && err.code === DAILY_LIMIT_CODE) {
+        setDailyLimitMessage(err.message);
         return;
       }
       // The service only rejects with copy that is safe to show
@@ -59,6 +66,8 @@ export const usePrepareTest = () => {
 
   const clearLimitReached = useCallback(() => setLimitReachedFor(null), []);
 
+  const clearDailyLimitMessage = useCallback(() => setDailyLimitMessage(null), []);
+
   const resetPrepareTest = useCallback(() => {
     latestRequestRef.current += 1;
     setPreparing(false);
@@ -66,6 +75,7 @@ export const usePrepareTest = () => {
     setShowPreparedDialog(false);
     setPrepareError(null);
     setLimitReachedFor(null);
+    setDailyLimitMessage(null);
   }, []);
 
   return {
@@ -80,5 +90,7 @@ export const usePrepareTest = () => {
     clearPrepareError: () => setPrepareError(null),
     limitReachedFor,
     clearLimitReached,
+    dailyLimitMessage,
+    clearDailyLimitMessage,
   };
 };

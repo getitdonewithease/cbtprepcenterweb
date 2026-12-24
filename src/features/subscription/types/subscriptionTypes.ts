@@ -6,6 +6,7 @@ export interface RawPlanDto {
   audience: string;
   price: number;
   interval: string;
+  /** What the plan gives beyond its limits; never repeats one. */
   features: string[];
   limits?: Record<string, RawPlanLimitDto>;
   /** "Free" (custom tests use the free question set) or "All". */
@@ -24,12 +25,6 @@ export interface GetPlansApiResponse {
     plans: RawPlanDto[];
   };
   message: string;
-}
-
-/** One of a plan's limits, ready to show: "Standard practice tests" / "1 a week" or "No limit". */
-export interface PlanLimit {
-  label: string;
-  value: string;
 }
 
 /** "3 standard practice tests a day", "Custom tests from the whole question bank", … */
@@ -56,13 +51,10 @@ export interface SubscriptionPlan {
   isCurrentPlan?: boolean;
   /** The plan most candidates should pick. */
   highlighted?: boolean;
-  /** "Everything in Free, plus:" on every plan after the first; null on the first. */
-  includedLabel: string | null;
-  limits: PlanLimit[];
   /** What this plan gives, one line per limit, for the upgrade modal; null where the plan says nothing. */
   offerLines: PlanOfferLines;
-  /** Only what this plan adds: lines an earlier plan already lists are left out. */
-  features: string[];
+  /** Everything this plan gives, for the plans page. */
+  checklist: string[];
 }
 
 export interface UseSubscriptionPlansResult {

@@ -1,5 +1,5 @@
 import { useSearchParams } from "react-router-dom";
-import { useUserContext } from "@/features/dashboard";
+import { DAILY_QUESTION_LIMIT, useUserContext } from "@/features/dashboard";
 import { secondaryButton } from "@/features/practice";
 import { useSubscriptionPayment } from "../hooks/useSubscriptionPayment";
 import { useSubscriptionPlans } from "../hooks/useSubscriptionPlans";
@@ -47,11 +47,16 @@ const SubscriptionPlanPage = () => {
     );
   } else {
     body = (
-      <div className="mt-6 grid grid-cols-1 gap-y-8 md:grid-cols-3 md:gap-y-0">
-        {shownPlans.map((plan) => (
-          <PlanColumn key={plan.id} plan={plan} initiatingPlanId={initiatingPlanId} onChoose={(p) => void initiatePayment(p)} />
-        ))}
-      </div>
+      <>
+        <div className="mt-6 grid grid-cols-1 gap-y-8 md:grid-cols-3 md:gap-y-0">
+          {shownPlans.map((plan) => (
+            <PlanColumn key={plan.id} plan={plan} initiatingPlanId={initiatingPlanId} onChoose={(p) => void initiatePayment(p)} />
+          ))}
+        </div>
+        <p className="mt-8 px-5 text-sm text-muted-foreground md:px-6">
+          Fair use: up to {DAILY_QUESTION_LIMIT.toLocaleString("en-NG")} questions a day.
+        </p>
+      </>
     );
   }
 

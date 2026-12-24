@@ -22,7 +22,6 @@ export type {
   UseSubscriptionPlansResult,
   InitiatePaymentPayload,
   InitiatePaymentApiResponse,
-  PlanLimit,
   Entitlements,
   EntitlementsState,
   FreeQuestionPool,
