@@ -12,6 +12,7 @@ import {
   PRESSABLE,
   PRIMARY_ACTION,
 } from "@/core/ui/styles";
+import { isNearStandardTest } from "../service/testSetupService";
 import { PrepareTestPayload, PracticeTestType } from "../types/dashboardTypes";
 
 const MAX_SUBJECTS = 4;
@@ -68,6 +69,8 @@ interface NewTestDialogProps {
   preselectedSubject?: string | null;
   /** Why the test they just set up can't start: shown above the button, with their choices kept. */
   notice?: string | null;
+  /** False once the plan's standard tests are used up, so we don't recommend one they can't start. */
+  canTakeStandardTest?: boolean;
 }
 
 export default function NewTestDialog({
@@ -78,6 +81,7 @@ export default function NewTestDialog({
   subjects = [],
   preselectedSubject = null,
   notice = null,
+  canTakeStandardTest = false,
 }: NewTestDialogProps) {
   const id = useId();
   // One entry per selected subject; null while its field is empty
@@ -85,6 +89,7 @@ export default function NewTestDialog({
   const [durationMinutes, setDurationMinutes] = useState(60);
   const [tab, setTab] = useState("custom");
   const submitRef = useRef<HTMLButtonElement>(null);
+  const standardTabRef = useRef<HTMLButtonElement>(null);
 
   // A fresh opening starts on Custom; one with a notice keeps what the student set up
   useEffect(() => {
@@ -116,6 +121,15 @@ export default function NewTestDialog({
 
   // Plan limits are checked when the student presses Prepare Questions, not shown up front
   const standardProblem = subjects.length !== MAX_SUBJECTS ? "A standard test needs 4 subjects. Choose yours in Settings." : null;
+
+  const recommendsStandard =
+    canTakeStandardTest && !notice && customProblem === null && standardProblem === null && isNearStandardTest(questionCounts);
+
+  // The link goes away with the Custom tab, so focus moves to the tab it opens
+  const switchToStandard = () => {
+    setTab("standard");
+    standardTabRef.current?.focus();
+  };
 
   const toggleSubject = (subject: string) => {
     setQuestionCounts((previous) => {
@@ -182,7 +196,7 @@ export default function NewTestDialog({
             <TabsTrigger value="custom" className={TAB_CLASS}>
               Custom
             </TabsTrigger>
-            <TabsTrigger value="standard" className={TAB_CLASS}>
+            <TabsTrigger ref={standardTabRef} value="standard" className={TAB_CLASS}>
               Standard
             </TabsTrigger>
             <TabsTrigger value="mock" disabled className={TAB_CLASS}>
@@ -306,6 +320,24 @@ export default function NewTestDialog({
                 >
                   {customProblem}
                 </p>
+                <div role="status">
+                  {recommendsStandard && (
+                    <p className="mb-1 text-sm">
+                      We recommend you{" "}
+                      <button
+                        type="button"
+                        onClick={switchToStandard}
+                        className={cn(
+                          "min-h-11 rounded-lg font-semibold text-brand-text underline underline-offset-4 hover:decoration-2",
+                          FOCUS_RING,
+                        )}
+                      >
+                        take a standard test
+                      </button>{" "}
+                      instead.
+                    </p>
+                  )}
+                </div>
                 {noticeLine}
                 <button
                   ref={submitRef}

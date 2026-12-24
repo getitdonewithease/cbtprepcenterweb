@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PracticeTestType, type PrepareTestPayload } from "../../types/dashboardTypes";
-import { capToFreeSets, describeTestSetup, durationLabel, findFreeSetOverage } from "../testSetupService";
+import { capToFreeSets, describeTestSetup, durationLabel, findFreeSetOverage, isNearStandardTest } from "../testSetupService";
 
 const custom = (courses: Record<string, number>, duration = "00:45:00"): PrepareTestPayload => ({
   duration,
@@ -27,6 +27,22 @@ describe("describeTestSetup", () => {
 describe("durationLabel", () => {
   it("joins hours and minutes", () => {
     expect(durationLabel("01:30:00")).toBe("1 hour 30 minutes");
+  });
+});
+
+describe("isNearStandardTest", () => {
+  it("is true once all four subjects are over 30, and English over 40", () => {
+    expect(isNearStandardTest({ English: 41, physics: 31, biology: 31, chemistry: 31 })).toBe(true);
+  });
+
+  it.each([
+    ["one subject", { physics: 50 }],
+    ["three subjects", { english: 60, physics: 60, chemistry: 60 }],
+    ["English at 40", { english: 40, physics: 35, biology: 35, chemistry: 35 }],
+    ["another subject at 30", { english: 41, physics: 30, biology: 31, chemistry: 31 }],
+    ["an empty field", { english: 41, physics: null, biology: 31, chemistry: 31 }],
+  ])("is false with %s", (_case, counts) => {
+    expect(isNearStandardTest(counts)).toBe(false);
   });
 });
 

@@ -153,6 +153,7 @@ const StartTestDialogs = () => {
         subjects={user?.courses ?? []}
         preselectedSubject={setupSubject}
         notice={dailyLimitMessage}
+        canTakeStandardTest={entitlements !== null && !entitlements.standardTests?.isUsedUp}
       />
 
       {stoppedTest && (

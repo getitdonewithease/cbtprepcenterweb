@@ -34,6 +34,20 @@ export const describeTestSetup = (payload: PrepareTestPayload): string => {
 /** Fewest questions a subject can have in a test. */
 export const MIN_QUESTIONS_PER_SUBJECT = 5;
 
+const STANDARD_TEST_SUBJECTS = 4;
+
+/**
+ * A custom test big enough that a standard test would serve the student better: all four subjects,
+ * each over 30 questions (over 40 for English). Fewer subjects is focused practice, so never.
+ */
+export const isNearStandardTest = (questionCounts: Record<string, number | null>): boolean => {
+  const subjects = Object.entries(questionCounts);
+  return (
+    subjects.length === STANDARD_TEST_SUBJECTS &&
+    subjects.every(([subject, count]) => (count ?? 0) > (subject.toLowerCase() === "english" ? 40 : 30))
+  );
+};
+
 /** The first subject asking for more than its free set, or null when the test fits the free sets. */
 export const findFreeSetOverage = (
   payload: PrepareTestPayload,
