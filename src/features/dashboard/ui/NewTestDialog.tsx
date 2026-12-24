@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -66,6 +66,8 @@ interface NewTestDialogProps {
   subjects?: string[];
   /** Opened from "Practise <subject>": the custom tab starts with only this subject picked. */
   preselectedSubject?: string | null;
+  /** Why the test they just set up can't start: shown above the button, with their choices kept. */
+  notice?: string | null;
 }
 
 export default function NewTestDialog({
@@ -75,18 +77,30 @@ export default function NewTestDialog({
   onStart,
   subjects = [],
   preselectedSubject = null,
+  notice = null,
 }: NewTestDialogProps) {
   const id = useId();
   // One entry per selected subject; null while its field is empty
   const [questionCounts, setQuestionCounts] = useState<Record<string, number | null>>({});
   const [durationMinutes, setDurationMinutes] = useState(60);
+  const [tab, setTab] = useState("custom");
+  const submitRef = useRef<HTMLButtonElement>(null);
 
+  // A fresh opening starts on Custom; one with a notice keeps what the student set up
+  useEffect(() => {
+    if (open && !notice) setTab("custom");
+  }, [open, notice]);
 
   useEffect(() => {
-    if (open && preselectedSubject && subjects.includes(preselectedSubject)) {
+    if (open && !notice && preselectedSubject && subjects.includes(preselectedSubject)) {
       setQuestionCounts({ [preselectedSubject]: DEFAULT_QUESTIONS });
     }
-  }, [open, preselectedSubject, subjects]);
+  }, [open, notice, preselectedSubject, subjects]);
+
+  // A quick refusal reopens the dialog while it is still closing, and then onOpenAutoFocus doesn't run
+  useEffect(() => {
+    if (open && notice) submitRef.current?.focus();
+  }, [open, notice]);
 
   const selectedSubjects = Object.keys(questionCounts);
   const isValidCount = (subject: string, count: number | null) =>
@@ -135,6 +149,12 @@ export default function NewTestDialog({
       practiceTestType: PracticeTestType.Standard,
     });
 
+  const noticeLine = notice && (
+    <p id={`${id}-notice`} role="alert" className="mb-2 text-pretty text-sm font-semibold">
+      {notice}
+    </p>
+  );
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -144,6 +164,12 @@ export default function NewTestDialog({
           OVERLAY_MOTION,
         )}
         closeClassName={CLOSE_TARGET}
+        onOpenAutoFocus={(event) => {
+          // Start at the button, so the line above it is in view and read out
+          if (!notice || !submitRef.current) return;
+          event.preventDefault();
+          submitRef.current.focus();
+        }}
         onCloseAutoFocus={onCloseAutoFocus}
       >
         <DialogTitle className="pr-8 text-lg font-bold">New Test</DialogTitle>
@@ -151,7 +177,7 @@ export default function NewTestDialog({
           Choose a custom or standard practice test.
         </DialogDescription>
 
-        <Tabs defaultValue="custom" className="mt-3">
+        <Tabs value={tab} onValueChange={setTab} className="mt-3">
           <TabsList className="flex h-auto w-full flex-wrap justify-start gap-2 rounded-none border-b bg-transparent p-0">
             <TabsTrigger value="custom" className={TAB_CLASS}>
               Custom
@@ -280,8 +306,11 @@ export default function NewTestDialog({
                 >
                   {customProblem}
                 </p>
+                {noticeLine}
                 <button
+                  ref={submitRef}
                   type="button"
+                  aria-describedby={notice ? `${id}-notice` : undefined}
                   className={SUBMIT_CLASS}
                   disabled={customProblem !== null}
                   onClick={startCustom}
@@ -322,8 +351,11 @@ export default function NewTestDialog({
 
               <div>
                 {standardProblem && <p className="mb-2 text-pretty text-sm text-muted-foreground">{standardProblem}</p>}
+                {noticeLine}
                 <button
+                  ref={submitRef}
                   type="button"
+                  aria-describedby={notice ? `${id}-notice` : undefined}
                   className={SUBMIT_CLASS}
                   disabled={standardProblem !== null}
                   onClick={startStandard}

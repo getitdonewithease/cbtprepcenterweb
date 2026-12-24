@@ -1,8 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppError, DomainError, ServerError } from "@/core/errors";
 import { prepareTest as prepareTestRequest } from "../../api/dashboardApi";
 import { PracticeTestType } from "../../types/dashboardTypes";
-import { prepareTest, STANDARD_TEST_LIMIT_CODE } from "../prepareTestService";
+import { DAILY_LIMIT_CODE, prepareTest, STANDARD_TEST_LIMIT_CODE } from "../prepareTestService";
 
 vi.mock("../../api/dashboardApi", () => ({ prepareTest: vi.fn() }));
 
@@ -109,6 +109,39 @@ describe("prepareTestService", () => {
     );
     const caught = (await prepareTest(options).catch((e: unknown) => e)) as AppError;
     expect(caught.code).toBe(STANDARD_TEST_LIMIT_CODE);
+  });
+
+  describe("the daily question limit", () => {
+    const refusedAt = async (now: string, sentence = "Daily question cap reached. It resets at 2026-12-24T23:00:00Z.") => {
+      vi.useFakeTimers({ now: new Date(now) });
+      request.mockRejectedValueOnce(
+        new DomainError("Test.DailyQuestionCapReached", { "Test.DailyQuestionCapReached": [sentence] }, { statusCode: 403 }),
+      );
+      return (await prepareTest(options).catch((e: unknown) => e)) as AppError;
+    };
+
+    afterEach(() => vi.useRealTimers());
+
+    it("has its own code, apart from the plan's limit", async () => {
+      expect((await refusedAt("2026-12-24T18:00:00Z")).code).toBe(DAILY_LIMIT_CODE);
+    });
+
+    it.each([
+      ["2026-12-24T18:00:00Z", "5 hours"],
+      ["2026-12-24T17:40:00Z", "6 hours"],
+      ["2026-12-24T22:00:00Z", "1 hour"],
+      ["2026-12-24T22:35:00Z", "25 minutes"],
+      ["2026-12-24T22:59:30Z", "1 minute"],
+      ["2026-12-24T23:00:05Z", "1 minute"],
+    ])("at %s says it resets in %s", async (now, wait) => {
+      expect((await refusedAt(now)).message).toBe(`You've reached today's 1,800 questions. Your limit resets in ${wait}.`);
+    });
+
+    it("says midnight when the API gives no reset time", async () => {
+      expect((await refusedAt("2026-12-24T18:00:00Z", "Daily question cap reached.")).message).toBe(
+        "You've reached today's 1,800 questions. Your limit resets at midnight.",
+      );
+    });
   });
 
   it("leaves other failures as plain errors", async () => {

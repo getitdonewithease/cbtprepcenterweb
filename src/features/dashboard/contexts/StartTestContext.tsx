@@ -33,7 +33,7 @@ const StartTestContext = createContext<StartTestContextValue | undefined>(undefi
  */
 export function StartTestProvider({ children }: { children: ReactNode }) {
   const prepare = usePrepareTest();
-  const { handlePrepareTest, resetPrepareTest } = prepare;
+  const { handlePrepareTest, resetPrepareTest, dailyLimitMessage, clearDailyLimitMessage } = prepare;
   const [isSetupOpen, setSetupOpen] = useState(false);
   const [isProgressOpen, setProgressOpen] = useState(true);
   const [setupSubject, setSetupSubject] = useState<string | null>(null);
@@ -46,8 +46,14 @@ export function StartTestProvider({ children }: { children: ReactNode }) {
     if (!getAccessToken()) resetPrepareTest();
   }, [pathname, resetPrepareTest]);
 
+  // The day's questions are used up: New Test comes back as they left it, with the message in it
+  useEffect(() => {
+    if (dailyLimitMessage) setSetupOpen(true);
+  }, [dailyLimitMessage]);
+
   const openSetup = (opener: HTMLElement, subject?: string) => {
     openerRef.current = opener;
+    clearDailyLimitMessage();
     setSetupSubject(subject ?? null);
     setSetupOpen(true);
   };
