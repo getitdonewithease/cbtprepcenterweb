@@ -12,13 +12,20 @@ import {
   PRESSABLE,
   PRIMARY_ACTION,
 } from "@/core/ui/styles";
-import { isNearStandardTest } from "../service/testSetupService";
+import {
+  describeFreeQuestionPool,
+  isOnlyFreeStandardTest,
+  UpgradeModal,
+  type Entitlements,
+} from "@/features/subscription";
+import { isNearStandardTest, MIN_QUESTIONS_PER_SUBJECT as MIN_QUESTIONS, subjectLabel } from "../service/testSetupService";
 import { PrepareTestPayload, PracticeTestType } from "../types/dashboardTypes";
 
 const MAX_SUBJECTS = 4;
-const MIN_QUESTIONS = 5;
 const MAX_QUESTIONS = 180;
 const DEFAULT_QUESTIONS = 10;
+/** Long enough to finish typing a number, short enough to feel immediate. */
+const TYPING_PAUSE_MS = 600;
 
 const TAB_CLASS = cn(
   "-mb-px min-h-11 min-w-11 rounded-none border-b-2 border-transparent bg-transparent px-2 font-semibold text-muted-foreground transition-colors ease-soft-out duration-200",
@@ -69,8 +76,8 @@ interface NewTestDialogProps {
   preselectedSubject?: string | null;
   /** Why the test they just set up can't start: shown above the button, with their choices kept. */
   notice?: string | null;
-  /** False once the plan's standard tests are used up, so we don't recommend one they can't start. */
-  canTakeStandardTest?: boolean;
+  /** The student's plan and usage; null until it loads (the limits are checked again on Prepare Questions). */
+  entitlements?: Entitlements | null;
 }
 
 export default function NewTestDialog({
@@ -81,7 +88,7 @@ export default function NewTestDialog({
   subjects = [],
   preselectedSubject = null,
   notice = null,
-  canTakeStandardTest = false,
+  entitlements = null,
 }: NewTestDialogProps) {
   const id = useId();
   // One entry per selected subject; null while its field is empty
@@ -90,6 +97,14 @@ export default function NewTestDialog({
   const [tab, setTab] = useState("custom");
   const submitRef = useRef<HTMLButtonElement>(null);
   const standardTabRef = useRef<HTMLButtonElement>(null);
+
+  const freeBySubject = entitlements ? describeFreeQuestionPool(entitlements)?.maxBySubject ?? null : null;
+  const canTakeStandardTest = entitlements !== null && !entitlements.standardTests?.isUsedUp;
+  // The subject whose number the student last changed: only their own change opens the upgrade modal
+  const [editedSubject, setEditedSubject] = useState<string | null>(null);
+  const [overSubject, setOverSubject] = useState<string | null>(null);
+  const [isUpgradeOpen, setUpgradeOpen] = useState(false);
+  const offeredSubjects = useRef(new Set<string>());
 
   // A fresh opening starts on Custom; one with a notice keeps what the student set up
   useEffect(() => {
@@ -107,7 +122,32 @@ export default function NewTestDialog({
     if (open && notice) submitRef.current?.focus();
   }, [open, notice]);
 
+  // Each opening offers more questions once per subject
+  useEffect(() => {
+    if (!open) return;
+    offeredSubjects.current.clear();
+    setEditedSubject(null);
+    setUpgradeOpen(false);
+  }, [open]);
+
+  const freeCountOf = (subject: string) => freeBySubject?.[subject.toLowerCase()] ?? 0;
+  const editedCount = editedSubject ? questionCounts[editedSubject] ?? 0 : 0;
+  const isEditedOverFree = editedSubject !== null && freeBySubject !== null && editedCount > freeCountOf(editedSubject);
+
+  // A free student asked for more than a subject's free questions: offer the next plan once they stop typing
+  useEffect(() => {
+    if (!open || tab !== "custom" || !editedSubject || !isEditedOverFree || offeredSubjects.current.has(editedSubject)) return;
+    const timer = setTimeout(() => {
+      offeredSubjects.current.add(editedSubject);
+      setOverSubject(editedSubject);
+      setUpgradeOpen(true);
+    }, TYPING_PAUSE_MS);
+    return () => clearTimeout(timer);
+  }, [open, tab, editedSubject, editedCount, isEditedOverFree]);
+
   const selectedSubjects = Object.keys(questionCounts);
+  const largestFreeSet = Math.max(0, ...selectedSubjects.map(freeCountOf));
+  const questionsUpTo = largestFreeSet >= MIN_QUESTIONS ? largestFreeSet : MAX_QUESTIONS;
   const isValidCount = (subject: string, count: number | null) =>
     count !== null && Number.isInteger(count) && count >= MIN_QUESTIONS && count <= MAX_QUESTIONS;
   const firstInvalidSubject = selectedSubjects.find((subject) => !isValidCount(subject, questionCounts[subject]));
@@ -117,10 +157,11 @@ export default function NewTestDialog({
       ? "Pick at least one subject."
       : firstInvalidSubject === undefined
         ? null
-        : `Use ${MIN_QUESTIONS} to ${MAX_QUESTIONS} questions for each subject.`;
+        : `Use ${MIN_QUESTIONS} to ${questionsUpTo} questions for each subject.`;
 
-  // Plan limits are checked when the student presses Prepare Questions, not shown up front
   const standardProblem = subjects.length !== MAX_SUBJECTS ? "A standard test needs 4 subjects. Choose yours in Settings." : null;
+
+  const showsOnlyFreeTest = standardProblem === null && entitlements !== null && isOnlyFreeStandardTest(entitlements);
 
   const recommendsStandard =
     canTakeStandardTest && !notice && customProblem === null && standardProblem === null && isNearStandardTest(questionCounts);
@@ -162,6 +203,11 @@ export default function NewTestDialog({
       courses: standardCourses(subjects),
       practiceTestType: PracticeTestType.Standard,
     });
+
+  const keepFreeQuestions = (subject: string) => {
+    setQuestionCounts((previous) => ({ ...previous, [subject]: freeCountOf(subject) }));
+    setUpgradeOpen(false);
+  };
 
   const noticeLine = notice && (
     <p id={`${id}-notice`} role="alert" className="mb-2 text-pretty text-sm font-semibold">
@@ -268,7 +314,7 @@ export default function NewTestDialog({
                     Questions per subject
                     <span className="font-normal text-muted-foreground">
                       {" "}
-                      ({MIN_QUESTIONS} to {MAX_QUESTIONS})
+                      ({MIN_QUESTIONS} to {questionsUpTo})
                     </span>
                   </legend>
                   <div className="space-y-2">
@@ -293,6 +339,7 @@ export default function NewTestDialog({
                               value={count ?? ""}
                               onChange={(event) => {
                                 const { value } = event.target;
+                                setEditedSubject(subject);
                                 setQuestionCounts((previous) => ({
                                   ...previous,
                                   [subject]: value === "" ? null : Number(value),
@@ -383,11 +430,18 @@ export default function NewTestDialog({
 
               <div>
                 {standardProblem && <p className="mb-2 text-pretty text-sm text-muted-foreground">{standardProblem}</p>}
+                {showsOnlyFreeTest && (
+                  <p id={`${id}-only-free`} className="mb-2 text-pretty text-sm font-semibold">
+                    This is your one free standard test.
+                  </p>
+                )}
                 {noticeLine}
                 <button
                   ref={submitRef}
                   type="button"
-                  aria-describedby={notice ? `${id}-notice` : undefined}
+                  aria-describedby={
+                    [showsOnlyFreeTest && `${id}-only-free`, notice && `${id}-notice`].filter(Boolean).join(" ") || undefined
+                  }
                   className={SUBMIT_CLASS}
                   disabled={standardProblem !== null}
                   onClick={startStandard}
@@ -398,6 +452,25 @@ export default function NewTestDialog({
             </div>
           </TabsContent>
         </Tabs>
+
+        {overSubject && (
+          <UpgradeModal
+            open={isUpgradeOpen}
+            onOpenChange={setUpgradeOpen}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              document.getElementById(`${id}-count-${selectedSubjects.indexOf(overSubject)}`)?.focus();
+            }}
+            reason="custom"
+            entitlements={entitlements}
+            overage={{ subject: subjectLabel(overSubject), freeCount: freeCountOf(overSubject), totalQuestions: null }}
+            freeWay={
+              freeCountOf(overSubject) >= MIN_QUESTIONS
+                ? { label: `Keep ${freeCountOf(overSubject)} free questions`, onSelect: () => keepFreeQuestions(overSubject) }
+                : null
+            }
+          />
+        )}
       </DialogContent>
     </Dialog>
   );

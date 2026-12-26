@@ -9,7 +9,7 @@ export interface RawPlanDto {
   /** What the plan gives beyond its limits; never repeats one. */
   features: string[];
   limits?: Record<string, RawPlanLimitDto>;
-  /** "Free" (custom tests use the free question set) or "All". */
+  /** Which questions custom tests use: "Free" (the free set), "Scholar" or "All". */
   customQuestionPool?: string;
 }
 
@@ -27,12 +27,11 @@ export interface GetPlansApiResponse {
   message: string;
 }
 
-/** "3 standard practice tests a day", "Custom tests from the whole question bank", … */
+/** "3 standard practice tests a day", "Access to 7,000+ past questions", … */
 export interface PlanOfferLines {
   standard: string | null;
   ai: string | null;
   custom: string | null;
-  saved: string | null;
 }
 
 export interface SubscriptionPlan {

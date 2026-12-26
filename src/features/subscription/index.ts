@@ -12,6 +12,7 @@ export {
   describePlan,
   formatPlanName,
   formatResetDay,
+  isOnlyFreeStandardTest,
 } from "./service/entitlementsService";
 export { subscriptionService } from "./service/subscriptionService";
 export { subscriptionApi } from "./api/subscriptionApi";

@@ -57,6 +57,10 @@ export const describeFreeQuestionPool = (entitlements: Entitlements): FreeQuesti
   return { maxBySubject: entitlements.freeQuestionCounts };
 };
 
+/** True while the only standard test the free plan ever gives (it never resets) is still there to take. */
+export const isOnlyFreeStandardTest = ({ isPaid, standardTests }: Entitlements): boolean =>
+  !isPaid && standardTests?.max === 1 && standardTests.window === "Total" && !standardTests.isUsedUp;
+
 const lowercaseKeys = (counts: Record<string, number> | null): Record<string, number> | null =>
   counts && Object.fromEntries(Object.entries(counts).map(([subject, count]) => [subject.toLowerCase(), count]));
 

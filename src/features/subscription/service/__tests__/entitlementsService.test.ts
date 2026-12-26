@@ -5,6 +5,7 @@ import {
   describePlan,
   formatPlanName,
   formatResetDay,
+  isOnlyFreeStandardTest,
 } from "../entitlementsService";
 
 const entitlements = (
@@ -40,6 +41,19 @@ describe("describeFreeQuestionPool", () => {
 
   it("has no free set on a paid plan", () => {
     expect(describeFreeQuestionPool(entitlements(true, null, null))).toBeNull();
+  });
+});
+
+describe("isOnlyFreeStandardTest", () => {
+  const usage = (overrides: Partial<LimitUsage> = {}): LimitUsage => ({
+    used: 0, max: 1, window: "Total", resetsAt: null, remaining: 1, isUsedUp: false, ...overrides,
+  });
+
+  it("is true only while the free plan's one test is still there", () => {
+    expect(isOnlyFreeStandardTest(entitlements(false, usage()))).toBe(true);
+    expect(isOnlyFreeStandardTest(entitlements(false, usage({ used: 1, remaining: 0, isUsedUp: true })))).toBe(false);
+    expect(isOnlyFreeStandardTest(entitlements(false, usage({ window: "Week" })))).toBe(false);
+    expect(isOnlyFreeStandardTest(entitlements(true, usage()))).toBe(false);
   });
 });
 
