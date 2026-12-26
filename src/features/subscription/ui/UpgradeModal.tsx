@@ -36,8 +36,8 @@ export interface UpgradeModalProps {
   reason: UpgradeReason;
   /** The student's plan and usage; null only if it couldn't load. */
   entitlements: Entitlements | null;
-  /** What they set up, quoted back: "Standard test · …" or their question. */
-  intent: string;
+  /** What they set up, quoted back: "Standard test · …" or their question. Left out while they are still picking. */
+  intent?: string;
   /** A custom test over the free set: which subject, and how many questions it asked for. */
   overage?: CustomTestOverage | null;
   /** A free way to carry on now, when there is one. */
@@ -96,10 +96,12 @@ const ModalBody = ({ reason, entitlements, intent, overage, freeWay, onClose }: 
       </DialogTitle>
       <DialogDescription className="mt-2 text-pretty text-[15px] leading-relaxed text-muted-foreground">{description}</DialogDescription>
 
-      <div className="mt-5 border-l-2 border-brand-orange pl-4">
-        <p className="text-sm text-muted-foreground">{intentLabel(reason, Boolean(offer))}</p>
-        <p className="mt-0.5 break-words text-pretty text-[15px] font-semibold">{intent}</p>
-      </div>
+      {intent && (
+        <div className="mt-5 border-l-2 border-brand-orange pl-4">
+          <p className="text-sm text-muted-foreground">{intentLabel(reason, Boolean(offer))}</p>
+          <p className="mt-0.5 break-words text-pretty text-[15px] font-semibold">{intent}</p>
+        </div>
+      )}
 
       {offer ? (
         <>
@@ -146,8 +148,7 @@ const ModalBody = ({ reason, entitlements, intent, overage, freeWay, onClose }: 
 };
 
 /**
- * Opens at the moment a limit stops the student, after they've set up what they want: it quotes
- * that back, says why and when the limit lifts, and offers the next plan up. Paying happens on the
+ * Opens at the moment a limit stops the student: it quotes back what they set up (if they have), says why and when the limit lifts, and offers the next plan up. Paying happens on the
  * plans page (the button goes there with the plan picked); the X, Esc or a click outside closes it,
  * and there's a free way on where one exists. Centred on desktop, a bottom sheet on a phone.
  */

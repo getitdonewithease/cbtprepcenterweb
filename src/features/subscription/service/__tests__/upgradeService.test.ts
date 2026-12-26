@@ -13,14 +13,14 @@ const plan = (slug: string, price: number, lines: Partial<SubscriptionPlan["offe
   days: 30,
   formattedPrice: `₦${price.toLocaleString("en-NG")}`,
   billingNote: price ? "for 30 days, paid once" : "always free",
-  offerLines: { standard: null, ai: null, custom: null, saved: null, ...lines },
+  offerLines: { standard: null, ai: null, custom: null, ...lines },
   checklist: [],
 });
 
 const PLANS = [
-  plan("fellowship", 12500, { standard: "Unlimited standard practice tests", ai: "300 AI tutor messages a day", custom: "Custom tests from the whole question bank", saved: "Unlimited saved questions" }),
+  plan("fellowship", 12500, { standard: "Unlimited standard practice tests", ai: "300 AI tutor messages a day", custom: "Access to 11,000+ past questions" }),
   plan("free", 0, { standard: "1 standard practice test a week", ai: "10 AI tutor messages a day" }),
-  plan("scholar", 5000, { standard: "Unlimited standard practice tests", ai: "100 AI tutor messages a day", custom: "Custom tests from the whole question bank", saved: "Up to 500 saved questions" }),
+  plan("scholar", 5000, { standard: "Unlimited standard practice tests", ai: "100 AI tutor messages a day", custom: "Access to 7,000+ past questions" }),
 ];
 
 const usedUp = (max: number, window: LimitUsage["window"], resetsAt: string): LimitUsage => ({
@@ -69,9 +69,27 @@ describe("describeUpgrade", () => {
     expect(copy.heading).toBe("Sit this test now with Scholar");
     expect(copy.description).toBe("You've taken this week's free standard test. Your next free one opens Monday 28 Dec.");
     expect(copy.offer?.lines[0]).toBe("Unlimited standard practice tests");
-    expect(copy.offer?.lines).toHaveLength(4);
+    expect(copy.offer?.lines).toHaveLength(3);
     expect(copy.offer?.href).toBe("/upgrade?plan=scholar");
     expect(copy.offer?.actionLabel).toBe("Continue with Scholar · ₦5,000");
+  });
+
+  it("a free student's one test ever: no week and no return date", () => {
+    const usage: LimitUsage = { used: 1, max: 1, window: "Total", resetsAt: null, remaining: 0, isUsedUp: true };
+    const copy = describeUpgrade({ reason: "standard", entitlements: student("free", { standardTests: usage }), plans: PLANS });
+    expect(copy.heading).toBe("Sit this test now with Scholar");
+    expect(copy.description).toBe("You've taken your free standard test.");
+  });
+
+  it("a free student picking more than a subject's free questions", () => {
+    const copy = describeUpgrade({
+      reason: "custom",
+      entitlements: student("free"),
+      plans: PLANS,
+      overage: { subject: "Physics", freeCount: 10, totalQuestions: null },
+    });
+    expect(copy.heading).toBe("Get more Physics questions with Scholar");
+    expect(copy.description).toBe("Free gives you 10 questions in each subject.");
   });
 
   it("a Scholar student at 3 a day is offered Fellowship", () => {
@@ -114,8 +132,8 @@ describe("describeUpgrade", () => {
       overage: { subject: "Use of English", freeCount: 40, totalQuestions: 60 },
     });
     expect(copy.heading).toBe("Take all 60 questions with Scholar");
-    expect(copy.description).toBe("Free custom tests use a set of 40 free Use of English questions.");
-    expect(copy.offer?.lines[0]).toBe("Custom tests from the whole question bank");
+    expect(copy.description).toBe("Free gives you 40 questions in each subject.");
+    expect(copy.offer?.lines[0]).toBe("Access to 7,000+ past questions");
   });
 
   it("a subject with no free questions says so", () => {

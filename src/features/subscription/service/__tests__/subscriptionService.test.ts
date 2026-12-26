@@ -2,23 +2,28 @@ import { describe, expect, it } from "vitest";
 import { checklistOf, offerLinesOf } from "../subscriptionService";
 
 describe("checklistOf", () => {
-  it("lists the limits first, then the plan's other lines, in the same order on every plan", () => {
+  it("lists standard tests, questions, AI messages, then the plan's other lines, in the same order on every plan", () => {
     const free = checklistOf({
       limits: {
-        saved_questions: { max: 25, window: "Total" },
         ai_messages: { max: 10, window: "Day" },
         something_new: { max: 3, window: "Day" },
-        standard_tests: { max: 1, window: "Week" },
+        standard_tests: { max: 3, window: "Day" },
       },
       customQuestionPool: "Free",
-      features: ["Custom tests from the free practice set", "Notes on saved questions"],
+      features: ["10 free questions in each subject", "Daily study streak tracking"],
     });
     expect(free).toEqual([
-      "1 standard practice test a week",
+      "3 standard practice tests a day",
+      "10 free questions in each subject",
       "10 AI tutor messages a day",
-      "Up to 25 saved questions",
-      "Custom tests from the free practice set",
-      "Notes on saved questions",
+      "Daily study streak tracking",
+    ]);
+  });
+
+  it("leaves out a standard test that never comes back", () => {
+    expect(checklistOf({ limits: { standard_tests: { max: 1, window: "Total" }, ai_messages: { max: 10, window: "Day" } }, features: ["10 free questions in each subject"] })).toEqual([
+      "10 free questions in each subject",
+      "10 AI tutor messages a day",
     ]);
   });
 
@@ -42,7 +47,6 @@ describe("offerLinesOf", () => {
         limits: {
           standard_tests: { max: 3, window: "Day" },
           ai_messages: { max: 100, window: "Day" },
-          saved_questions: { max: 500, window: "Total" },
         },
         customQuestionPool: "All",
       }),
@@ -50,8 +54,13 @@ describe("offerLinesOf", () => {
       standard: "3 standard practice tests a day",
       ai: "100 AI tutor messages a day",
       custom: "Custom tests from the whole question bank",
-      saved: "Up to 500 saved questions",
     });
+  });
+
+  it("takes the question count from the plan's own line", () => {
+    const features = ["Access to 7,000+ past questions", "Daily study streak tracking"];
+    expect(offerLinesOf({ customQuestionPool: "Scholar", features }).custom).toBe("Access to 7,000+ past questions");
+    expect(offerLinesOf({ customQuestionPool: "Free", features: ["10 free questions in each subject", "Daily study streak tracking"] }).custom).toBe("10 free questions in each subject");
   });
 
   it("says a paid plan's standard tests are unlimited", () => {
@@ -61,9 +70,9 @@ describe("offerLinesOf", () => {
   it("says unlimited, singular and missing plainly", () => {
     expect(
       offerLinesOf({
-        limits: { standard_tests: { max: 1, window: "Week" }, saved_questions: { max: null, window: "Total" } },
+        limits: { standard_tests: { max: 1, window: "Week" } },
         customQuestionPool: "Free",
       }),
-    ).toEqual({ standard: "1 standard practice test a week", ai: null, custom: null, saved: "Unlimited saved questions" });
+    ).toEqual({ standard: "1 standard practice test a week", ai: null, custom: null });
   });
 });

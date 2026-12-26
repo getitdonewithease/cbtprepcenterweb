@@ -10,8 +10,8 @@ export interface CustomTestOverage {
   subject: string;
   /** Questions in that subject's free set (0 when there are none yet). */
   freeCount: number;
-  /** Questions the student asked for across the whole test. */
-  totalQuestions: number;
+  /** Questions the student asked for across the whole test; null while they are still picking. */
+  totalQuestions: number | null;
 }
 
 export interface UpgradeOffer {
@@ -44,7 +44,7 @@ const ANSWER_LINE: Record<UpgradeReason, keyof PlanOfferLines> = {
   custom: "custom",
 };
 
-const LINE_ORDER: Array<keyof PlanOfferLines> = ["standard", "custom", "ai", "saved"];
+const LINE_ORDER: Array<keyof PlanOfferLines> = ["standard", "custom", "ai"];
 
 const countOf = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
@@ -113,13 +113,13 @@ export const describeUpgrade = ({
     const subject = overage?.subject ?? "this subject";
     const used =
       overage && overage.freeCount > 0
-        ? `Free custom tests use a set of ${countOf(overage.freeCount, `free ${subject} question`)}.`
+        ? `Free gives you ${countOf(overage.freeCount, "question")} in each subject.`
         : `There are no free ${subject} questions yet.`;
     return {
       heading: offer
-        ? overage
+        ? overage?.totalQuestions
           ? `Take all ${overage.totalQuestions} questions with ${nextName}`
-          : `Take this test with ${nextName}`
+          : `Get more ${overage ? `${subject} ` : ""}questions with ${nextName}`
         : "This test needs more questions",
       description: used,
       offer,
