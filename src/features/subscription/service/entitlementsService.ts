@@ -4,7 +4,7 @@ import type { Entitlements, FreeQuestionPool, LimitUsage, RawLimitUsageDto } fro
 
 const FREE_PLAN = "free";
 
-const toLimitUsage = (raw: RawLimitUsageDto | null): LimitUsage | null => {
+export const toLimitUsage = (raw: RawLimitUsageDto | null | undefined): LimitUsage | null => {
   if (!raw) return null;
   const remaining = raw.max === null ? null : Math.max(0, raw.max - raw.used);
   return {
@@ -76,6 +76,7 @@ export const entitlementsService = {
         periodEnd: raw.plan.periodEndUtc ? new Date(raw.plan.periodEndUtc) : null,
         standardTests: toLimitUsage(raw.standardTests),
         aiMessages: toLimitUsage(raw.aiMessages),
+        solutions: toLimitUsage(raw.solutions),
         freeQuestionCounts: lowercaseKeys(raw.freeQuestionCounts ?? null),
       };
     } catch (error: unknown) {

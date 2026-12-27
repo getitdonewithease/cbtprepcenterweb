@@ -2,7 +2,7 @@ import type { Entitlements, LimitUsage, PlanOfferLines, SubscriptionPlan } from 
 import { formatPlanName, formatResetDay } from "./entitlementsService";
 
 /** What the student pressed when a limit stopped them. */
-export type UpgradeReason = "standard" | "tutor" | "custom";
+export type UpgradeReason = "standard" | "tutor" | "custom" | "solutions";
 
 /** A free custom test asked for more than a subject's free set. */
 export interface CustomTestOverage {
@@ -29,6 +29,8 @@ export interface UpgradeCopy {
   description: string;
   /** null on the top plan: nothing to offer. */
   offer: UpgradeOffer | null;
+  /** A second plan that also answers this moment, when there is one. */
+  alternative?: { href: string; label: string } | null;
 }
 
 const POSSESSIVE: Record<LimitUsage["window"], string> = {
@@ -42,20 +44,37 @@ const ANSWER_LINE: Record<UpgradeReason, keyof PlanOfferLines> = {
   standard: "standard",
   tutor: "ai",
   custom: "custom",
+  solutions: "solutions",
 };
 
-const LINE_ORDER: Array<keyof PlanOfferLines> = ["standard", "custom", "ai"];
+const LINE_ORDER: Array<keyof PlanOfferLines> = ["standard", "custom", "solutions", "ai"];
 
 const countOf = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
-/** The cheapest plan that costs more than the student's own; null on the top plan (or an unknown paid one). */
-export const nextPlanUp = (plans: SubscriptionPlan[], entitlements: Entitlements): SubscriptionPlan | null => {
+/** Every plan that costs more than the student's own, cheapest first; none on the top plan (or an unknown paid one). */
+const plansAbove = (plans: SubscriptionPlan[], entitlements: Entitlements): SubscriptionPlan[] => {
   const byPrice = [...plans].sort((a, b) => a.price - b.price);
   const current = byPrice.find((plan) => plan.slug.toLowerCase() === entitlements.planSlug.toLowerCase());
-  if (!current && entitlements.isPaid) return null;
+  if (!current && entitlements.isPaid) return [];
   const floor = current?.price ?? 0;
-  return byPrice.find((plan) => plan.price > floor) ?? null;
+  return byPrice.filter((plan) => plan.price > floor);
 };
+
+/** The cheapest plan above the student's own, or null. */
+export const nextPlanUp = (plans: SubscriptionPlan[], entitlements: Entitlements): SubscriptionPlan | null =>
+  plansAbove(plans, entitlements)[0] ?? null;
+
+/** The plans above the student's own that open more solutions than it does, cheapest first. */
+export const plansWithMoreSolutions = (plans: SubscriptionPlan[], entitlements: Entitlements): SubscriptionPlan[] => {
+  const own = entitlements.solutions?.max ?? null;
+  if (own === null) return [];
+  return plansAbove(plans, entitlements).filter(({ solutionLimit }) => {
+    const max = solutionLimit?.max ?? null;
+    return max === null || max > own;
+  });
+};
+
+const planHref = (plan: SubscriptionPlan) => `/upgrade?plan=${encodeURIComponent(plan.slug)}`;
 
 const offerFor = (plan: SubscriptionPlan, reason: UpgradeReason): UpgradeOffer => {
   const answer = plan.offerLines[ANSWER_LINE[reason]];
@@ -64,7 +83,7 @@ const offerFor = (plan: SubscriptionPlan, reason: UpgradeReason): UpgradeOffer =
   return {
     plan,
     lines: answer ? [answer, ...rest] : rest,
-    href: `/upgrade?plan=${encodeURIComponent(plan.slug)}`,
+    href: planHref(plan),
     actionLabel: `Continue with ${name} · ${plan.formattedPrice}`,
   };
 };
@@ -76,6 +95,24 @@ const standardReason = (entitlements: Entitlements, usage: LimitUsage | null): s
     return usage.max === 1 ? `You've taken ${POSSESSIVE[usage.window]} free full test.` : `You've taken ${POSSESSIVE[usage.window]} ${usage.max} free full tests.`;
   }
   return `You've taken ${POSSESSIVE[usage.window]} ${tests} on ${formatPlanName(entitlements.planName)}.`;
+};
+
+const describeSolutionsUpgrade = (entitlements: Entitlements, plans: SubscriptionPlan[]): UpgradeCopy => {
+  const [next, other] = plansWithMoreSolutions(plans, entitlements);
+  const usage = entitlements.solutions;
+  const names = [next, other].filter(Boolean).map((plan) => formatPlanName(plan.name));
+  const resets = usage?.resetsAt ? ` More open ${formatResetDay(usage.resetsAt)}.` : "";
+  const used = usage?.max
+    ? `You've opened ${POSSESSIVE[usage.window]} ${countOf(usage.max, "solution")} on ${formatPlanName(entitlements.planName)}.${resets}`
+    : `Solutions come with ${names.join(" and ")}.`;
+  return {
+    heading: next ? `Open this solution with ${names[0]}` : "That's your solutions opened for now",
+    description: next || usage?.max ? used : "You can see the plans on the plans page.",
+    offer: next ? offerFor(next, "solutions") : null,
+    alternative: other
+      ? { href: planHref(other), label: [names[1], other.formattedPrice, other.offerLines.solutions].filter(Boolean).join(" · ") }
+      : null,
+  };
 };
 
 /** Everything the upgrade modal says, for the moment a limit stopped the student. */
@@ -90,6 +127,8 @@ export const describeUpgrade = ({
   plans: SubscriptionPlan[];
   overage?: CustomTestOverage | null;
 }): UpgradeCopy => {
+  if (reason === "solutions") return describeSolutionsUpgrade(entitlements, plans);
+
   const next = nextPlanUp(plans, entitlements);
   const offer = next ? offerFor(next, reason) : null;
   const nextName = next ? formatPlanName(next.name) : "";

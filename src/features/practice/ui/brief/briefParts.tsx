@@ -90,7 +90,7 @@ export const NextSteps = ({ brief }: { brief: TestBrief }) => {
       ? "Answer in any order. Subject tabs and question numbers take you anywhere."
       : "Answer in any order. The question numbers take you anywhere.",
     "Submit when you're done, or the clock submits for you at zero. Your answers save as you go.",
-    isFullTest(brief) ? "See your mark out of 400, then every answer with its explanation." : "See your score, then every answer with its explanation.",
+    isFullTest(brief) ? "See your mark out of 400, then every answer." : "See your score, then every answer.",
   ];
   return (
     <section aria-labelledby="brief-steps">

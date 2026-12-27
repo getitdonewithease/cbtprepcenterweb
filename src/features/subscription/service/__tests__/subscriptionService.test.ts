@@ -20,6 +20,14 @@ describe("checklistOf", () => {
     ]);
   });
 
+  it("lists the solutions a plan opens, and says nothing on a plan that opens none or has no number yet", () => {
+    const listFor = (max?: number) =>
+      checklistOf({ limits: { ai_messages: { max: 10, window: "Day" }, ...(max === undefined ? {} : { solutions: { max, window: "Day" } }) }, features: [] });
+    expect(listFor(5)).toEqual(["5 solutions a day", "10 AI tutor messages a day"]);
+    expect(listFor(0)).toEqual(["10 AI tutor messages a day"]);
+    expect(listFor()).toEqual(["10 AI tutor messages a day"]);
+  });
+
   it("leaves out a full test that never comes back", () => {
     expect(checklistOf({ limits: { standard_tests: { max: 1, window: "Total" }, ai_messages: { max: 10, window: "Day" } }, features: ["10 free questions in each subject"] })).toEqual([
       "10 free questions in each subject",
@@ -54,6 +62,7 @@ describe("offerLinesOf", () => {
       standard: "3 full practice tests a day",
       ai: "100 AI tutor messages a day",
       custom: "Custom tests from the whole question bank",
+      solutions: null,
     });
   });
 
@@ -73,6 +82,13 @@ describe("offerLinesOf", () => {
         limits: { standard_tests: { max: 1, window: "Week" } },
         customQuestionPool: "Free",
       }),
-    ).toEqual({ standard: "1 full practice test a week", ai: null, custom: null });
+    ).toEqual({ standard: "1 full practice test a week", ai: null, custom: null, solutions: null });
+  });
+
+  it("says how many solutions a plan opens, and nothing for a plan that opens none", () => {
+    const lineFor = (max: number | null) => offerLinesOf({ limits: { solutions: { max, window: "Day" } } }).solutions;
+    expect(lineFor(5)).toBe("5 solutions a day");
+    expect(lineFor(null)).toBe("Unlimited solutions");
+    expect(lineFor(0)).toBeNull();
   });
 });

@@ -5,7 +5,7 @@ import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/components/ui/use-toast";
 import { cn } from "@/core/ui/cn";
 import { FOCUS_RING } from "@/core/ui/styles";
-import { TutorPinnedQuestion, outcomeOf, primaryButton, secondaryButton, subjectName, textLink } from "@/features/practice";
+import { TutorPinnedQuestion, outcomeOf, primaryButton, secondaryButton, subjectName, textLink, useSolutions } from "@/features/practice";
 import { UNDO_WINDOW_MS, useSavedQuestions } from "../hooks/useSavedQuestions";
 import { needsWork } from "../service/savedQuestionsService";
 import type { SavedQuestion } from "../types/savedQuestionsTypes";
@@ -60,6 +60,7 @@ const SavedQuestionsPage = () => {
   const wide = useIsWide();
   const { toast } = useToast();
   const { status, questions, reload, remove, saveNote } = useSavedQuestions();
+  const solutions = useSolutions(questions);
 
   const [show, setShow] = useState<Show>("fix");
   const [subject, setSubject] = useState("all");
@@ -172,7 +173,7 @@ const SavedQuestionsPage = () => {
         <h2 className="text-xl font-extrabold tracking-[-0.02em]">No saved questions yet</h2>
         <p className="mt-2 text-pretty text-muted-foreground">
           After a test, open its review and choose <span className="font-semibold text-foreground">Save question</span> on any question you want to
-          come back to. It waits here with your answer, the explanation and room for your own note.
+          come back to. It waits here with your answer, the solution and room for your own note.
         </p>
         <Link to="/test-history" className={primaryButton("mt-5")}>
           Open your tests
@@ -293,6 +294,7 @@ const SavedQuestionsPage = () => {
               className="min-w-0 scroll-mt-4 pt-2 lg:sticky lg:top-0 lg:col-span-7 lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto lg:pl-8 lg:pt-6 xl:pl-12"
             >
               <SavedQuestionView
+                solutions={solutions}
                 question={selected}
                 number={selectedIndex + 1}
                 total={listed.length}

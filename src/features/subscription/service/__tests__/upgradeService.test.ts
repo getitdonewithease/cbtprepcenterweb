@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Entitlements, LimitUsage, SubscriptionPlan } from "../../types/subscriptionTypes";
-import { describeUpgrade, nextPlanUp } from "../upgradeService";
+import { describeUpgrade, nextPlanUp, plansWithMoreSolutions } from "../upgradeService";
 
 const plan = (slug: string, price: number, lines: Partial<SubscriptionPlan["offerLines"]> = {}): SubscriptionPlan => ({
   id: `${slug}_monthly`,
@@ -13,7 +13,8 @@ const plan = (slug: string, price: number, lines: Partial<SubscriptionPlan["offe
   days: 30,
   formattedPrice: `₦${price.toLocaleString("en-NG")}`,
   billingNote: price ? "for 30 days, paid once" : "always free",
-  offerLines: { standard: null, ai: null, custom: null, ...lines },
+  offerLines: { standard: null, ai: null, custom: null, solutions: null, ...lines },
+  solutionLimit: null,
   checklist: [],
 });
 
@@ -39,6 +40,7 @@ const student = (slug: string, overrides: Partial<Entitlements> = {}): Entitleme
   periodEnd: null,
   standardTests: null,
   aiMessages: null,
+  solutions: null,
   freeQuestionCounts: null,
   ...overrides,
 });
@@ -56,6 +58,48 @@ describe("nextPlanUp", () => {
   it("offers nothing on the top plan or an unknown paid one", () => {
     expect(nextPlanUp(PLANS, student("scholar"))).toBeNull();
     expect(nextPlanUp(PLANS, student("legacy_premium"))).toBeNull();
+  });
+});
+
+describe("solutions", () => {
+  // Example numbers only
+  const withNumbers = (standard: number | null, scholar: number | null) =>
+    PLANS.map((p) => {
+      if (p.slug === "free") return { ...p, solutionLimit: { max: 0, window: "Total" as const } };
+      const max = p.slug === "standard" ? standard : scholar;
+      const solutions = max === null ? "Unlimited solutions" : `${max} solutions a day`;
+      return { ...p, solutionLimit: { max, window: "Day" as const }, offerLines: { ...p.offerLines, solutions } };
+    });
+  const free = student("free", { solutions: { used: 0, max: 0, window: "Total", resetsAt: null, remaining: 0, isUsedUp: true } });
+  const standard = student("standard", { solutions: usedUp(5, "Day", TONIGHT) });
+
+  it("offers Free the Standard plan, with Scholar as the other choice", () => {
+    const copy = describeUpgrade({ reason: "solutions", entitlements: free, plans: withNumbers(5, 9) });
+    expect(copy.heading).toBe("Open this solution with Standard");
+    expect(copy.description).toBe("Solutions come with Standard and Scholar.");
+    expect(copy.offer?.lines[0]).toBe("5 solutions a day");
+    expect(copy.offer?.href).toBe("/upgrade?plan=standard");
+    expect(copy.alternative).toEqual({ href: "/upgrade?plan=scholar", label: "Scholar · ₦12,500 · 9 solutions a day" });
+  });
+
+  it("names no number before the plans have one", () => {
+    const copy = describeUpgrade({ reason: "solutions", entitlements: free, plans: PLANS });
+    expect(copy.offer?.lines.join()).not.toMatch(/solution/);
+    expect(copy.alternative?.label).toBe("Scholar · ₦12,500");
+  });
+
+  it("offers a used-up Standard student Scholar, and says when more open", () => {
+    const copy = describeUpgrade({ reason: "solutions", entitlements: standard, plans: withNumbers(5, null) });
+    expect(copy.heading).toBe("Open this solution with Scholar");
+    expect(copy.description).toBe("You've opened today's 5 solutions on Standard. More open Wednesday 23 Dec.");
+    expect(copy.offer?.lines[0]).toBe("Unlimited solutions");
+    expect(copy.alternative).toBeNull();
+  });
+
+  it("offers nothing that opens no more: Scholar at the same number, or already on Scholar", () => {
+    expect(plansWithMoreSolutions(withNumbers(5, 5), standard)).toEqual([]);
+    const scholar = student("scholar", { solutions: usedUp(9, "Day", TONIGHT) });
+    expect(plansWithMoreSolutions(withNumbers(5, 9), scholar)).toEqual([]);
   });
 });
 

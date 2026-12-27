@@ -20,6 +20,7 @@ const entitlements = (
   periodEnd: null,
   standardTests,
   aiMessages,
+  solutions: null,
   freeQuestionCounts,
 });
 

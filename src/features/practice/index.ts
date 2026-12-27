@@ -21,7 +21,8 @@ export { firstBlankIndex, groupBySubject } from './service/testScreenService';
 
 // The question sheet and its parts, so Saved questions shows a question exactly as the review does
 export { default as ReviewQuestionSheet } from './ui/review/ReviewQuestionSheet';
-export { default as ReviewExplanation, useExplanationPreference } from './ui/review/ReviewExplanation';
+export { default as ReviewSolution } from './ui/review/ReviewSolution';
+export { useSolutions, type Solutions } from './hooks/useSolutions';
 export { default as TutorPinnedQuestion } from './ui/review/TutorPinnedQuestion';
 export {
   OutcomeMark,

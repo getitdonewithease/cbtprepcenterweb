@@ -1,3 +1,5 @@
+import type { RawLimitUsageDto } from "@/features/subscription";
+
 export interface Question {
     id: string;
     text: string;
@@ -82,6 +84,8 @@ export interface Question {
     isCorrect?: boolean;
     explanation?: string;
     solution?: string;
+    /** There is a solution, even if it is still locked; absent from older API versions, which always send the text. */
+    hasSolution?: boolean;
     isSaved?: boolean;
   }
 
@@ -118,6 +122,13 @@ export interface Question {
   }
 
   // API Response Types
+  export interface OpenSolutionResponse {
+    questionId: string;
+    solution: string;
+    /** The plan's solutions limit after opening this one; null when it has none. */
+    solutions: RawLimitUsageDto | null;
+  }
+
   export interface SubmissionQuestionResponse {
     questionId: string;
     subjectName: string;
@@ -125,7 +136,9 @@ export interface Question {
     examType: string;
     examYear: string;
     section: string | null;
-    solution: string;
+    /** null until the student opens it. */
+    solution: string | null;
+    hasSolution?: boolean;
     imageUrl: string | null;
     chosenOption: string;
     isChosenOptionCorrect: boolean;

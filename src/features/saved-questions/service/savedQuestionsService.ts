@@ -27,6 +27,8 @@ export const toSavedQuestion = (item: SavedQuestionApiResponse): SavedQuestion =
     section: present(item.section),
     imageUrl: present(item.imageUrl),
     solution: present(item.solution),
+    // An opened "null" is no solution: don't offer it as a locked one
+    hasSolution: item.hasSolution && !item.solution,
     isSaved: true,
     savedOn: item.savedOn,
     note: present(item.note),

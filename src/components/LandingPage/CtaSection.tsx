@@ -15,14 +15,15 @@ const FIRST_MOCK = {
     { name: "Physics", score: 64 },
     { name: "Chemistry", score: 55 },
   ],
-  explanationsReady: 37,
+  // What the scores above leave: 60 English questions and 40 in each other subject
+  missedQuestions: 67,
   nextTopic: "Organic Chemistry",
 } as const;
 
 const FirstMockCard = () => (
   <div
     role="img"
-    aria-label={`Example result after a first mock: ${FIRST_MOCK.total} out of 400, per-subject scores, ${FIRST_MOCK.explanationsReady} explanations ready, and ${FIRST_MOCK.nextTopic} as the next topic to study.`}
+    aria-label={`Example result after a first mock: ${FIRST_MOCK.total} out of 400, per-subject scores, ${FIRST_MOCK.missedQuestions} missed questions to review, and ${FIRST_MOCK.nextTopic} as the next topic to study.`}
     className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-soft"
   >
     <div className="flex items-baseline justify-between gap-4">
@@ -52,7 +53,7 @@ const FirstMockCard = () => (
       <p className="flex items-center gap-2 text-foreground/85">
         <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-text" aria-hidden="true" />
         <span>
-          <span className="tabular-nums">{FIRST_MOCK.explanationsReady}</span> explanations ready to read
+          <span className="tabular-nums">{FIRST_MOCK.missedQuestions}</span> missed questions to review
         </span>
       </p>
       <p className="flex items-center gap-2 text-foreground/85">
@@ -78,8 +79,8 @@ const CtaSection = () => (
           Sit your first mock today
         </h2>
         <p className="mt-5 max-w-lg text-pretty text-lg leading-relaxed text-muted-foreground">
-          It&apos;s free to start. Four subjects, timed, with an explanation ready for every
-          question you miss as soon as you submit.
+          It&apos;s free to start. Four subjects, timed, with your score and every answer
+          as soon as you submit.
         </p>
         <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
           <CrossSiteLink

@@ -1,7 +1,7 @@
 import api from "@/core/api/httpClient";
 import { putWithKeepalive } from "@/core/api/keepaliveRequest";
 import { streamChatApiResponse } from "@/features/chat";
-import { TestProgress, ProgressSaveOptions, TEST_STATUS, AIExplanationResponse, PracticeQuestionResponse, TestResultsApiResponse } from "../types/practiceTypes";
+import { TestProgress, ProgressSaveOptions, TEST_STATUS, AIExplanationResponse, OpenSolutionResponse, PracticeQuestionResponse, TestResultsApiResponse } from "../types/practiceTypes";
 import { getAccessToken } from "@/core/auth/tokenStorage";
 import { getErrorMessage } from "@/core/errors";
 
@@ -171,6 +171,15 @@ export const saveQuestion = async (sessionId: string, questionId: string) => {
     throw new Error(getErrorMessage(error, "Failed to save question"));
   }
 }; 
+
+/** Opens a question's solution. Errors pass through as they are: the service reads the plan's refusal from them. */
+export const openSolution = async (questionId: string): Promise<OpenSolutionResponse> => {
+  const response = await api.post(`/api/v1/questions/${questionId}/solution`);
+  if (response.data?.isSuccess && response.data.value) {
+    return response.data.value;
+  }
+  throw new Error(response.data?.message || "Failed to open the solution");
+};
 
 /*
  * Repeats the saved-questions feature's DELETE (DRY, stated): the review needs it, and importing
