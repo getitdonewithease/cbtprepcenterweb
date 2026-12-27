@@ -25,7 +25,7 @@ const isPlanLimit = (value: unknown): value is RawPlanLimitDto =>
 
 const plural = (count: number, word: string) => `${count.toLocaleString("en-NG")} ${word}${count === 1 ? "" : "s"}`;
 
-/** One sentence per limit: "3 standard practice tests a day", "Unlimited AI tutor messages". */
+/** One sentence per limit: "3 full practice tests a day", "Unlimited AI tutor messages". */
 export const offerLinesOf = (raw: Pick<RawPlanDto, "limits" | "customQuestionPool"> & Partial<Pick<RawPlanDto, "features">>): PlanOfferLines => {
   const limit = (key: string) => {
     const value = raw.limits?.[key];
@@ -39,7 +39,7 @@ export const offerLinesOf = (raw: Pick<RawPlanDto, "limits" | "customQuestionPoo
   // How many questions a plan opens is the API's own line, so the number lives in one place
   const questionBank = raw.features?.find((line) => /past questions|free questions/i.test(line));
   return {
-    standard: counted("standard_tests", "standard practice test"),
+    standard: counted("standard_tests", "full practice test"),
     ai: counted("ai_messages", "AI tutor message"),
     custom: questionBank ?? (raw.customQuestionPool?.toLowerCase() === "all" ? "Custom tests from the whole question bank" : null),
   };
@@ -47,7 +47,7 @@ export const offerLinesOf = (raw: Pick<RawPlanDto, "limits" | "customQuestionPoo
 
 /**
  * Everything a plan gives, one line each and in the same order on every plan, so plans compare line
- * by line. A test that never comes back (Free's one standard test) is a taster, not part of the plan.
+ * by line. A test that never comes back (Free's one full test) is a taster, not part of the plan.
  */
 export const checklistOf = (raw: Pick<RawPlanDto, "limits" | "customQuestionPool" | "features">): string[] => {
   const { standard, custom, ai } = offerLinesOf(raw);
@@ -94,7 +94,7 @@ const transformPlans = (rawPlans: RawPlanDto[], activePlanName?: string): Subscr
       formattedPrice: formatPlanPrice(rawPlan.price),
       billingNote: rawPlan.price === 0 ? "always free" : `for ${days} days, paid once`,
       isCurrentPlan: checkIsCurrentPlan(rawPlan, activePlanName),
-      highlighted: rawPlan.slug?.toLowerCase() === "scholar" || index === 1,
+      highlighted: rawPlan.slug?.toLowerCase() === "standard" || index === 1,
       offerLines: offerLinesOf(rawPlan),
       checklist: checklistOf(rawPlan),
     };

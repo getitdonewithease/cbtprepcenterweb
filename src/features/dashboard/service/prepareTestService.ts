@@ -67,8 +67,8 @@ const toStudentMessage = (error: unknown): string => {
   if (reported.includes(STANDARD_LIMIT_CODE)) {
     const resetsAt = reported.match(RESETS_AT);
     return resetsAt
-      ? `You've used your standard tests for now. Your next one opens ${formatResetDay(new Date(resetsAt[1]))}. You can take a custom test now.`
-      : "You've used your standard tests for now. You can take a custom test now.";
+      ? `You've used your full tests for now. Your next one opens ${formatResetDay(new Date(resetsAt[1]))}. You can take a custom test now.`
+      : "You've used your full tests for now. You can take a custom test now.";
   }
 
   // A free-plan custom test asked for a subject whose free set is empty
@@ -77,7 +77,7 @@ const toStudentMessage = (error: unknown): string => {
   }
 
   if (/consists of 4 subjects/i.test(reported)) {
-    return "A standard test needs 4 subjects. Choose yours in Settings, then try again.";
+    return "A full test needs 4 subjects. Choose yours in Settings, then try again.";
   }
 
   return FALLBACK;

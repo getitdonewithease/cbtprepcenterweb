@@ -159,7 +159,7 @@ export default function NewTestDialog({
         ? null
         : `Use ${MIN_QUESTIONS} to ${questionsUpTo} questions for each subject.`;
 
-  const standardProblem = subjects.length !== MAX_SUBJECTS ? "A standard test needs 4 subjects. Choose yours in Settings." : null;
+  const standardProblem = subjects.length !== MAX_SUBJECTS ? "A full test needs 4 subjects. Choose yours in Settings." : null;
 
   const showsOnlyFreeTest = standardProblem === null && entitlements !== null && isOnlyFreeStandardTest(entitlements);
 
@@ -234,7 +234,7 @@ export default function NewTestDialog({
       >
         <DialogTitle className="pr-8 text-lg font-bold">New Test</DialogTitle>
         <DialogDescription className="sr-only">
-          Choose a custom or standard practice test.
+          Choose a custom or full practice test.
         </DialogDescription>
 
         <Tabs value={tab} onValueChange={setTab} className="mt-3">
@@ -243,7 +243,7 @@ export default function NewTestDialog({
               Custom
             </TabsTrigger>
             <TabsTrigger ref={standardTabRef} value="standard" className={TAB_CLASS}>
-              Standard
+              Full test
             </TabsTrigger>
             <TabsTrigger value="mock" disabled className={TAB_CLASS}>
               Mock
@@ -379,7 +379,7 @@ export default function NewTestDialog({
                           FOCUS_RING,
                         )}
                       >
-                        take a standard test
+                        take a full test
                       </button>{" "}
                       instead.
                     </p>
@@ -432,7 +432,7 @@ export default function NewTestDialog({
                 {standardProblem && <p className="mb-2 text-pretty text-sm text-muted-foreground">{standardProblem}</p>}
                 {showsOnlyFreeTest && (
                   <p id={`${id}-only-free`} className="mb-2 text-pretty text-sm font-semibold">
-                    This is your one free standard test.
+                    This is your one free full test.
                   </p>
                 )}
                 {noticeLine}

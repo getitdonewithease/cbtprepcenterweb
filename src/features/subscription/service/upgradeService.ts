@@ -70,10 +70,10 @@ const offerFor = (plan: SubscriptionPlan, reason: UpgradeReason): UpgradeOffer =
 };
 
 const standardReason = (entitlements: Entitlements, usage: LimitUsage | null): string => {
-  if (!usage || usage.max === null) return "You've used your standard tests for now.";
-  const tests = countOf(usage.max, "standard test");
+  if (!usage || usage.max === null) return "You've used your full tests for now.";
+  const tests = countOf(usage.max, "full test");
   if (!entitlements.isPaid) {
-    return usage.max === 1 ? `You've taken ${POSSESSIVE[usage.window]} free standard test.` : `You've taken ${POSSESSIVE[usage.window]} ${usage.max} free standard tests.`;
+    return usage.max === 1 ? `You've taken ${POSSESSIVE[usage.window]} free full test.` : `You've taken ${POSSESSIVE[usage.window]} ${usage.max} free full tests.`;
   }
   return `You've taken ${POSSESSIVE[usage.window]} ${tests} on ${formatPlanName(entitlements.planName)}.`;
 };
@@ -129,7 +129,7 @@ export const describeUpgrade = ({
   const usage = entitlements.standardTests;
   const resets = usage?.resetsAt ? ` Your next ${free}one opens ${formatResetDay(usage.resetsAt)}.` : "";
   return {
-    heading: offer ? `Sit this test now with ${nextName}` : `That's ${usage ? POSSESSIVE[usage.window] : "your"} standard tests done`,
+    heading: offer ? `Sit this test now with ${nextName}` : `That's ${usage ? POSSESSIVE[usage.window] : "your"} full tests done`,
     description: `${standardReason(entitlements, usage)}${resets}`,
     offer,
   };

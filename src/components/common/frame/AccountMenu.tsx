@@ -26,7 +26,7 @@ interface AccountMenuProps {
   isLoading: boolean;
   hasError: boolean;
   isPaid: boolean;
-  /** The plan line from the API ("Scholar · ends 14 Jan"); until it loads, the profile's plan name is shown. */
+  /** The plan line from the API ("Standard · ends 14 Jan"); until it loads, the profile's plan name is shown. */
   planLine?: string;
   onSignOut: () => void;
   /** "full": avatar, name and plan (open sidebar). "avatar": avatar only (rail, phone bar). */

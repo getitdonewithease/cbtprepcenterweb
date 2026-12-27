@@ -17,7 +17,7 @@ const SubscriptionPlanPage = () => {
   const activePlanName = user?.planName || (user?.isPremium ? "Premium" : "Free");
   const { plans, isLoading, error, refetch } = useSubscriptionPlans(activePlanName);
   const { initiatingPlanId, initiatePayment } = useSubscriptionPayment();
-  // From the upgrade modal: /upgrade?plan=fellowship marks the plan the student came for
+  // From the upgrade modal: /upgrade?plan=scholar marks the plan the student came for
   const [searchParams] = useSearchParams();
   const requested = searchParams.get("plan")?.toLowerCase();
   const canHighlight = plans.some((plan) => plan.slug.toLowerCase() === requested && plan.price > 0 && !plan.isCurrentPlan);

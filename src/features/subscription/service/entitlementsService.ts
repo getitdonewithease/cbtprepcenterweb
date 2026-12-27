@@ -29,7 +29,7 @@ export const formatResetDay = (date: Date): string => {
   return `${part("weekday")} ${part("day")} ${part("month")}`;
 };
 
-/** The plan's own name, "Scholar" or "Free": sentence case, without a trailing "plan". */
+/** The plan's own name, "Standard" or "Free": sentence case, without a trailing "plan". */
 export const formatPlanName = (name: string): string => {
   const bare = name.trim().replace(/\s*plan$/i, "");
   return `${bare.charAt(0).toUpperCase()}${bare.slice(1).toLowerCase()}`;
@@ -43,7 +43,7 @@ const formatDayMonth = (date: Date): string => {
 };
 
 /**
- * The account menu's plan line: "Scholar · ends 14 Jan" on a paid plan, "Free" on Free.
+ * The account menu's plan line: "Standard · ends 14 Jan" on a paid plan, "Free" on Free.
  * Payments are one-off, so a paid plan ends; it never renews.
  */
 export const describePlan = (entitlements: Entitlements): string => {
