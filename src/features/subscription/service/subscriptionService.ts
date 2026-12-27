@@ -25,34 +25,36 @@ const isPlanLimit = (value: unknown): value is RawPlanLimitDto =>
 
 const plural = (count: number, word: string) => `${count.toLocaleString("en-NG")} ${word}${count === 1 ? "" : "s"}`;
 
-/** One sentence per limit: "3 standard practice tests a day", "Unlimited AI tutor messages". */
+const limitOf = (raw: Pick<RawPlanDto, "limits">, key: string): RawPlanLimitDto | null => {
+  const value = raw.limits?.[key];
+  return isPlanLimit(value) ? value : null;
+};
+
+/** One sentence per limit: "3 full practice tests a day", "Unlimited AI tutor messages". */
 export const offerLinesOf = (raw: Pick<RawPlanDto, "limits" | "customQuestionPool"> & Partial<Pick<RawPlanDto, "features">>): PlanOfferLines => {
-  const limit = (key: string) => {
-    const value = raw.limits?.[key];
-    return isPlanLimit(value) ? value : null;
-  };
   const counted = (key: string, word: string) => {
-    const value = limit(key);
+    const value = limitOf(raw, key);
     if (!value) return null;
     return value.max === null ? `Unlimited ${word}s` : `${plural(value.max, word)}${WINDOW_SUFFIX[value.window]}`;
   };
   // How many questions a plan opens is the API's own line, so the number lives in one place
   const questionBank = raw.features?.find((line) => /past questions|free questions/i.test(line));
   return {
-    standard: counted("standard_tests", "standard practice test"),
+    standard: counted("standard_tests", "full practice test"),
     ai: counted("ai_messages", "AI tutor message"),
     custom: questionBank ?? (raw.customQuestionPool?.toLowerCase() === "all" ? "Custom tests from the whole question bank" : null),
+    solutions: limitOf(raw, "solutions")?.max === 0 ? null : counted("solutions", "solution"),
   };
 };
 
 /**
  * Everything a plan gives, one line each and in the same order on every plan, so plans compare line
- * by line. A test that never comes back (Free's one standard test) is a taster, not part of the plan.
+ * by line. A test that never comes back (Free's one full test) is a taster, not part of the plan.
  */
 export const checklistOf = (raw: Pick<RawPlanDto, "limits" | "customQuestionPool" | "features">): string[] => {
-  const { standard, custom, ai } = offerLinesOf(raw);
+  const { standard, custom, solutions, ai } = offerLinesOf(raw);
   const isTaster = raw.limits?.standard_tests?.window === "Total";
-  const leading = [isTaster ? null : standard, custom, ai].filter((line): line is string => line !== null);
+  const leading = [isTaster ? null : standard, custom, solutions, ai].filter((line): line is string => line !== null);
   return [...new Set([...leading, ...(raw.features ?? [])])];
 };
 
@@ -94,8 +96,9 @@ const transformPlans = (rawPlans: RawPlanDto[], activePlanName?: string): Subscr
       formattedPrice: formatPlanPrice(rawPlan.price),
       billingNote: rawPlan.price === 0 ? "always free" : `for ${days} days, paid once`,
       isCurrentPlan: checkIsCurrentPlan(rawPlan, activePlanName),
-      highlighted: rawPlan.slug?.toLowerCase() === "scholar" || index === 1,
+      highlighted: rawPlan.slug?.toLowerCase() === "standard" || index === 1,
       offerLines: offerLinesOf(rawPlan),
+      solutionLimit: limitOf(rawPlan, "solutions"),
       checklist: checklistOf(rawPlan),
     };
   });

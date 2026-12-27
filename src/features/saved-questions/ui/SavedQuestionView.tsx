@@ -1,13 +1,13 @@
 import { ArrowLeft, ArrowRight, BookmarkMinus } from "lucide-react";
 import { cn } from "@/core/ui/cn";
 import {
-  ReviewExplanation,
   ReviewQuestionSheet,
+  ReviewSolution,
   primaryButton,
   quietButton,
   secondaryButton,
   textLink,
-  useExplanationPreference,
+  type Solutions,
 } from "@/features/practice";
 import { formatSavedOn } from "../service/savedQuestionsService";
 import type { SavedQuestion } from "../types/savedQuestionsTypes";
@@ -15,7 +15,7 @@ import SavedNote from "./SavedNote";
 
 /**
  * One saved question, shown with the review's own answer sheet so a question looks the same
- * wherever you meet it: your note first, then the question with its answers, the explanation
+ * wherever you meet it: your note first, then the question with its answers, the solution
  * and the AI tutor.
  */
 
@@ -23,6 +23,7 @@ interface SavedQuestionViewProps {
   question: SavedQuestion;
   number: number;
   total: number;
+  solutions: Solutions;
   onNoteSave: (note: string) => Promise<boolean>;
   onRemove: () => void;
   onAskTutor: () => void;
@@ -32,8 +33,7 @@ interface SavedQuestionViewProps {
   onBack: () => void;
 }
 
-const SavedQuestionView = ({ question, number, total, onNoteSave, onRemove, onAskTutor, onPrevious, onNext, onBack }: SavedQuestionViewProps) => {
-  const explanationPref = useExplanationPreference();
+const SavedQuestionView = ({ question, number, total, solutions, onNoteSave, onRemove, onAskTutor, onPrevious, onNext, onBack }: SavedQuestionViewProps) => {
   const savedOn = formatSavedOn(question.savedOn);
 
   return (
@@ -57,9 +57,7 @@ const SavedQuestionView = ({ question, number, total, onNoteSave, onRemove, onAs
           number={number}
           total={total}
           saveState="saved"
-          explanation={
-            <ReviewExplanation question={question} shown={explanationPref.shown} onToggle={explanationPref.toggle} onAskTutor={onAskTutor} />
-          }
+          solution={<ReviewSolution question={question} solutions={solutions} onAskTutor={onAskTutor} />}
         />
       </div>
 

@@ -36,7 +36,7 @@ export interface UpgradeModalProps {
   reason: UpgradeReason;
   /** The student's plan and usage; null only if it couldn't load. */
   entitlements: Entitlements | null;
-  /** What they set up, quoted back: "Standard test · …" or their question. Left out while they are still picking. */
+  /** What they set up, quoted back: "Full test · …" or their question. Left out while they are still picking. */
   intent?: string;
   /** A custom test over the free set: which subject, and how many questions it asked for. */
   overage?: CustomTestOverage | null;
@@ -87,7 +87,7 @@ const ModalBody = ({ reason, entitlements, intent, overage, freeWay, onClose }: 
     );
   }
 
-  const { heading, description, offer } = copy;
+  const { heading, description, offer, alternative } = copy;
 
   return (
     <>
@@ -122,6 +122,11 @@ const ModalBody = ({ reason, entitlements, intent, overage, freeWay, onClose }: 
           <Link to={offer.href} className={cn(primaryButton, "mt-6")}>
             {offer.actionLabel}
           </Link>
+          {alternative && (
+            <Link to={alternative.href} className={cn(secondaryButton, "mt-3")}>
+              {alternative.label}
+            </Link>
+          )}
           {freeWay && (
             <button type="button" onClick={freeWay.onSelect} className={cn(secondaryButton, "mt-4")}>
               {freeWay.label}

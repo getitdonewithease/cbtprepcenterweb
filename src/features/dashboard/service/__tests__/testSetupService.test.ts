@@ -9,14 +9,14 @@ const custom = (courses: Record<string, number>, duration = "00:45:00"): Prepare
 });
 
 describe("describeTestSetup", () => {
-  it("says a standard test's subjects and time", () => {
+  it("says a full test's subjects and time", () => {
     expect(
       describeTestSetup({
         duration: "02:00:00",
         courses: { english: 60, biology: 40, chemistry: 40, physics: 40 },
         practiceTestType: PracticeTestType.Standard,
       }),
-    ).toBe("Standard test · Use of English, Biology, Chemistry, Physics · 2 hours");
+    ).toBe("Full test · Use of English, Biology, Chemistry, Physics · 2 hours");
   });
 
   it("says a custom test's subjects, questions and time", () => {

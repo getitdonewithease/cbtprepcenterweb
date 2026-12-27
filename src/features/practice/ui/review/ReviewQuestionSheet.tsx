@@ -6,14 +6,14 @@ import { OutcomeMark, Rich, letterOf, outcomeOf, quietButton, subjectName, type 
 
 /**
  * One question under review, as an answer sheet: every option a plain row; your pick and
- * the answer named in words on their rows, not only coloured. The explanation follows.
+ * the answer named in words on their rows, not only coloured. The solution follows.
  */
 
 interface ReviewQuestionSheetProps {
   question: ReviewQuestion;
   number: number;
   total: number;
-  explanation: ReactNode;
+  solution: ReactNode;
   saveState: "idle" | "saving" | "saved";
   /** Saves, or when saved removes; absent where questions can't be saved. */
   onSave?: () => void;
@@ -96,7 +96,7 @@ const OptionRow = ({ question, index, number }: { question: ReviewQuestion; inde
 
 const VERDICT: Record<Outcome, string> = { right: "You got this right", wrong: "You got this wrong", skipped: "You skipped this" };
 
-const ReviewQuestionSheet = ({ question, number, total, explanation, saveState, onSave }: ReviewQuestionSheetProps) => {
+const ReviewQuestionSheet = ({ question, number, total, solution, saveState, onSave }: ReviewQuestionSheetProps) => {
   const outcome = outcomeOf(question);
   const saved = saveState === "saved";
   return (
@@ -141,7 +141,7 @@ const ReviewQuestionSheet = ({ question, number, total, explanation, saveState, 
           <OptionRow key={index} question={question} index={index} number={number} />
         ))}
       </ol>
-      {explanation}
+      {solution}
     </article>
   );
 };

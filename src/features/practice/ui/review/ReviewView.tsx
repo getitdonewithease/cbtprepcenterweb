@@ -6,18 +6,19 @@ import Layout, { type TutorQuestionRequest } from "@/components/common/Layout";
 import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/components/ui/use-toast";
 import { UNSAVE_UNDO_MS, type ReviewSaves } from "../../hooks/useReviewSaves";
+import { useSolutions } from "../../hooks/useSolutions";
 import type { ReviewQuestion } from "../../types/practiceTypes";
-import ReviewExplanation, { useExplanationPreference } from "./ReviewExplanation";
 import ReviewQuestionList, { type ListFilter } from "./ReviewQuestionList";
 import ReviewQuestionSheet from "./ReviewQuestionSheet";
 import ReviewResult from "./ReviewResult";
+import ReviewSolution from "./ReviewSolution";
 import TutorPinnedQuestion from "./TutorPinnedQuestion";
 import { outcomeOf, primaryButton, secondaryButton, subjectName, textLink } from "./reviewParts";
 
 /**
  * The review of answered questions (design approved 2026-11-24), shared by the test review
  * and the daily challenge review. In the app frame: the result in one line, the questions as
- * numbers, each question as an answer sheet with its own explanation under it (hideable),
+ * numbers, each question as an answer sheet with its own solution under it (locked until opened),
  * and the AI tutor beside it on request with the question pinned. Pages only load and map
  * their data; everything a candidate sees and does here is the same on both.
  */
@@ -61,7 +62,7 @@ const BackLink = ({ to, label }: { to: string; label: string }) => (
 const ReviewView = ({ title, status, questions, detail, back, onRetry, emptyMessage, emptyAction, saves, result, overlay }: ReviewViewProps) => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const explanation = useExplanationPreference();
+  const solutions = useSolutions(questions);
 
   const [index, setIndex] = useState(0);
   const [filter, setFilter] = useState<ListFilter>("all");
@@ -223,9 +224,7 @@ const ReviewView = ({ title, status, questions, detail, back, onRetry, emptyMess
               total={questions.length}
               saveState={saveState}
               onSave={handleSave}
-              explanation={
-                <ReviewExplanation question={question} shown={explanation.shown} onToggle={explanation.toggle} onAskTutor={askTutor} />
-              }
+              solution={<ReviewSolution question={question} solutions={solutions} onAskTutor={askTutor} />}
             />
             <nav aria-label="Move between questions" className="mt-8 flex items-center justify-between gap-3 border-t pt-6">
               <button type="button" onClick={() => setIndex((i) => i - 1)} disabled={index === 0} className={secondaryButton()}>

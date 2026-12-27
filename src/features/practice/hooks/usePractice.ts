@@ -131,7 +131,8 @@ function mapApiToReviewData(results: TestResultsApiResponse) {
       optionImages: q.optionCommandResponses.map((o) => o.imageUrl || undefined),
       userAnswer: userAnswerIndex >= 0 ? userAnswerIndex : undefined,
       isCorrect: q.isChosenOptionCorrect,
-      solution: q.solution,
+      solution: q.solution ?? undefined,
+      hasSolution: q.hasSolution,
       isSaved: q.isSaved ?? false,
     };
   });

@@ -44,7 +44,7 @@ const FEATURES: Feature[] = [
   },
   {
     id: "ai-tutor",
-    title: "AI explanations for every wrong answer",
+    title: "AI explanations for your wrong answers",
     body: "Get a question wrong and the AI tutor walks you through it step by step. Ask follow-up questions until it makes sense, at any hour.",
     points: [
       "Step-by-step working, not just the answer",
@@ -153,8 +153,8 @@ const FeaturesSection = () => (
             Start with a free timed mock
           </h3>
           <p className="mt-2 text-pretty text-muted-foreground">
-            Pick your four subjects, sit a mock, and get your first explanations and study topics
-            the same day.
+            Pick your four subjects, sit a mock, and get your score, every answer and your first
+            study topics the same day.
           </p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

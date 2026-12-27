@@ -9,7 +9,7 @@ export interface RawPlanDto {
   /** What the plan gives beyond its limits; never repeats one. */
   features: string[];
   limits?: Record<string, RawPlanLimitDto>;
-  /** Which questions custom tests use: "Free" (the free set), "Scholar" or "All". */
+  /** Which questions custom tests use: "Free" (the free set), "Standard" or "All". */
   customQuestionPool?: string;
 }
 
@@ -27,11 +27,13 @@ export interface GetPlansApiResponse {
   message: string;
 }
 
-/** "3 standard practice tests a day", "Access to 7,000+ past questions", … */
+/** "3 full practice tests a day", "Access to 7,000+ past questions", … */
 export interface PlanOfferLines {
   standard: string | null;
   ai: string | null;
   custom: string | null;
+  /** null until the plan has a number, and on Free, which opens none. */
+  solutions: string | null;
 }
 
 export interface SubscriptionPlan {
@@ -52,6 +54,8 @@ export interface SubscriptionPlan {
   highlighted?: boolean;
   /** What this plan gives, one line per limit, for the upgrade modal; null where the plan says nothing. */
   offerLines: PlanOfferLines;
+  /** Question solutions the plan opens; null when it has no limit on them. */
+  solutionLimit: RawPlanLimitDto | null;
   /** Everything this plan gives, for the plans page. */
   checklist: string[];
 }
@@ -88,6 +92,8 @@ export interface RawEntitlementsDto {
   plan: { slug: string; name: string; periodEndUtc: string | null };
   standardTests: RawLimitUsageDto | null;
   aiMessages: RawLimitUsageDto | null;
+  /** Absent before the API locks solutions. */
+  solutions?: RawLimitUsageDto | null;
   customQuestionPool: string;
   /** Free questions per subject (lowercase) for free-pool plans; null when custom tests use every question. */
   freeQuestionCounts: Record<string, number> | null;
@@ -119,6 +125,8 @@ export interface Entitlements {
   periodEnd: Date | null;
   standardTests: LimitUsage | null;
   aiMessages: LimitUsage | null;
+  /** Question solutions opened; null when the plan has no limit on them. */
+  solutions: LimitUsage | null;
   /** Free questions per subject (lowercase keys); null when custom tests use every question. */
   freeQuestionCounts: Record<string, number> | null;
 }

@@ -219,8 +219,8 @@ const HeroSection = ({ theme }: HeroSectionProps) => {
           </motion.h1>
 
           <motion.p {...enter(0.12)} className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground lg:text-xl lg:leading-[1.5]">
-            Timed four-subject mock exams scored out of 400, with an AI tutor that explains every
-            question you get wrong.
+            Timed four-subject mock exams scored out of 400, with an AI tutor that explains the
+            questions you get wrong.
           </motion.p>
 
           <motion.div {...enter(0.18)} className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center lg:flex-col lg:items-stretch lg:max-w-sm xl:max-w-none xl:flex-row xl:items-center">

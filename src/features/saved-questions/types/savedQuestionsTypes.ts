@@ -15,7 +15,10 @@ export interface SavedQuestionApiResponse {
   examType: string;
   examYear: string;
   section: string | null;
+  /** null until the student opens it. */
   solution: string | null;
+  /** Absent from older API versions, which always send the text. */
+  hasSolution?: boolean;
   imageUrl: string | null;
   chosenOption: string | null;
   isChosenOptionCorrect: boolean;
@@ -26,7 +29,7 @@ export interface SavedQuestionApiResponse {
 
 /**
  * A saved question as the page uses it: the review's own question shape, so the review's
- * question sheet, explanation and tutor show it exactly as they show a test question.
+ * question sheet, solution and tutor show it exactly as they show a test question.
  */
 export interface SavedQuestion extends ReviewQuestion {
   correctAnswer: number;

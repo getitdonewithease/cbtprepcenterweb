@@ -60,7 +60,7 @@ const LandingPage = () => {
               },
               {
                 title: "Learn and improve",
-                desc: "Read the explanation for every question you miss, study your weakest topics, and take the next mock.",
+                desc: "Review every question you miss, study your weakest topics, and take the next mock.",
               },
             ].map(({ title, desc }, i) => (
               <li key={title} className="border-t-2 border-brand-orange/40 pt-6">
@@ -101,7 +101,7 @@ const LandingPage = () => {
             <ul className="space-y-3 rounded-2xl border bg-card p-6 shadow-soft md:p-8">
               {[
                 "Every student takes timed, four-subject UTME mocks",
-                "Each gets AI explanations for the questions they miss",
+                "Each can ask the AI tutor about the questions they miss",
                 "Each sees the topics they should study next",
               ].map((point) => (
                 <li key={point} className="flex items-start gap-3 text-sm">

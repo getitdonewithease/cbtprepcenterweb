@@ -14,12 +14,13 @@ const entitlements = (
   freeQuestionCounts: Record<string, number> | null = null,
   aiMessages: LimitUsage | null = null,
 ): Entitlements => ({
-  planSlug: isPaid ? "scholar" : "free",
-  planName: isPaid ? "Scholar" : "Free",
+  planSlug: isPaid ? "standard" : "free",
+  planName: isPaid ? "Standard" : "Free",
   isPaid,
   periodEnd: null,
   standardTests,
   aiMessages,
+  solutions: null,
   freeQuestionCounts,
 });
 
@@ -61,7 +62,7 @@ describe("describePlan", () => {
   it("names a paid plan and the day it ends, in Lagos time", () => {
     // 23:30 UTC on 13 Jan is already 14 Jan in Lagos
     const plan = { ...entitlements(true, null), periodEnd: new Date("2027-01-13T23:30:00Z") };
-    expect(describePlan(plan)).toBe("Scholar · ends 14 Jan");
+    expect(describePlan(plan)).toBe("Standard · ends 14 Jan");
   });
 
   it("names the free plan with no end", () => {
@@ -69,12 +70,12 @@ describe("describePlan", () => {
   });
 
   it("leaves out the end when a paid plan has none", () => {
-    expect(describePlan(entitlements(true, null))).toBe("Scholar");
+    expect(describePlan(entitlements(true, null))).toBe("Standard");
   });
 });
 
 describe("formatPlanName", () => {
   it("drops a trailing 'plan' and uses sentence case", () => {
-    expect(formatPlanName("SCHOLAR Plan ")).toBe("Scholar");
+    expect(formatPlanName("STANDARD Plan ")).toBe("Standard");
   });
 });
