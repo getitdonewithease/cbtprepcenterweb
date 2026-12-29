@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { CrossSiteLink } from "@/core/domains";
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { cn } from "@/core/ui/cn";
-import type { ThemePreference } from "@/core/theme/useThemePreference";
 import BrandMark from "./BrandMark";
 
 const NAV_LINKS = [
@@ -21,12 +20,7 @@ const PRIMARY_BUTTON = cn(
   FOCUS_RING,
 );
 
-interface SiteNavProps {
-  theme: ThemePreference;
-  onToggleTheme: () => void;
-}
-
-const SiteNav = ({ theme, onToggleTheme }: SiteNavProps) => {
+const SiteNav = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -114,17 +108,6 @@ const SiteNav = ({ theme, onToggleTheme }: SiteNavProps) => {
           >
             Sign in
           </CrossSiteLink>
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-            className={cn(
-              "inline-flex h-11 w-11 items-center justify-center rounded-xl text-foreground/80 transition-colors duration-200 hover:bg-foreground/5 hover:text-foreground",
-              FOCUS_RING,
-            )}
-          >
-            {theme === "dark" ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
-          </button>
           <CrossSiteLink area="app" to="/signup" className={PRIMARY_BUTTON}>
             Get started
           </CrossSiteLink>

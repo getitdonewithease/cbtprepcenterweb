@@ -1,7 +1,5 @@
 import { Link } from "react-router-dom";
 import { CrossSiteLink, type SiteArea } from "@/core/domains";
-import { cn } from "@/core/ui/cn";
-import { useThemePreference } from "@/core/theme/useThemePreference";
 import BrandMark from "./BrandMark";
 import CtaSection from "./CtaSection";
 import FeaturesSection from "./FeaturesSection";
@@ -21,21 +19,15 @@ const QUICK_LINKS: { label: string; href: string; area?: SiteArea }[] = [
 // ── Component ────────────────────────────────────────────────────────────────
 
 const LandingPage = () => {
-  const { theme, toggleTheme } = useThemePreference();
-
   return (
-    <div
-      className={cn(
-        "fasiti-theme min-h-screen bg-background text-foreground antialiased",
-        theme === "dark" && "dark",
-      )}
-    >
+    // Always light: the theme choice belongs to the app (Settings > Appearance)
+    <div className="fasiti-theme min-h-screen bg-background text-foreground antialiased">
 
       {/* ── Navigation ──────────────────────────────────────────── */}
-      <SiteNav theme={theme} onToggleTheme={toggleTheme} />
+      <SiteNav />
 
       {/* ── Hero ────────────────────────────────────────────────── */}
-      <HeroSection theme={theme} />
+      <HeroSection />
 
       {/* ── Features ────────────────────────────────────────────── */}
       <FeaturesSection />

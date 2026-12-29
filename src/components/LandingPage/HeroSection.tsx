@@ -3,7 +3,6 @@ import { CrossSiteLink } from "@/core/domains";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Clock3 } from "lucide-react";
 import { cn } from "@/core/ui/cn";
-import type { ThemePreference } from "@/core/theme/useThemePreference";
 import HeroLightGround from "./HeroLightGround";
 
 // ── Exam window data (an illustration of the product, not real results) ─────
@@ -182,11 +181,7 @@ const ResultCard = () => {
 
 // ── Hero ────────────────────────────────────────────────────────────────────
 
-interface HeroSectionProps {
-  theme: ThemePreference;
-}
-
-const HeroSection = ({ theme }: HeroSectionProps) => {
+const HeroSection = () => {
   const prefersReducedMotion = useReducedMotion() ?? false;
   const clock = formatClock(useCountdown(prefersReducedMotion));
 
@@ -259,7 +254,7 @@ const HeroSection = ({ theme }: HeroSectionProps) => {
           aria-label="The Fasiti exam screen: a timed UTME mathematics question with four options, a question navigator and a mock score out of 400"
           className="relative overflow-hidden rounded-2xl border border-border sm:h-[420px] md:h-[480px] lg:col-span-6 lg:col-start-7 lg:h-auto lg:min-h-[520px]"
         >
-          <HeroLightGround theme={theme} />
+          <HeroLightGround />
 
           <div aria-hidden="true" className="relative p-5 sm:absolute sm:inset-0 sm:p-0">
             {/* Phones: the whole window inside the frame. From sm up: cut by the frame's right and bottom edges */}

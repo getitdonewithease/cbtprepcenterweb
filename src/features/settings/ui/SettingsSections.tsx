@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
-import { Check, Lock, Monitor, Moon, Sun } from "lucide-react";
-import { useThemePreference, type ThemeChoice } from "@/core/theme/useThemePreference";
+import { Check, Lock, Moon, Sun } from "lucide-react";
+import { useThemePreference, type ThemePreference } from "@/core/theme/useThemePreference";
 import { cn } from "@/core/ui/cn";
 import { FOCUS_RING } from "@/core/ui/styles";
 import { COMPULSORY_SUBJECT, DEPARTMENTS, getSubjectLabel } from "@/features/exams";
@@ -350,28 +350,27 @@ export const SignInSection = ({
 
 // ── Appearance ────────────────────────────────────────────────────────────────────────
 
-const THEME_OPTIONS: Array<{ value: ThemeChoice; label: string; icon: typeof Sun }> = [
+const THEME_OPTIONS: Array<{ value: ThemePreference; label: string; icon: typeof Sun }> = [
   { value: "light", label: "Light", icon: Sun },
   { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "Match device", icon: Monitor },
 ];
 
 /** Applies at once on this device; nothing to save, so no Save button and no leave check. */
 export const AppearanceSection = () => {
-  const { choice, setChoice } = useThemePreference();
+  const { theme, setTheme } = useThemePreference();
   return (
     <div>
       <Field label="Theme" hint="On this device">
         <div role="radiogroup" aria-label="Theme" className="inline-flex flex-wrap gap-1 rounded-xl bg-muted p-1">
           {THEME_OPTIONS.map(({ value, label, icon: Icon }) => {
-            const on = choice === value;
+            const on = theme === value;
             return (
               <button
                 key={value}
                 type="button"
                 role="radio"
                 aria-checked={on}
-                onClick={() => setChoice(value)}
+                onClick={() => setTheme(value)}
                 className={cn(
                   "inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold",
                   on ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground",
@@ -384,9 +383,6 @@ export const AppearanceSection = () => {
             );
           })}
         </div>
-        <p className="mt-3 max-w-prose text-pretty text-sm text-muted-foreground">
-          Saved questions and a few other pages stay light until they are redesigned.
-        </p>
       </Field>
     </div>
   );

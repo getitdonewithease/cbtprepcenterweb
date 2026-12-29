@@ -75,8 +75,8 @@ const SettingsDialog = () => {
   const [phoneShowsSection, setPhoneShowsSection] = useState(isSection(sectionParam));
   const { state, reload, saveProfile, saveTargetScore, changePassword, sendEmailConfirmation } = useSettings();
   const guard = useLeaveGuard();
-  const { choice, theme } = useThemePreference();
-  const appearanceSummary = choice === "system" ? `Match device (${theme})` : choice === "dark" ? "Dark" : "Light";
+  const { theme } = useThemePreference();
+  const appearanceSummary = theme === "dark" ? "Dark" : "Light";
   // Closing (any way: X, Esc, Back) returns focus to what opened the dialog
   useEffect(() => () => restoreSettingsFocus(), []);
 
