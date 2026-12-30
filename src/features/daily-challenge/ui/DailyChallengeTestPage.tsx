@@ -32,6 +32,7 @@ export const DailyChallengeTestPage = () => {
           id: q.questionId,
           subject: subjectLabel(q.subjectName || "Daily challenge"),
           content: q.questionContent,
+          section: q.section,
           imageUrl: q.imageUrl,
           options: q.options.map((o) => ({ id: o.label, label: o.label, content: o.content, imageUrl: o.imageUrl })),
         })),
