@@ -4,7 +4,7 @@ import type { TestRecord } from "../types/testHistoryTypes";
 import { SECTION, SectionHeading, formatDay } from "./historyParts";
 
 /**
- * Every finished test over time: full tests as a line against the 250 / 400 pace, practice
+ * Every finished test over time: full tests as a line against the student's target, practice
  * tests as rings. Drawn at the width it is shown at, so its labels stay 11px on a phone.
  * With fewer than two finished tests there is nothing to draw, so it says so in words.
  */
@@ -12,7 +12,18 @@ import { SECTION, SectionHeading, formatDay } from "./historyParts";
 const H = 220;
 const PAD = { left: 40, right: 16, top: 16, bottom: 28 };
 
-const HistoryChart = ({ tests }: { tests: TestRecord[] }) => {
+const targetNote = (latest: number, target: number | null) => {
+  if (target === null) return ".";
+  return latest >= target ? `, at or above the ${target} pace.` : `; the ${target} pace is ${target - latest} marks above the latest.`;
+};
+
+interface HistoryChartProps {
+  tests: TestRecord[];
+  /** Out of 400; null until the profile has loaded, and then no target line is drawn. */
+  target: number | null;
+}
+
+const HistoryChart = ({ tests, target }: HistoryChartProps) => {
   const frameRef = useRef<HTMLElement>(null);
   const [W, setW] = useState(720);
   useEffect(() => {
@@ -59,7 +70,7 @@ const HistoryChart = ({ tests }: { tests: TestRecord[] }) => {
   const firstFull = fulls[0];
   const summary =
     firstFull && lastFull && firstFull !== lastFull
-      ? `Practice exams went from ${outOf400(firstFull)} to ${outOf400(lastFull)} out of 400 between ${formatDay(firstFull.createdOn)} and ${formatDay(lastFull.createdOn)}${outOf400(lastFull) >= 250 ? ", at or above the 250 pace." : `; the 250 pace is ${250 - outOf400(lastFull)} marks above the latest.`} ${finished.length - fulls.length} custom tests are shown as rings.`
+      ? `Practice exams went from ${outOf400(firstFull)} to ${outOf400(lastFull)} out of 400 between ${formatDay(firstFull.createdOn)} and ${formatDay(lastFull.createdOn)}${targetNote(outOf400(lastFull), target)} ${finished.length - fulls.length} custom tests are shown as rings.`
       : `${finished.length} finished tests between ${formatDay(finished[0].createdOn)} and ${formatDay(finished[finished.length - 1].createdOn)}, as a percentage right.`;
 
   return (
@@ -77,12 +88,12 @@ const HistoryChart = ({ tests }: { tests: TestRecord[] }) => {
               </text>
             </g>
           ))}
-          {/* The pace for 250 / 400 (62.5% in each subject) is a full-test target, so it shows only with a full test */}
-          {fulls.length > 0 && (
+          {/* The target is out of 400, so it shows only with a practice exam */}
+          {fulls.length > 0 && target !== null && (
             <>
-              <line x1={PAD.left} x2={W - PAD.right} y1={y(62.5)} y2={y(62.5)} className="stroke-foreground" strokeWidth={1.5} strokeDasharray="5 5" />
-              <text x={PAD.left + 6} y={y(62.5) - 6} className="fill-foreground text-[11px] font-semibold">
-                250 / 400 pace
+              <line x1={PAD.left} x2={W - PAD.right} y1={y(target / 4)} y2={y(target / 4)} className="stroke-foreground" strokeWidth={1.5} strokeDasharray="5 5" />
+              <text x={PAD.left + 6} y={y(target / 4) - 6} className="fill-foreground text-[11px] font-semibold">
+                {target} / 400 pace
               </text>
             </>
           )}
@@ -114,10 +125,10 @@ const HistoryChart = ({ tests }: { tests: TestRecord[] }) => {
               Custom tests (% right)
             </span>
           )}
-          {fulls.length > 0 && (
+          {fulls.length > 0 && target !== null && (
             <span className="flex items-center gap-1.5">
               <span className="w-4 border-t-[1.5px] border-dashed border-foreground" aria-hidden="true" />
-              250 / 400 pace
+              {target} / 400 pace
             </span>
           )}
         </figcaption>

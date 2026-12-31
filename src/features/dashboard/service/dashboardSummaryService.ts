@@ -18,6 +18,10 @@ import {
 export const DEFAULT_TARGET = 250;
 export const UTME_MAX = 400;
 
+/** The student's own target out of 400, or the default until they set one. */
+export const targetOrDefault = (targetScore: number | null | undefined) =>
+  targetScore && targetScore > 0 ? targetScore : DEFAULT_TARGET;
+
 // Shared with the test history
 export { subjectLabel };
 
@@ -92,7 +96,7 @@ export const buildScoreSummary = (
   recentTests: RecentTest[],
   targetScore: number | null | undefined,
 ): ScoreSummary => {
-  const target = targetScore && targetScore > 0 ? targetScore : DEFAULT_TARGET;
+  const target = targetOrDefault(targetScore);
   const latest = latestExamOf(cards, recentTests);
 
   if (latest) {

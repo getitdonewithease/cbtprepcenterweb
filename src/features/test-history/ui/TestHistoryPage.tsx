@@ -1,4 +1,5 @@
 import Layout from "@/components/common/Layout";
+import { targetOrDefault, useUserContext } from "@/features/dashboard";
 import { useTestHistory } from "../hooks/useTestHistory";
 import AllTests from "./AllTests";
 import HistoryChart from "./HistoryChart";
@@ -15,6 +16,7 @@ const PAGE_CLASS = "fasiti-theme max-w-[1600px] px-2 text-foreground sm:px-0 [&>
 
 const TestHistoryPage = () => {
   const { state, reload, cancel } = useTestHistory();
+  const { user } = useUserContext();
 
   let body;
   if (state.status === "loading") {
@@ -53,7 +55,7 @@ const TestHistoryPage = () => {
   } else {
     body = (
       <>
-        <HistoryChart tests={state.tests} />
+        <HistoryChart tests={state.tests} target={user ? targetOrDefault(user.targetScore) : null} />
         <UnfinishedTests tests={state.tests} onCancel={cancel} />
         <AllTests tests={state.tests} />
       </>
