@@ -1,4 +1,4 @@
-import { PracticeTestType, type PrepareTestPayload } from "../types/dashboardTypes";
+import { PracticeTestType, type PrepareTestPayload, type TopicToPractise } from "../types/dashboardTypes";
 
 /** Subjects as the student reads them: "english" → "Use of English", others capitalised. */
 export const subjectLabel = (key: string): string =>
@@ -13,6 +13,10 @@ export const durationLabel = (duration: string): string => {
   ].filter(Boolean);
   return parts.length ? parts.join(" ") : "0 minutes";
 };
+
+/** 90 → "01:30:00", as the API takes it. */
+export const toDuration = (minutes: number): string =>
+  `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}:00`;
 
 export const totalQuestions = (payload: PrepareTestPayload): number =>
   Object.values(payload.courses).reduce((sum, count) => sum + count, 0);
@@ -33,6 +37,40 @@ export const describeTestSetup = (payload: PrepareTestPayload): string => {
 
 /** Fewest questions a subject can have in a test. */
 export const MIN_QUESTIONS_PER_SUBJECT = 5;
+
+/** Most questions a subject can have in a test. */
+export const MAX_QUESTIONS_PER_SUBJECT = 180;
+/** What a subject or topic starts with. */
+export const DEFAULT_QUESTIONS = 10;
+
+/** Most passages in one test. Set by the API (CreateSessionQuestionsCommandHandler.MaxPassages): keep the two in step. */
+const MAX_PASSAGES = 4;
+const MINUTES_PER_PASSAGE = 10;
+const MIN_TEST_MINUTES = 5;
+const MAX_TEST_MINUTES = 120;
+
+export type TopicTestSize =
+  | { unit: "questions"; min: number; max: number; initial: number }
+  | { unit: "passages"; min: number; max: number; initial: number; questionsEach: number };
+
+/** How big a test on a topic can be: questions, or whole passages for reading comprehension and cloze. */
+export const topicTestSize = ({ questionsAvailable, passagesAvailable }: TopicToPractise): TopicTestSize => {
+  if (passagesAvailable) {
+    return {
+      unit: "passages",
+      min: 1,
+      max: Math.min(MAX_PASSAGES, passagesAvailable),
+      initial: 1,
+      questionsEach: Math.round(questionsAvailable / passagesAvailable),
+    };
+  }
+  const max = Math.min(MAX_QUESTIONS_PER_SUBJECT, questionsAvailable);
+  return { unit: "questions", min: MIN_QUESTIONS_PER_SUBJECT, max, initial: Math.min(DEFAULT_QUESTIONS, max) };
+};
+
+/** A minute a question, or ten a passage, which has to be read first. */
+export const suggestedTopicMinutes = (unit: TopicTestSize["unit"], count: number): number =>
+  Math.min(MAX_TEST_MINUTES, Math.max(MIN_TEST_MINUTES, Math.round(count * (unit === "passages" ? MINUTES_PER_PASSAGE : 1))));
 
 const STANDARD_TEST_SUBJECTS = 4;
 

@@ -19,6 +19,7 @@ import {
   UpgradeModal,
   useEntitlements,
   type CustomTestOverage,
+  type Entitlements,
   type UpgradeFreeWay,
 } from "@/features/subscription";
 import { capToFreeSets, describeTestSetup, findFreeSetOverage, totalQuestions } from "../service/testSetupService";
@@ -26,6 +27,7 @@ import { PracticeTestType, type PrepareTestPayload } from "../types/dashboardTyp
 import { useStartTest } from "../contexts/StartTestContext";
 import { useUserContext } from "../contexts/UserContext";
 import NewTestDialog from "./NewTestDialog";
+import TopicTestDialog from "./TopicTestDialog";
 
 // Dialogs render in a portal, outside the nav, so they need the token wrapper themselves
 const DIALOG_CLASS = cn(
@@ -47,7 +49,12 @@ interface StoppedTest {
   freePayload: PrepareTestPayload | null;
 }
 
-const StartTestDialogs = () => {
+interface StartTestDialogsProps {
+  /** The plan the app frame already loaded: decides a topic test's window at once, before a fresh copy arrives. */
+  planOnLoad: Entitlements | null;
+}
+
+const StartTestDialogs = ({ planOnLoad }: StartTestDialogsProps) => {
   const { user } = useUserContext();
   const {
     preparing,
@@ -56,7 +63,9 @@ const StartTestDialogs = () => {
     handleGoToTest,
     isSetupOpen,
     setSetupOpen,
+    openSetup,
     setupSubject,
+    setupTopic,
     setupTab,
     isProgressOpen,
     setProgressOpen,
@@ -74,6 +83,17 @@ const StartTestDialogs = () => {
 
   const [stoppedTest, setStoppedTest] = useState<StoppedTest | null>(null);
   const [isUpgradeOpen, setUpgradeOpen] = useState(false);
+
+  /** The API said the plan has no topic tests, though our copy of the plan thought it did. */
+  const [isTopicRefused, setTopicRefused] = useState(false);
+  const isTopicSetup = isSetupOpen && setupTopic !== null;
+  const topicPlan = entitlements ?? planOnLoad;
+  const isTopicLocked = topicPlan !== null && !topicPlan.isPaid;
+
+  const closeTopicUpgrade = () => {
+    setTopicRefused(false);
+    setSetupOpen(false);
+  };
 
   const showUpgrade = (test: StoppedTest) => {
     setStoppedTest(test);
@@ -104,11 +124,12 @@ const StartTestDialogs = () => {
     void startPreparing(payload);
   };
 
-  // The API refused a standard test our copy of the plan thought was open: same modal, fresh counts
+  // The API refused a test our copy of the plan thought was open: same modal, fresh counts
   useEffect(() => {
     if (!limitReachedFor) return;
     void refreshEntitlements();
-    showUpgrade({ reason: "standard", payload: limitReachedFor, overage: null, freePayload: null });
+    if (limitReachedFor.topicId) setTopicRefused(true);
+    else showUpgrade({ reason: "standard", payload: limitReachedFor, overage: null, freePayload: null });
     clearLimitReached();
   }, [limitReachedFor, clearLimitReached, refreshEntitlements]);
 
@@ -119,7 +140,7 @@ const StartTestDialogs = () => {
         label: "Take a custom test instead",
         onSelect: () => {
           setUpgradeOpen(false);
-          setSetupOpen(true);
+          openSetup(null, { subject: setupSubject ?? undefined });
         },
       };
     }
@@ -147,7 +168,7 @@ const StartTestDialogs = () => {
       </p>
 
       <NewTestDialog
-        open={isSetupOpen}
+        open={isSetupOpen && !setupTopic}
         onOpenChange={setSetupOpen}
         onCloseAutoFocus={handleCloseAutoFocus}
         onStart={handleStart}
@@ -157,6 +178,35 @@ const StartTestDialogs = () => {
         notice={dailyLimitMessage}
         entitlements={entitlements}
       />
+
+      {setupTopic && (
+        <>
+          <TopicTestDialog
+            topic={setupTopic}
+            open={isTopicSetup && !isTopicLocked}
+            onOpenChange={setSetupOpen}
+            onCloseAutoFocus={handleCloseAutoFocus}
+            onStart={(payload) => void startPreparing(payload)}
+            isLoading={topicPlan === null && entitlementsState.status === "loading"}
+            notice={dailyLimitMessage}
+          />
+          <UpgradeModal
+            open={(isTopicSetup && isTopicLocked) || isTopicRefused}
+            onOpenChange={(open) => !open && closeTopicUpgrade()}
+            onCloseAutoFocus={handleCloseAutoFocus}
+            reason="topic"
+            entitlements={topicPlan}
+            topic={setupTopic.topic}
+            freeWay={{
+              label: "Take a custom test instead",
+              onSelect: () => {
+                closeTopicUpgrade();
+                openSetup(null, { subject: setupTopic.course });
+              },
+            }}
+          />
+        </>
+      )}
 
       {stoppedTest && (
         <UpgradeModal

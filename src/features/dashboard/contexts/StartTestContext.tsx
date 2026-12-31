@@ -10,7 +10,7 @@ import {
 import { useLocation } from "react-router-dom";
 import { getAccessToken } from "@/core/auth/tokenStorage";
 import { usePrepareTest } from "../hooks/usePrepareTest";
-import type { PrepareTestPayload } from "../types/dashboardTypes";
+import type { PrepareTestPayload, TopicToPractise } from "../types/dashboardTypes";
 
 export type SetupTab = "custom" | "standard";
 
@@ -19,10 +19,15 @@ type StartTestContextValue = ReturnType<typeof usePrepareTest> & {
   setSetupOpen: (open: boolean) => void;
   isProgressOpen: boolean;
   setProgressOpen: (open: boolean) => void;
-  /** Opens New Test on Custom, or the tab asked for; with a subject, only that subject is picked. */
-  openSetup: (opener: HTMLElement, start?: { subject?: string; tab?: SetupTab }) => void;
+  /**
+   * Opens New Test on Custom, or the tab asked for; with a subject, only that subject is picked.
+   * With a topic, opens "Practise <topic>" instead. A null opener keeps the last one for focus.
+   */
+  openSetup: (opener: HTMLElement | null, start?: { subject?: string; tab?: SetupTab; topic?: TopicToPractise }) => void;
   /** The subject the open setup was asked to start with, if any. */
   setupSubject: string | null;
+  /** Set while the open setup is a topic's, and kept through its exit. */
+  setupTopic: TopicToPractise | null;
   setupTab: SetupTab;
   startPreparing: (options: PrepareTestPayload) => Promise<void>;
   returnFocus: () => void;
@@ -40,6 +45,7 @@ export function StartTestProvider({ children }: { children: ReactNode }) {
   const [isSetupOpen, setIsSetupOpen] = useState(false);
   const [isProgressOpen, setProgressOpen] = useState(true);
   const [setupSubject, setSetupSubject] = useState<string | null>(null);
+  const [setupTopic, setSetupTopic] = useState<TopicToPractise | null>(null);
   const [setupTab, setSetupTab] = useState<SetupTab>("custom");
   const openerRef = useRef<HTMLElement | null>(null);
   const { pathname } = useLocation();
@@ -61,10 +67,11 @@ export function StartTestProvider({ children }: { children: ReactNode }) {
     if (dailyLimitMessage) setSetupOpen(true);
   }, [dailyLimitMessage, setSetupOpen]);
 
-  const openSetup: StartTestContextValue["openSetup"] = (opener, { subject, tab = "custom" } = {}) => {
-    openerRef.current = opener;
+  const openSetup: StartTestContextValue["openSetup"] = (opener, { subject, tab = "custom", topic } = {}) => {
+    if (opener) openerRef.current = opener;
     clearDailyLimitMessage();
     setSetupSubject(subject ?? null);
+    setSetupTopic(topic ?? null);
     setSetupTab(tab);
     setSetupOpen(true);
   };
@@ -94,6 +101,7 @@ export function StartTestProvider({ children }: { children: ReactNode }) {
         setProgressOpen,
         openSetup,
         setupSubject,
+        setupTopic,
         setupTab,
         startPreparing,
         returnFocus,

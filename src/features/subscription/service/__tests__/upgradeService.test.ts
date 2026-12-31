@@ -104,6 +104,14 @@ describe("solutions", () => {
 });
 
 describe("describeUpgrade", () => {
+  it("a free student practising a topic: names it, the plans that have it, and no usage", () => {
+    const copy = describeUpgrade({ reason: "topic", entitlements: student("free"), plans: PLANS, topic: "Algebra" });
+    expect(copy.heading).toBe("Practise Algebra with Standard");
+    expect(copy.description).toBe("Practice by topic comes with Standard and Scholar.");
+    expect(copy.offer?.href).toBe("/upgrade?plan=standard");
+    expect(copy.offer?.lines[0]).toBe("Access to 7,000+ past questions");
+  });
+
   it("a free student's weekly full test: why, when it comes back, and Standard with that line first", () => {
     const copy = describeUpgrade({
       reason: "standard",

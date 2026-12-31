@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppError, getErrorMessage } from "@/core/errors";
-import { DAILY_LIMIT_CODE, prepareTest, STANDARD_TEST_LIMIT_CODE } from "../service/prepareTestService";
+import { DAILY_LIMIT_CODE, prepareTest, STANDARD_TEST_LIMIT_CODE, TOPIC_TEST_PLAN_CODE } from "../service/prepareTestService";
 import { PrepareTestPayload } from "../types/dashboardTypes";
 
 /**
@@ -34,7 +34,7 @@ export const usePrepareTest = () => {
       setShowPreparedDialog(true);
     } catch (err) {
       if (isStale()) return;
-      if (err instanceof AppError && err.code === STANDARD_TEST_LIMIT_CODE) {
+      if (err instanceof AppError && (err.code === STANDARD_TEST_LIMIT_CODE || err.code === TOPIC_TEST_PLAN_CODE)) {
         setLimitReachedFor(options);
         return;
       }

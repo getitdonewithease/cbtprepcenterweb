@@ -982,7 +982,7 @@ const Layout: React.FC<LayoutProps> = ({ title, children, hasPrimaryAction = fal
         />
       )}
       </div>
-      <StartTestDialogs />
+      <StartTestDialogs planOnLoad={entitlementsState.status === "success" ? entitlementsState.entitlements : null} />
     </div>
   );
 };

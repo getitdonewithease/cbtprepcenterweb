@@ -1,6 +1,6 @@
 import { subjectLabel } from "@/core/utils/subjectLabel";
 import type { DashboardCards, RecentTest, TopicConfidence } from "../types/dashboardTypes";
-import { fullTestTotal, isFullTest, isWeakTopic } from "./dashboardSummaryService";
+import { fullTestTotal, isFullTest, isWeakTopic, topicLabel } from "./dashboardSummaryService";
 
 /**
  * "What your tests show": the rules that turn the candidate's own data into plain findings.
@@ -132,7 +132,7 @@ export const buildPerformanceAnalysis = (
   recentTests: RecentTest[],
   confidences: TopicConfidence[],
   /** What Study next already names (a topic, and the subject its Practise button opens), so it is not said twice. */
-  focus: { topic?: string; subject?: string } = {},
+  focus: { topicId?: string; subject?: string } = {},
 ): PerformanceAnalysis => {
   const testsCompleted = Math.max(cards?.numberOfTestCompleted ?? 0, recentTests.length);
   if (testsCompleted === 0) return { kind: "none" };
@@ -171,7 +171,7 @@ export const buildPerformanceAnalysis = (
 
   const topics = confidences
     .filter((t) => t.numberOfTopicQuestionAttempted > 0)
-    .filter((t) => !focus.topic || t.topicName !== focus.topic)
+    .filter((t) => t.topicId !== focus.topicId)
     .filter((t) => courses.some((c) => sameCourse(c, t.subjectName)))
     .filter(isWeakTopic)
     .sort(
@@ -181,8 +181,7 @@ export const buildPerformanceAnalysis = (
     )
     .slice(0, TOPICS_SHOWN)
     .map((t) => ({
-      // Some topics are stored in lower case
-      topic: t.topicName.charAt(0).toUpperCase() + t.topicName.slice(1),
+      topic: topicLabel(t.topicName),
       course: courses.find((c) => sameCourse(c, t.subjectName)) ?? t.subjectName,
       subject: subjectLabel(t.subjectName),
       right: t.numberOfTopicQuestionCorrect,
@@ -203,6 +202,6 @@ export const buildPerformanceAnalysis = (
     subjects,
     practiceBars,
     topics,
-    studyNextTopic: Boolean(focus.topic),
+    studyNextTopic: Boolean(focus.topicId),
   };
 };

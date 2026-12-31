@@ -107,8 +107,20 @@ export const MIN_TOPIC_QUESTIONS = 5;
 
 export const isWeakTopic = (topic: TopicConfidence) => topic.confidenceLevelValue < STRONG_TOPIC_PERCENT;
 
+/** Topics are stored in lower case: "algebra" → "Algebra". */
+export const topicLabel = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
+
 export type StudyFocus =
-  | { kind: "topic"; topic: string; subject: string }
+  | {
+      kind: "topic";
+      topicId: string;
+      topic: string;
+      subject: string;
+      right: number;
+      answered: number;
+      questionsAvailable: number;
+      passagesAvailable: number | null;
+    }
   | { kind: "unpractised"; subject: string }
   | { kind: "subject"; subject: string; mark: number }
   /** No topic and no full test yet: the weakest subject in custom practice. */
@@ -128,7 +140,16 @@ export const pickStudyFocus = (
     .filter((t) => inCourses(t.subjectName) && isWeakTopic(t) && t.questionsAvailable >= MIN_TOPIC_QUESTIONS)
     .sort((a, b) => a.confidenceLevelValue - b.confidenceLevelValue)[0];
   if (weakestTopic) {
-    return { kind: "topic", topic: weakestTopic.topicName, subject: subjectLabel(weakestTopic.subjectName) };
+    return {
+      kind: "topic",
+      topicId: weakestTopic.topicId,
+      topic: topicLabel(weakestTopic.topicName),
+      subject: subjectLabel(weakestTopic.subjectName),
+      right: weakestTopic.numberOfTopicQuestionCorrect,
+      answered: weakestTopic.numberOfTopicQuestionAttempted,
+      questionsAvailable: weakestTopic.questionsAvailable,
+      passagesAvailable: weakestTopic.passagesAvailable,
+    };
   }
 
   const unpractised = courses.find((c) => !aggregate.some((a) => sameSubject(a.subjectName, c)));

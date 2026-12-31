@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppError, DomainError, ServerError } from "@/core/errors";
 import { prepareTest as prepareTestRequest } from "../../api/dashboardApi";
 import { PracticeTestType } from "../../types/dashboardTypes";
-import { DAILY_LIMIT_CODE, prepareTest, STANDARD_TEST_LIMIT_CODE } from "../prepareTestService";
+import { DAILY_LIMIT_CODE, prepareTest, STANDARD_TEST_LIMIT_CODE, TOPIC_TEST_PLAN_CODE } from "../prepareTestService";
 
 vi.mock("../../api/dashboardApi", () => ({ prepareTest: vi.fn() }));
 
@@ -30,6 +30,18 @@ describe("prepareTestService", () => {
   it("returns the session id on success", async () => {
     request.mockResolvedValueOnce("session-1");
     await expect(prepareTest(options)).resolves.toBe("session-1");
+  });
+
+  it("marks a topic test the plan doesn't include, so the upgrade modal opens", async () => {
+    request.mockRejectedValueOnce(
+      new DomainError("Plan.TopicTestsNotIncluded", { "Plan.TopicTestsNotIncluded": ["Not on this plan."] }, { statusCode: 403 }),
+    );
+    await expect(prepareTest({ ...options, topicId: "t1" })).rejects.toMatchObject({ code: TOPIC_TEST_PLAN_CODE });
+  });
+
+  it.each(["Topic.NoQuestions", "Topic.NotFound"])("explains %s", async (code) => {
+    const message = await messageFor(new DomainError(code, { [code]: ["x"] }, { statusCode: 404 }));
+    expect(message).toBe("This topic has no questions to practise right now. Try a custom test in the subject.");
   });
 
   it("explains a test already in progress", async () => {

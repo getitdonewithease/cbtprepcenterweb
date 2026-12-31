@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PracticeTestType, type PrepareTestPayload } from "../../types/dashboardTypes";
-import { capToFreeSets, describeTestSetup, durationLabel, findFreeSetOverage, isNearStandardTest } from "../testSetupService";
+import { capToFreeSets, describeTestSetup, durationLabel, findFreeSetOverage, isNearStandardTest, suggestedTopicMinutes, toDuration, topicTestSize } from "../testSetupService";
 
 const custom = (courses: Record<string, number>, duration = "00:45:00"): PrepareTestPayload => ({
   duration,
@@ -27,6 +27,38 @@ describe("describeTestSetup", () => {
 describe("durationLabel", () => {
   it("joins hours and minutes", () => {
     expect(durationLabel("01:30:00")).toBe("1 hour 30 minutes");
+  });
+});
+
+describe("topicTestSize", () => {
+  const algebra = { topicId: "1", topic: "Algebra", course: "mathematics", questionsAvailable: 32, passagesAvailable: null };
+  const reading = { ...algebra, topic: "Reading comprehension", course: "english", questionsAvailable: 42, passagesAvailable: 6 };
+
+  it("counts questions, never more than the topic has", () => {
+    expect(topicTestSize(algebra)).toEqual({ unit: "questions", min: 5, max: 32, initial: 10 });
+    expect(topicTestSize({ ...algebra, questionsAvailable: 7 })).toEqual({ unit: "questions", min: 5, max: 7, initial: 7 });
+    expect(topicTestSize({ ...algebra, questionsAvailable: 400 }).max).toBe(180);
+  });
+
+  it("counts whole passages, four at most", () => {
+    expect(topicTestSize(reading)).toEqual({ unit: "passages", min: 1, max: 4, initial: 1, questionsEach: 7 });
+    expect(topicTestSize({ ...reading, questionsAvailable: 14, passagesAvailable: 2 }).max).toBe(2);
+  });
+});
+
+describe("suggestedTopicMinutes", () => {
+  it("gives a minute a question and ten a passage, within what a test allows", () => {
+    expect(suggestedTopicMinutes("questions", 10)).toBe(10);
+    expect(suggestedTopicMinutes("questions", 1)).toBe(5);
+    expect(suggestedTopicMinutes("questions", 180)).toBe(120);
+    expect(suggestedTopicMinutes("passages", 3)).toBe(30);
+  });
+});
+
+describe("toDuration", () => {
+  it("writes minutes the way the API takes them", () => {
+    expect(toDuration(5)).toBe("00:05:00");
+    expect(toDuration(90)).toBe("01:30:00");
   });
 });
 

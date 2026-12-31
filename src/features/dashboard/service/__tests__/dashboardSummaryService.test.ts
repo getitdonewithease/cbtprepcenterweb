@@ -35,6 +35,7 @@ const fullTest = (id: string, date: string, marks: number[]) =>
   });
 
 const topic = (topicName: string, subjectName: string, percent: number, questionsAvailable = 20): TopicConfidence => ({
+  topicId: `id-${topicName}`,
   topicName,
   subjectName,
   confidenceLevelValue: percent,
@@ -42,6 +43,7 @@ const topic = (topicName: string, subjectName: string, percent: number, question
   numberOfTopicQuestionAttempted: 100,
   numberOfTopicQuestionCorrect: percent,
   questionsAvailable,
+  passagesAvailable: null,
 });
 
 const day = (dayNumber: number, statusVisual: CalendarDayModel["statusVisual"]): CalendarDayModel => ({
@@ -113,7 +115,21 @@ describe("pickStudyFocus", () => {
       topic("Genetics", "biology", 40),
       topic("Projectiles", "physics", 30),
     ]);
-    expect(focus).toEqual({ kind: "topic", topic: "Projectiles", subject: "Physics" });
+    expect(focus).toMatchObject({ kind: "topic", topic: "Projectiles", subject: "Physics" });
+  });
+
+  it("carries what a test on the topic needs, with its name in capitals", () => {
+    const passages = { ...topic("reading comprehension", "english", 30, 24), passagesAvailable: 3 };
+    expect(pickStudyFocus(["english", "physics"], [], [passages, topic("Projectiles", "physics", 40)])).toEqual({
+      kind: "topic",
+      topicId: "id-reading comprehension",
+      topic: "Reading comprehension",
+      subject: "Use of English",
+      right: 30,
+      answered: 100,
+      questionsAvailable: 24,
+      passagesAvailable: 3,
+    });
   });
 
   it("never calls a topic weak from 75% right", () => {
@@ -123,7 +139,7 @@ describe("pickStudyFocus", () => {
 
   it("passes over a weaker topic with fewer than 5 questions", () => {
     const small = topic("Genetics", "biology", 10, 4);
-    expect(pickStudyFocus(COURSES, [], [small, topic("Projectiles", "physics", 60, 5)])).toEqual({
+    expect(pickStudyFocus(COURSES, [], [small, topic("Projectiles", "physics", 60, 5)])).toMatchObject({
       kind: "topic",
       topic: "Projectiles",
       subject: "Physics",

@@ -21,8 +21,8 @@ const copy = (focus: Exclude<StudyFocus, { kind: "none" }>) => {
     case "topic":
       return {
         title: focus.topic,
-        reason: `${focus.subject}: your answers show this topic needs work.`,
-        practise: `Practise ${focus.subject}`,
+        reason: `${focus.subject} · ${focus.right} of ${focus.answered} right`,
+        practise: `Practise ${focus.topic}`,
       };
     case "unpractised":
       return {

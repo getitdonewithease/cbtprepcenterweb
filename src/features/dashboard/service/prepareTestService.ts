@@ -6,9 +6,13 @@ import type { PrepareTestPayload } from "../types/dashboardTypes";
 const FALLBACK = "We couldn't prepare your questions. Please try again.";
 const STANDARD_LIMIT_CODE = "Plan.StandardTestLimitReached";
 const NO_FREE_QUESTIONS_CODE = "Subject.NoFreeQuestions";
+const TOPIC_NOT_IN_PLAN_CODE = "Plan.TopicTestsNotIncluded";
 const DAILY_CAP_CODE = "Test.DailyQuestionCapReached";
 /** AppError code when the plan's standard-test limit stopped the test: the upgrade modal opens instead of an error. */
 export const STANDARD_TEST_LIMIT_CODE = "STANDARD_TEST_LIMIT_REACHED";
+
+/** AppError code when the plan has no topic tests: the upgrade modal opens instead of an error. */
+export const TOPIC_TEST_PLAN_CODE = "TOPIC_TEST_NEEDS_PLAN";
 
 /** AppError code when the student has used the day's questions: New Test comes back with the message in it. */
 export const DAILY_LIMIT_CODE = "DAILY_QUESTION_LIMIT_REACHED";
@@ -38,6 +42,7 @@ const reports = (error: unknown, code: string) =>
 
 const failureCode = (error: unknown): string => {
   if (reports(error, DAILY_CAP_CODE)) return DAILY_LIMIT_CODE;
+  if (reports(error, TOPIC_NOT_IN_PLAN_CODE)) return TOPIC_TEST_PLAN_CODE;
   return reports(error, STANDARD_LIMIT_CODE) ? STANDARD_TEST_LIMIT_CODE : "PREPARE_TEST_FAILED";
 };
 
@@ -74,6 +79,12 @@ const toStudentMessage = (error: unknown): string => {
   // A free-plan custom test asked for a subject whose free set is empty
   if (reported.includes(NO_FREE_QUESTIONS_CODE)) {
     return "One of your subjects has no free questions yet. Remove it from the test, then try again.";
+  }
+
+  if (reported.includes(TOPIC_NOT_IN_PLAN_CODE)) return "Practice by topic comes with a paid plan.";
+
+  if (/Topic\.(NoQuestions|NotFound)/.test(reported)) {
+    return "This topic has no questions to practise right now. Try a custom test in the subject.";
   }
 
   if (/consists of 4 subjects/i.test(reported)) {

@@ -2,15 +2,12 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Slider } from "@/components/ui/slider";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/core/ui/cn";
 import {
   CLOSE_TARGET,
   FOCUS_RING,
-  OVERLAY_MOTION,
   PRESSABLE,
-  PRIMARY_ACTION,
 } from "@/core/ui/styles";
 import {
   describeFreeQuestionPool,
@@ -18,12 +15,18 @@ import {
   UpgradeModal,
   type Entitlements,
 } from "@/features/subscription";
-import { isNearStandardTest, MIN_QUESTIONS_PER_SUBJECT as MIN_QUESTIONS, subjectLabel } from "../service/testSetupService";
+import {
+  DEFAULT_QUESTIONS,
+  isNearStandardTest,
+  MAX_QUESTIONS_PER_SUBJECT as MAX_QUESTIONS,
+  MIN_QUESTIONS_PER_SUBJECT as MIN_QUESTIONS,
+  subjectLabel,
+  toDuration,
+} from "../service/testSetupService";
 import { PrepareTestPayload, PracticeTestType } from "../types/dashboardTypes";
+import { COUNT_INPUT_CLASS, DurationField, SETUP_DIALOG_CLASS, SUBMIT_CLASS } from "./testSetupParts";
 
 const MAX_SUBJECTS = 4;
-const MAX_QUESTIONS = 180;
-const DEFAULT_QUESTIONS = 10;
 /** Long enough to finish typing a number, short enough to feel immediate. */
 const TYPING_PAUSE_MS = 600;
 
@@ -33,30 +36,6 @@ const TAB_CLASS = cn(
   "focus-visible:ring-0 focus-visible:ring-offset-0",
   FOCUS_RING,
 );
-
-const SUBMIT_CLASS = cn(
-  "inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 text-sm font-semibold",
-  "disabled:pointer-events-none disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none",
-  PRESSABLE,
-  PRIMARY_ACTION,
-  FOCUS_RING,
-);
-
-const formatDuration = (mins: number) => {
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00`;
-};
-
-const displayDuration = (mins: number) => {
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  const parts = [
-    h > 0 ? `${h} ${h === 1 ? "hour" : "hours"}` : null,
-    m > 0 ? `${m} ${m === 1 ? "minute" : "minutes"}` : null,
-  ].filter(Boolean);
-  return parts.length ? parts.join(" ") : "0 minutes";
-};
 
 const standardCourses = (subjects: string[]) =>
   Object.fromEntries(
@@ -190,7 +169,7 @@ export default function NewTestDialog({
 
   const startCustom = () =>
     start({
-      duration: formatDuration(durationMinutes),
+      duration: toDuration(durationMinutes),
       courses: Object.fromEntries(
         Object.entries(questionCounts).map(([subject, count]) => [
           subject.toLowerCase(),
@@ -221,11 +200,7 @@ export default function NewTestDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        // Four subjects make this taller than a small phone, so it scrolls
-        className={cn(
-          "fasiti-theme block max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-lg overflow-y-auto overflow-x-hidden rounded-2xl bg-card px-4 text-foreground sm:rounded-2xl sm:px-6",
-          OVERLAY_MOTION,
-        )}
+        className={SETUP_DIALOG_CLASS}
         closeClassName={CLOSE_TARGET}
         onOpenAutoFocus={(event) => {
           // Start at the button, so the line above it is in view and read out
@@ -255,30 +230,7 @@ export default function NewTestDialog({
 
           <TabsContent value="custom" className="mt-5">
             <div className="space-y-5">
-              <div>
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <p id={`${id}-duration`} className="text-sm font-semibold">
-                    Duration
-                  </p>
-                  <p className="text-lg font-bold tabular-nums">{displayDuration(durationMinutes)}</p>
-                </div>
-                <Slider
-                  className="h-11"
-                  thumbProps={{
-                    "aria-labelledby": `${id}-duration`,
-                    "aria-valuetext": displayDuration(durationMinutes),
-                  }}
-                  min={5}
-                  max={120}
-                  step={1}
-                  value={[durationMinutes]}
-                  onValueChange={(value) => setDurationMinutes(value[0])}
-                />
-                <div className="flex justify-between text-xs text-muted-foreground" aria-hidden="true">
-                  <span>5 min</span>
-                  <span>2 hr</span>
-                </div>
-              </div>
+              <DurationField id={`${id}-duration`} minutes={durationMinutes} onChange={setDurationMinutes} />
 
               <fieldset className="min-w-0">
                 <legend className="mb-2 text-sm font-semibold">
@@ -348,11 +300,7 @@ export default function NewTestDialog({
                                   [subject]: value === "" ? null : Number(value),
                                 }));
                               }}
-                              className={cn(
-                                "h-11 w-24 rounded-xl border-muted-foreground/60 text-base tabular-nums",
-                                "aria-[invalid=true]:border-destructive",
-                                FOCUS_RING,
-                              )}
+                              className={COUNT_INPUT_CLASS}
                             />
                           </div>
                         </div>
