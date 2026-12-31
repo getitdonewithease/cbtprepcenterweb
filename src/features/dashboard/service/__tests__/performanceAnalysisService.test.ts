@@ -40,6 +40,7 @@ const topic = (topicName: string, subjectName: string, right: number, answered: 
   numberOfTopicQuestionCorrect: right,
   confidenceLevelValue: Math.round((right / answered) * 100),
   confidenceLevel: "Low",
+  questionsAvailable: 20,
 });
 
 const ready = (analysis: ReturnType<typeof buildPerformanceAnalysis>) => {
@@ -126,19 +127,21 @@ describe("buildPerformanceAnalysis", () => {
     expect(a.trend).toBeNull();
   });
 
-  it("lists weak topics weakest first with counts, skipping Study next's topic and topics on pace", () => {
+  it("lists weak topics weakest first with counts, skipping Study next's topic and topics from 75% right", () => {
     const a = ready(
       buildPerformanceAnalysis(COURSES, 250, cards(), [custom("c", "2026-12-01", { biology: 30 })], [
         topic("Integration", "mathematics", 0, 6),
         topic("Cell structure", "biology", 3, 6),
         topic("Projectiles", "physics", 7, 9),
         topic("Genetics", "biology", 2, 8),
+        topic("Waves", "physics", 7, 10),
         topic("Titration", "chemistry", 0, 6),
       ], { topic: "Integration", subject: "Mathematics" }),
     );
     expect(a.topics.map((t) => [t.topic, t.right, t.answered])).toEqual([
       ["Genetics", 2, 8],
       ["Cell structure", 3, 6],
+      ["Waves", 7, 10],
     ]);
   });
 

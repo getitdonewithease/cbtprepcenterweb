@@ -1,6 +1,6 @@
 import { subjectLabel } from "@/core/utils/subjectLabel";
 import type { DashboardCards, RecentTest, TopicConfidence } from "../types/dashboardTypes";
-import { fullTestTotal, isFullTest } from "./dashboardSummaryService";
+import { fullTestTotal, isFullTest, isWeakTopic } from "./dashboardSummaryService";
 
 /**
  * "What your tests show": the rules that turn the candidate's own data into plain findings.
@@ -173,7 +173,7 @@ export const buildPerformanceAnalysis = (
     .filter((t) => t.numberOfTopicQuestionAttempted > 0)
     .filter((t) => !focus.topic || t.topicName !== focus.topic)
     .filter((t) => courses.some((c) => sameCourse(c, t.subjectName)))
-    .filter((t) => (t.numberOfTopicQuestionCorrect / t.numberOfTopicQuestionAttempted) * 100 < needed)
+    .filter(isWeakTopic)
     .sort(
       (a, b) =>
         a.numberOfTopicQuestionCorrect / a.numberOfTopicQuestionAttempted -

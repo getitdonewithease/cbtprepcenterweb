@@ -7,6 +7,7 @@ import {
   type PerformanceAnalysis as Analysis,
   type PracticeBar,
 } from "../../service/performanceAnalysisService";
+import { STRONG_TOPIC_PERCENT } from "../../service/dashboardSummaryService";
 import ScoreTrendChart from "./ScoreTrendChart";
 import { SECTION, SectionError, SectionHeading, Skeleton, textLink } from "./sheetParts";
 
@@ -233,8 +234,8 @@ const PerformanceAnalysis = ({ analysis, isLoading, error, onPractise, onAskTuto
               ) : (
                 <p className="mt-2 max-w-prose text-pretty text-sm text-muted-foreground">
                   {analysis.studyNextTopic
-                    ? `No other topic is below your ${analysis.needed} pace yet.`
-                    : `No topic is below your ${analysis.needed} pace yet.`}{" "}
+                    ? `No other topic is below ${STRONG_TOPIC_PERCENT}% right.`
+                    : `No topic is below ${STRONG_TOPIC_PERCENT}% right.`}{" "}
                   A topic is measured after 6 answers to questions in it.
                 </p>
               )}

@@ -4,12 +4,13 @@ import type { StudyFocus } from "../../service/dashboardSummaryService";
 import { SECTION, SectionHeading, Skeleton, secondaryButton, textLink } from "./sheetParts";
 
 /**
- * One thing to study next: the weakest topic when topic data exists, otherwise a subject
- * never practised, otherwise the lowest subject. One button, one quieter alternative.
+ * One thing to study next: the weakest topic below 75% right with enough questions to practise,
+ * otherwise a subject never practised, otherwise the lowest subject. One button, one quieter alternative.
  */
 
 interface StudyNextProps {
   focus: StudyFocus;
+  hasTakenTest: boolean;
   isLoading: boolean;
   onPractise: (event: MouseEvent<HTMLButtonElement>) => void;
   onAskTutor: (subject: string, topic?: string) => void;
@@ -20,7 +21,7 @@ const copy = (focus: Exclude<StudyFocus, { kind: "none" }>) => {
     case "topic":
       return {
         title: focus.topic,
-        reason: `${focus.subject}: your answers show this topic needs the most work.`,
+        reason: `${focus.subject}: your answers show this topic needs work.`,
         practise: `Practise ${focus.subject}`,
       };
     case "unpractised":
@@ -44,7 +45,7 @@ const copy = (focus: Exclude<StudyFocus, { kind: "none" }>) => {
   }
 };
 
-const StudyNext = ({ focus, isLoading, onPractise, onAskTutor }: StudyNextProps) => (
+const StudyNext = ({ focus, hasTakenTest, isLoading, onPractise, onAskTutor }: StudyNextProps) => (
   <section aria-labelledby="next-heading" className={SECTION}>
     <SectionHeading id="next-heading">Study next</SectionHeading>
     {isLoading ? (
@@ -54,8 +55,9 @@ const StudyNext = ({ focus, isLoading, onPractise, onAskTutor }: StudyNextProps)
       </div>
     ) : focus.kind === "none" ? (
       <p className="mt-3 text-pretty text-muted-foreground">
-        After your first test, this names the one subject or topic costing you the most marks, with
-        practice and the AI tutor ready for it.
+        {hasTakenTest
+          ? "Take a practice exam next. It checks all four of your subjects."
+          : "After your first test, this names the one subject or topic costing you the most marks, with practice and the AI tutor ready for it."}
       </p>
     ) : (
       (() => {

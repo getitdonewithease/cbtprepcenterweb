@@ -95,6 +95,7 @@ const DashboardPage = () => {
               <div className="border-t">
                 <StudyNext
                   focus={summary.focus}
+                  hasTakenTest={summary.ledger.length > 0}
                   isLoading={summary.focusLoading}
                   onPractise={practiseFocus}
                   onAskTutor={askTutor}

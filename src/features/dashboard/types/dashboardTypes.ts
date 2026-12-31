@@ -38,8 +38,11 @@ export interface TopicConfidence {
   /** Answers in this topic, and how many were right (the API measures a topic after 6). */
   numberOfTopicQuestionAttempted: number;
   numberOfTopicQuestionCorrect: number;
+  /** Share right, 0 to 100. */
   confidenceLevelValue: number;
   confidenceLevel: "Low" | "Medium" | "High" | string;
+  /** Questions a topic test can draw from on this plan (on Standard, for a free student). */
+  questionsAvailable: number;
 }
 
 export interface RecentTest {

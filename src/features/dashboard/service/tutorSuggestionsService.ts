@@ -33,7 +33,7 @@ export const buildTutorSuggestions = (
       id: "focus",
       label: `Teach me ${focus.topic}`,
       prompt: `Teach me ${focus.topic} in ${focus.subject} for the UTME`,
-      reason: `${focus.subject}: your answers show this topic needs the most work`,
+      reason: `${focus.subject}: your answers show this topic needs work`,
     });
   } else if (focus.kind === "unpractised") {
     suggestions.push({

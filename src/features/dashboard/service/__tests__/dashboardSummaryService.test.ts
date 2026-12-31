@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CalendarDayModel } from "@/features/daily-challenge";
-import { PracticeTestType, type RecentTest } from "../../types/dashboardTypes";
+import { PracticeTestType, type RecentTest, type TopicConfidence } from "../../types/dashboardTypes";
 import {
   buildLedger,
   buildScoreSummary,
@@ -33,6 +33,16 @@ const fullTest = (id: string, date: string, marks: number[]) =>
     practiceTestType: PracticeTestType.Standard,
     subjects: COURSES.map((name, i) => ({ name, score: marks[i], scorePercentage: marks[i] })),
   });
+
+const topic = (topicName: string, subjectName: string, percent: number, questionsAvailable = 20): TopicConfidence => ({
+  topicName,
+  subjectName,
+  confidenceLevelValue: percent,
+  confidenceLevel: "Low",
+  numberOfTopicQuestionAttempted: 100,
+  numberOfTopicQuestionCorrect: percent,
+  questionsAvailable,
+});
 
 const day = (dayNumber: number, statusVisual: CalendarDayModel["statusVisual"]): CalendarDayModel => ({
   dayNumber,
@@ -99,10 +109,30 @@ describe("targetPace", () => {
 describe("pickStudyFocus", () => {
   it("names the weakest topic in the candidate's own subjects first", () => {
     const focus = pickStudyFocus(COURSES, [{ subjectName: "chemistry", percentage: 10 }], [
-      { topicName: "Titration", subjectName: "chemistry", confidenceLevelValue: 0.1, confidenceLevel: "Low", numberOfTopicQuestionAttempted: 10, numberOfTopicQuestionCorrect: 1 },
-      { topicName: "Projectiles", subjectName: "physics", confidenceLevelValue: 0.3, confidenceLevel: "Low", numberOfTopicQuestionAttempted: 10, numberOfTopicQuestionCorrect: 3 },
+      topic("Titration", "chemistry", 10),
+      topic("Genetics", "biology", 40),
+      topic("Projectiles", "physics", 30),
     ]);
     expect(focus).toEqual({ kind: "topic", topic: "Projectiles", subject: "Physics" });
+  });
+
+  it("never calls a topic weak from 75% right", () => {
+    expect(pickStudyFocus(COURSES, [], [topic("Projectiles", "physics", 75), topic("Genetics", "biology", 90)])).toEqual({ kind: "none" });
+    expect(pickStudyFocus(COURSES, [], [topic("Projectiles", "physics", 74)]).kind).toBe("topic");
+  });
+
+  it("passes over a weaker topic with fewer than 5 questions", () => {
+    const small = topic("Genetics", "biology", 10, 4);
+    expect(pickStudyFocus(COURSES, [], [small, topic("Projectiles", "physics", 60, 5)])).toEqual({
+      kind: "topic",
+      topic: "Projectiles",
+      subject: "Physics",
+    });
+    expect(pickStudyFocus(["biology"], [{ subjectName: "biology", percentage: 40 }], [small])).toEqual({
+      kind: "subject",
+      subject: "Biology",
+      mark: 40,
+    });
   });
 
   it("points to a subject never practised before the weakest practised one", () => {
