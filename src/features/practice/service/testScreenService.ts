@@ -57,9 +57,20 @@ export const hasPicture = (url?: string | null) => {
   return Boolean(v && v !== "null" && v !== "undefined");
 };
 
-/** "Full UTME practice", "Biology practice", "Use of English and Physics". */
-export const practiceTitle = (subjects: string[]) => {
-  if (subjects.length === 4) return "Full UTME practice";
-  if (subjects.length === 1) return `${subjects[0]} practice`;
-  return `${subjects.slice(0, -1).join(", ")} and ${subjects[subjects.length - 1]}`;
+type SubjectCount = Pick<SubjectBlock, "name" | "count">;
+
+/**
+ * The real exam's shape: four subjects, 60 English questions and 40 in each other one. The API
+ * doesn't send the test's type here, and a custom test can also have four subjects.
+ */
+export const isPracticeExam = (subjects: SubjectCount[]) =>
+  subjects.length === 4 && subjects.every((s) => s.count === (isEnglish(s.name) ? 60 : 40)) && subjects.some((s) => isEnglish(s.name));
+
+/** "Practice exam", "Four-subject test", "Biology practice", "Use of English and Physics". */
+export const practiceTitle = (subjects: SubjectCount[]) => {
+  if (isPracticeExam(subjects)) return "Practice exam";
+  if (subjects.length === 4) return "Four-subject test";
+  const names = subjects.map((s) => s.name);
+  if (names.length === 1) return `${names[0]} practice`;
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 };

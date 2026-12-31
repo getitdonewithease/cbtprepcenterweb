@@ -19,9 +19,9 @@ const plan = (slug: string, price: number, lines: Partial<SubscriptionPlan["offe
 });
 
 const PLANS = [
-  plan("scholar", 12500, { standard: "Unlimited full practice tests", ai: "300 AI tutor messages a day", custom: "Access to 11,000+ past questions" }),
-  plan("free", 0, { standard: "1 full practice test a week", ai: "10 AI tutor messages a day" }),
-  plan("standard", 5000, { standard: "Unlimited full practice tests", ai: "100 AI tutor messages a day", custom: "Access to 7,000+ past questions" }),
+  plan("scholar", 12500, { standard: "Unlimited practice exams", ai: "300 AI tutor messages a day", custom: "Access to 11,000+ past questions" }),
+  plan("free", 0, { standard: "1 practice exam a week", ai: "10 AI tutor messages a day" }),
+  plan("standard", 5000, { standard: "Unlimited practice exams", ai: "100 AI tutor messages a day", custom: "Access to 7,000+ past questions" }),
 ];
 
 const usedUp = (max: number, window: LimitUsage["window"], resetsAt: string): LimitUsage => ({
@@ -111,8 +111,8 @@ describe("describeUpgrade", () => {
       plans: PLANS,
     });
     expect(copy.heading).toBe("Sit this test now with Standard");
-    expect(copy.description).toBe("You've taken this week's free full test. Your next free one opens Monday 28 Dec.");
-    expect(copy.offer?.lines[0]).toBe("Unlimited full practice tests");
+    expect(copy.description).toBe("You've taken this week's free practice exam. Your next free one opens Monday 28 Dec.");
+    expect(copy.offer?.lines[0]).toBe("Unlimited practice exams");
     expect(copy.offer?.lines).toHaveLength(3);
     expect(copy.offer?.href).toBe("/upgrade?plan=standard");
     expect(copy.offer?.actionLabel).toBe("Continue with Standard · ₦5,000");
@@ -122,7 +122,7 @@ describe("describeUpgrade", () => {
     const usage: LimitUsage = { used: 1, max: 1, window: "Total", resetsAt: null, remaining: 0, isUsedUp: true };
     const copy = describeUpgrade({ reason: "standard", entitlements: student("free", { standardTests: usage }), plans: PLANS });
     expect(copy.heading).toBe("Sit this test now with Standard");
-    expect(copy.description).toBe("You've taken your free full test.");
+    expect(copy.description).toBe("You've taken your free practice exam.");
   });
 
   it("a free student picking more than a subject's free questions", () => {
@@ -143,7 +143,7 @@ describe("describeUpgrade", () => {
       plans: PLANS,
     });
     expect(copy.heading).toBe("Sit this test now with Scholar");
-    expect(copy.description).toBe("You've taken today's 3 full tests on Standard. Your next one opens Wednesday 23 Dec.");
+    expect(copy.description).toBe("You've taken today's 3 practice exams on Standard. Your next one opens Wednesday 23 Dec.");
     expect(copy.offer?.href).toBe("/upgrade?plan=scholar");
   });
 
@@ -154,7 +154,7 @@ describe("describeUpgrade", () => {
       plans: PLANS,
     });
     expect(copy.offer).toBeNull();
-    expect(copy.heading).toBe("That's today's full tests done");
+    expect(copy.heading).toBe("That's today's practice exams done");
   });
 
   it("the tutor leads with AI messages and keeps the question", () => {

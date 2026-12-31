@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Navigate, Routes, Route, useLocation, type Location } from "react-router-dom";
 import Subjects from "./components/Subjects";
 import Resources from "./components/Resources";
+import NotFoundPage from "./components/common/NotFoundPage";
 import { LeaderboardTable } from "@/features/leaderboard/ui/LeaderboardTable";
 import { TestHistoryPage } from "@/features/test-history";
 import { SettingsDialog } from "@/features/settings";
@@ -60,15 +61,7 @@ function App() {
         <Route path="/daily-challenge/review/:date" element={<RequireAuth><UserProvider><DailyChallengeReviewPage /></UserProvider></RequireAuth>} />
         <Route path="/daily-challenge/:date" element={<RequireAuth><UserProvider><DailyChallengeTestPage /></UserProvider></RequireAuth>} />
         
-        <Route
-          path="*"
-          element={
-            <div style={{ padding: 40, textAlign: "center" }}>
-              <h1>404 - Page Not Found</h1>
-              <p>The page you are looking for does not exist.</p>
-            </div>
-          }
-        />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
       {backgroundLocation && (
         <Routes>

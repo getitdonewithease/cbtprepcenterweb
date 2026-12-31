@@ -42,7 +42,7 @@ const Headline = ({ summary }: { summary: ScoreSummary }) => {
         </p>
         <div className="mt-3 space-y-1">
           <p className="flex flex-wrap items-center gap-x-2 text-muted-foreground">
-            Latest full UTME practice, {formatShortDate(summary.takenOn)}
+            Latest practice exam, {formatShortDate(summary.takenOn)}
             {summary.change !== null && <Change value={summary.change} />}
           </p>
           <p className="text-lg font-bold">
@@ -65,8 +65,8 @@ const Headline = ({ summary }: { summary: ScoreSummary }) => {
         <span className="ml-1 text-3xl font-bold tracking-[-0.02em] text-muted-foreground">/ {UTME_MAX}</span>
       </p>
       <p className="mt-3 max-w-md text-pretty text-muted-foreground">
-        Sit a full UTME practice in your four subjects, timed like the real exam, to get your score out of 400.
-        Custom practice still counts toward your weak topics.
+        Sit a practice exam in your four subjects, timed like the real exam, to get your score out of 400.
+        Custom tests still count toward your weak topics.
       </p>
     </>
   );
@@ -135,7 +135,7 @@ const ScoreSlip = ({ summary, isLoading, error, onStartFullTest }: ScoreSlipProp
             ) : (
               <button type="button" onClick={onStartFullTest} className={secondaryButton("w-full sm:w-auto")}>
                 <Play className="h-4 w-4" aria-hidden="true" />
-                Start a full UTME practice
+                Start a practice exam
               </button>
             )}
           </div>

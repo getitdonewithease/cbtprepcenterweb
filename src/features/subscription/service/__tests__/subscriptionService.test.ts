@@ -13,7 +13,7 @@ describe("checklistOf", () => {
       features: ["10 free questions in each subject", "Daily study streak tracking"],
     });
     expect(free).toEqual([
-      "3 full practice tests a day",
+      "3 practice exams a day",
       "10 free questions in each subject",
       "10 AI tutor messages a day",
       "Daily study streak tracking",
@@ -39,7 +39,7 @@ describe("checklistOf", () => {
     const custom = "Custom tests from the whole question bank";
     expect(
       checklistOf({ limits: { standard_tests: { max: null, window: "Day" } }, customQuestionPool: "All", features: [custom] }),
-    ).toEqual(["Unlimited full practice tests", custom]);
+    ).toEqual(["Unlimited practice exams", custom]);
   });
 
   it("skips limits in the old numeric shape", () => {
@@ -59,7 +59,7 @@ describe("offerLinesOf", () => {
         customQuestionPool: "All",
       }),
     ).toEqual({
-      standard: "3 full practice tests a day",
+      standard: "3 practice exams a day",
       ai: "100 AI tutor messages a day",
       custom: "Custom tests from the whole question bank",
       solutions: null,
@@ -73,7 +73,7 @@ describe("offerLinesOf", () => {
   });
 
   it("says a paid plan's full tests are unlimited", () => {
-    expect(offerLinesOf({ limits: { standard_tests: { max: null, window: "Day" } } }).standard).toBe("Unlimited full practice tests");
+    expect(offerLinesOf({ limits: { standard_tests: { max: null, window: "Day" } } }).standard).toBe("Unlimited practice exams");
   });
 
   it("says unlimited, singular and missing plainly", () => {
@@ -82,7 +82,7 @@ describe("offerLinesOf", () => {
         limits: { standard_tests: { max: 1, window: "Week" } },
         customQuestionPool: "Free",
       }),
-    ).toEqual({ standard: "1 full practice test a week", ai: null, custom: null, solutions: null });
+    ).toEqual({ standard: "1 practice exam a week", ai: null, custom: null, solutions: null });
   });
 
   it("says how many solutions a plan opens, and nothing for a plan that opens none", () => {

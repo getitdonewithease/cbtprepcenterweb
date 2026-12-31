@@ -40,10 +40,13 @@ describe("testScreenService", () => {
     expect(hasPicture("https://example.com/a.png")).toBe(true);
   });
 
-  it("names the test by its subjects", () => {
-    expect(practiceTitle(["Use of English", "Mathematics", "Physics", "Chemistry"])).toBe("Full UTME practice");
-    expect(practiceTitle(["Biology"])).toBe("Biology practice");
-    expect(practiceTitle(["Use of English", "Physics"])).toBe("Use of English and Physics");
+  it("names the test by its subjects, and only the real exam's shape a practice exam", () => {
+    const four = (...counts: number[]) =>
+      ["Use of English", "Mathematics", "Physics", "Chemistry"].map((name, i) => ({ name, count: counts[i] }));
+    expect(practiceTitle(four(60, 40, 40, 40))).toBe("Practice exam");
+    expect(practiceTitle(four(45, 45, 45, 45))).toBe("Four-subject test");
+    expect(practiceTitle([{ name: "Biology", count: 20 }])).toBe("Biology practice");
+    expect(practiceTitle([{ name: "Use of English", count: 20 }, { name: "Physics", count: 20 }])).toBe("Use of English and Physics");
   });
 });
 

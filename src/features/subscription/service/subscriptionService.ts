@@ -30,7 +30,7 @@ const limitOf = (raw: Pick<RawPlanDto, "limits">, key: string): RawPlanLimitDto 
   return isPlanLimit(value) ? value : null;
 };
 
-/** One sentence per limit: "3 full practice tests a day", "Unlimited AI tutor messages". */
+/** One sentence per limit: "3 practice exams a day", "Unlimited AI tutor messages". */
 export const offerLinesOf = (raw: Pick<RawPlanDto, "limits" | "customQuestionPool"> & Partial<Pick<RawPlanDto, "features">>): PlanOfferLines => {
   const counted = (key: string, word: string) => {
     const value = limitOf(raw, key);
@@ -40,7 +40,7 @@ export const offerLinesOf = (raw: Pick<RawPlanDto, "limits" | "customQuestionPoo
   // How many questions a plan opens is the API's own line, so the number lives in one place
   const questionBank = raw.features?.find((line) => /past questions|free questions/i.test(line));
   return {
-    standard: counted("standard_tests", "full practice test"),
+    standard: counted("standard_tests", "practice exam"),
     ai: counted("ai_messages", "AI tutor message"),
     custom: questionBank ?? (raw.customQuestionPool?.toLowerCase() === "all" ? "Custom tests from the whole question bank" : null),
     solutions: limitOf(raw, "solutions")?.max === 0 ? null : counted("solutions", "solution"),

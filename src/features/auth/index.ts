@@ -8,3 +8,6 @@ export type {
   AuthError,
   LogoutResponse,
 } from './types/authTypes';
+export { default as AuthLayout } from './ui/AuthLayout';
+export { AuthErrorBanner, AuthField, PanelHeading, StepProgress, primaryButtonClass, secondaryButtonClass } from './ui/authUi';
+export { subjectsShape } from './utils/authSchemas';

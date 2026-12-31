@@ -26,7 +26,7 @@ const copy = (focus: Exclude<StudyFocus, { kind: "none" }>) => {
     case "unpractised":
       return {
         title: focus.subject,
-        reason: "Not in any of your full UTME practices yet. One short test shows where you stand.",
+        reason: "Not in any of your practice exams yet. One short test shows where you stand.",
         practise: `Practise ${focus.subject}`,
       };
     case "practice-subject":
@@ -38,7 +38,7 @@ const copy = (focus: Exclude<StudyFocus, { kind: "none" }>) => {
     case "subject":
       return {
         title: focus.subject,
-        reason: `Your lowest subject so far, at ${focus.mark}% across your full UTME practices.`,
+        reason: `Your lowest subject so far, at ${focus.mark}% across your practice exams.`,
         practise: `Practise ${focus.subject}`,
       };
   }

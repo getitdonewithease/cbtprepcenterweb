@@ -50,7 +50,7 @@ describe("prepareTestService", () => {
       ),
     );
     expect(message).toBe(
-      "You've used your full tests for now. Your next one opens Monday 21 Dec. You can take a custom test now.",
+      "You've used your practice exams for now. Your next one opens Monday 21 Dec. You can take a custom test now.",
     );
   });
 
@@ -62,7 +62,7 @@ describe("prepareTestService", () => {
         { statusCode: 403 },
       ),
     );
-    expect(message).toBe("You've used your full tests for now. You can take a custom test now.");
+    expect(message).toBe("You've used your practice exams for now. You can take a custom test now.");
   });
 
   it("explains a subject with no free questions", async () => {
@@ -82,7 +82,7 @@ describe("prepareTestService", () => {
         "Data.Courses": ["A standard UTME exam consists of 4 subjects"],
       }),
     );
-    expect(message).toBe("A full test needs 4 subjects. Choose yours in Settings, then try again.");
+    expect(message).toBe("A practice exam needs 4 subjects. Choose yours in Settings, then try again.");
   });
 
   it("asks for a connection check when there was no response", async () => {

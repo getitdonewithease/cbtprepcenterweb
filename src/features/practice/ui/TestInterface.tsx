@@ -10,7 +10,7 @@ import { TestScreenLoading, TestScreenMessage } from "./test-screen/TestScreenMe
 const TestInterface = () => {
   const { cbtSessionId } = useParams<{ cbtSessionId: string }>();
   const t = usePracticeTest(cbtSessionId);
-  const title = useMemo(() => practiceTitle(subjectBlocks(t.questions).map((s) => s.name)), [t.questions]);
+  const title = useMemo(() => practiceTitle(subjectBlocks(t.questions)), [t.questions]);
 
   useEffect(() => {
     const before = document.title;

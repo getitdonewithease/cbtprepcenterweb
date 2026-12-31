@@ -30,7 +30,7 @@ const AuthLayout = ({ children }: AuthLayoutProps) => {
             Practise UTME the way you&apos;ll sit it
           </p>
           <p className="mt-3 max-w-md text-pretty text-muted-foreground">
-            Timed four-subject mocks, an AI tutor for every question you miss, and a clear next
+            Timed four-subject tests, an AI tutor to explain what you got wrong, and a clear next
             topic to study.
           </p>
           <div className="mt-8 max-w-md">
@@ -51,7 +51,7 @@ const AuthLayout = ({ children }: AuthLayoutProps) => {
           </CrossSiteLink>
         </header>
         <p className="px-6 pt-1 text-sm text-muted-foreground sm:px-10 lg:hidden">
-          UTME practice with an AI tutor for every question you miss.
+          UTME practice with an AI tutor to explain what you got wrong.
         </p>
 
         <main className="flex flex-1 justify-center px-6 pb-10 pt-8 sm:px-10 lg:items-center lg:pt-0">

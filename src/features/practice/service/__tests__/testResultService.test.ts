@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changeLine, goalLine, isFullMark, previousFullMark, spokenDuration, toTestResult } from "../testResultService";
+import { changeLine, targetLine, isFullMark, previousFullMark, spokenDuration, toTestResult } from "../testResultService";
 
 const full = (id: string, createdOn: string, scores: number[], status = 3) => ({
   id,
@@ -47,14 +47,14 @@ describe("testResultService", () => {
     expect(previousFullMark([sessions[0]], { id: "now", createdOn: "2026-11-24T10:00:00Z" })).toBeNull();
   });
 
-  it("says the goal and the change plainly", () => {
-    expect(goalLine(212, 250)).toBe("38 to go to your goal of 250.");
-    expect(goalLine(268, 250)).toBe("18 above your goal of 250.");
-    expect(goalLine(250, 250)).toBe("Right on your goal of 250.");
-    expect(goalLine(212, null)).toBeNull();
-    expect(changeLine(212, 193)).toBe("19 more than your last full test (193).");
-    expect(changeLine(180, 193)).toBe("13 less than your last full test (193).");
-    expect(changeLine(212, null)).toBe("Your first full test: this is the mark to beat.");
+  it("says the target and the change plainly", () => {
+    expect(targetLine(212, 250)).toBe("38 to go to your target of 250.");
+    expect(targetLine(268, 250)).toBe("18 above your target of 250.");
+    expect(targetLine(250, 250)).toBe("Right on your target of 250.");
+    expect(targetLine(212, null)).toBeNull();
+    expect(changeLine(212, 193)).toBe("19 more than your last practice exam (193).");
+    expect(changeLine(180, 193)).toBe("13 less than your last practice exam (193).");
+    expect(changeLine(212, null)).toBe("Your first practice exam: this is the mark to beat.");
     expect(changeLine(212, undefined)).toBeNull();
     expect(spokenDuration(6420)).toBe("1 hour 47 minutes");
     expect(spokenDuration(37)).toBe("under a minute");

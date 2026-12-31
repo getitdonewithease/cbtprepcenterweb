@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { clockTime, parseTimeSpan, spokenTime, statusOf, tipsFor, titleOf, toTestBrief } from "../testBriefService";
+import { clockTime, parseTimeSpan, spokenTime, statusOf, tipsFor, toTestBrief } from "../testBriefService";
+import { practiceTitle } from "../testScreenService";
 
 const FULL = { English: 60, Mathematics: 40, Physics: 40, Chemistry: 40 };
 
@@ -25,7 +26,7 @@ describe("testBriefService", () => {
     expect(brief.subjects[0].name).toBe("Use of English");
     expect(brief.total).toBe(180);
     expect(brief.resumed).toBe(false);
-    expect(titleOf(brief)).toBe("Full UTME practice");
+    expect(practiceTitle(brief.subjects)).toBe("Practice exam");
   });
 
   it("carries on with the time left", () => {
@@ -43,8 +44,8 @@ describe("testBriefService", () => {
   });
 
   it("names tests by their subjects", () => {
-    expect(titleOf(toTestBrief({ preparedQuestion: { biology: 20 }, duration: "00:15:00" }))).toBe("Biology practice");
-    expect(titleOf(toTestBrief({ preparedQuestion: { english: 20, physics: 20 }, duration: "00:30:00" }))).toBe("Use of English and Physics");
+    expect(practiceTitle(toTestBrief({ preparedQuestion: { biology: 20 }, duration: "00:15:00" }).subjects)).toBe("Biology practice");
+    expect(practiceTitle(toTestBrief({ preparedQuestion: { english: 20, physics: 20 }, duration: "00:30:00" }).subjects)).toBe("Use of English and Physics");
   });
 
   it("gives tips from the test's own numbers", () => {
@@ -54,6 +55,8 @@ describe("testBriefService", () => {
     expect(tips[0].text).toContain("1:00:00");
     expect(tips[0].text).toContain("90 answered");
     expect(tips[3].lead).toContain("comprehension");
+    const customEnglish = tipsFor(toTestBrief({ preparedQuestion: { English: 20 }, duration: "00:15:00", timeRemaining: "00:15:00", status: 1 }));
+    expect(customEnglish[3].lead).toBe("Rule out the wrong options.");
     const resumed = tipsFor(toTestBrief({ preparedQuestion: { Biology: 20 }, duration: "00:15:00", timeRemaining: "00:05:00", status: 2 }));
     expect(resumed[0].lead).toBe("Start with the blanks.");
     expect(resumed[3].lead).toBe("Rule out the wrong options.");

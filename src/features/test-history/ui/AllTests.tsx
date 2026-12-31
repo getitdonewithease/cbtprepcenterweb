@@ -25,8 +25,8 @@ const PAGE = 10;
 
 const KINDS: Array<{ value: KindFilter; label: string }> = [
   { value: "all", label: "All" },
-  { value: "full", label: "Full tests" },
-  { value: "practice", label: "Practice" },
+  { value: "full", label: "Practice exams" },
+  { value: "practice", label: "Custom tests" },
 ];
 
 const Breakdown = ({ test }: { test: TestRecord }) => {

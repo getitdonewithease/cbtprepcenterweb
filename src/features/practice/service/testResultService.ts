@@ -83,22 +83,22 @@ export const previousFullMark = (sessions: SessionResponse[], current: { id: str
   return earlier.length ? earlier[0].r.mark : null;
 };
 
-export const goalLine = (mark: number, goal: number | null | undefined) => {
-  if (!goal) return null;
-  const gap = goal - mark;
-  if (gap > 0) return `${gap} to go to your goal of ${goal}.`;
-  if (gap === 0) return `Right on your goal of ${goal}.`;
-  return `${-gap} above your goal of ${goal}.`;
+export const targetLine = (mark: number, target: number | null | undefined) => {
+  if (!target) return null;
+  const gap = target - mark;
+  if (gap > 0) return `${gap} to go to your target of ${target}.`;
+  if (gap === 0) return `Right on your target of ${target}.`;
+  return `${-gap} above your target of ${target}.`;
 };
 
 /** previous: a mark, null for a first full test, undefined when it couldn't be checked. */
 export const changeLine = (mark: number, previous: number | null | undefined) => {
   if (previous === undefined) return null;
-  if (previous === null) return "Your first full test: this is the mark to beat.";
+  if (previous === null) return "Your first practice exam: this is the mark to beat.";
   const d = mark - previous;
-  if (d > 0) return `${d} more than your last full test (${previous}).`;
-  if (d === 0) return `The same as your last full test (${previous}).`;
-  return `${-d} less than your last full test (${previous}).`;
+  if (d > 0) return `${d} more than your last practice exam (${previous}).`;
+  if (d === 0) return `The same as your last practice exam (${previous}).`;
+  return `${-d} less than your last practice exam (${previous}).`;
 };
 
 /** 6420 → "1 hour 47 minutes"; under a minute → "under a minute". */

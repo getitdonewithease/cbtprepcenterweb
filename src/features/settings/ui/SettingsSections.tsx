@@ -102,6 +102,7 @@ export const ProfileSection = ({ profile, onDirtyChange, onSave }: SectionProps 
           className={INPUT}
           value={d.draft.firstName}
           autoComplete="given-name"
+          maxLength={100}
           aria-invalid={Boolean(firstError)}
           aria-describedby={firstError ? ids.firstError : undefined}
           onChange={(e) => d.setDraft({ ...d.draft, firstName: e.target.value })}
@@ -109,7 +110,7 @@ export const ProfileSection = ({ profile, onDirtyChange, onSave }: SectionProps 
         <FieldError id={ids.firstError} message={firstError} />
       </Field>
       <Field label="Last name" htmlFor={ids.last}>
-        <input id={ids.last} className={INPUT} value={d.draft.lastName} autoComplete="family-name" onChange={(e) => d.setDraft({ ...d.draft, lastName: e.target.value })} />
+        <input id={ids.last} className={INPUT} value={d.draft.lastName} autoComplete="family-name" maxLength={100} onChange={(e) => d.setDraft({ ...d.draft, lastName: e.target.value })} />
       </Field>
       <Field label="Email" hint="Used to sign in; it can't be changed here" htmlFor={ids.email}>
         <input id={ids.email} className={cn(INPUT, "bg-muted text-muted-foreground")} value={profile.email} readOnly />
@@ -140,21 +141,21 @@ export const SubjectsSection = ({ profile, onDirtyChange, onSave }: SectionProps
       <p className="max-w-prose pb-2 text-pretty text-sm text-muted-foreground">
         Your four UTME subjects decide which questions your tests use. Use of English is compulsory. A change applies to the tests you take next.
       </p>
-      <Field label="Department" htmlFor={deptId}>
+      <Field label="Stream" htmlFor={deptId}>
         <select
           id={deptId}
           className={cn(INPUT, "sm:max-w-xs")}
           value={d.draft.department}
           onChange={(e) => d.setDraft({ department: e.target.value, subjects: subjectsAfterDepartmentChange(chosen, e.target.value) })}
         >
-          {!d.draft.department && <option value="">Choose your department</option>}
+          {!d.draft.department && <option value="">Choose your stream</option>}
           {DEPARTMENTS.map((dep) => (
             <option key={dep.value} value={dep.value}>
               {dep.label}
             </option>
           ))}
         </select>
-        {!d.draft.department && <p className="mt-1.5 text-sm font-semibold text-destructive">Choose your department to save your subjects.</p>}
+        {!d.draft.department && <p className="mt-1.5 text-sm font-semibold text-destructive">Choose your stream to save your subjects.</p>}
       </Field>
       <Field label="Subjects" hint={complete ? "All four chosen. Remove one to pick another." : `${chosen.length} of 4 chosen`}>
         <div role="group" aria-label="Your subjects" className="flex flex-wrap gap-2">
@@ -196,7 +197,7 @@ export const SubjectsSection = ({ profile, onDirtyChange, onSave }: SectionProps
   );
 };
 
-// ── Your goal ─────────────────────────────────────────────────────────────────────────
+// ── Your target ─────────────────────────────────────────────────────────────────────────
 
 export const GoalSection = ({ profile, onDirtyChange, onSave }: SectionProps & { onSave: (target: number) => Promise<void> }) => {
   const ids = { target: useId(), error: useId() };

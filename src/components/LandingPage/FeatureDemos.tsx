@@ -373,7 +373,7 @@ export const LeaderboardDemo = () => {
     <div
       ref={ref}
       {...demoA11y(
-        "Example weekly leaderboard: your score climbs from 245 to 318 as you finish tests, moving you from fifth place to first this week.",
+        "Example of the coming weekly leaderboard: your score climbs from 245 to 318 as you finish tests, moving you from fifth place to first this week.",
       )}
       className="overflow-hidden rounded-2xl border bg-card shadow-soft"
     >
@@ -446,7 +446,7 @@ export const LeaderboardDemo = () => {
 
 // ── RecommendationsMockup ────────────────────────────────────────────────────
 
-// Lowest proficiency first, as the dashboard's weak-areas list orders them
+// Lowest share right first, as the dashboard's weak-areas list orders them
 const RECS = [
   { topic: "Organic Chemistry", subject: "Chemistry", pct: 42 },
   { topic: "Wave-Particle Duality", subject: "Physics", pct: 58 },
@@ -456,7 +456,7 @@ const RECS = [
 export const RecommendationsMockup = () => (
   <div
     {...demoA11y(
-      "Example study plan: your three weakest topics with their proficiency, Organic Chemistry at 42 percent, Wave-Particle Duality at 58 percent and Comprehension Passages at 64 percent, each with study resources.",
+      "Example study plan: your three weakest topics by share right, Organic Chemistry at 42 percent, Wave-Particle Duality at 58 percent and Comprehension Passages at 64 percent, each with the AI tutor ready to teach it.",
     )}
     className="overflow-hidden rounded-2xl border bg-card shadow-soft"
   >
@@ -470,13 +470,13 @@ export const RecommendationsMockup = () => (
         <li key={topic} className="px-4 py-3.5">
           <p className="mb-0.5 text-sm font-bold leading-tight">{topic}</p>
           <p className="mb-2.5 text-xs text-muted-foreground">
-            {subject} · <span className="tabular-nums">{pct}%</span> proficiency
+            {subject} · <span className="tabular-nums">{pct}%</span> right
           </p>
           <div className="flex items-center gap-3">
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
               <div className="h-full rounded-full bg-brand-orange" style={{ width: `${pct}%` }} />
             </div>
-            <span className="text-xs font-semibold text-brand-text">See resources</span>
+            <span className="text-xs font-semibold text-brand-text">Learn it with the AI tutor</span>
           </div>
         </li>
       ))}
