@@ -4,6 +4,7 @@ import { useDashboard } from "./useDashboard";
 import {
   buildLedger,
   buildScoreSummary,
+  hasTakenExam,
   mondayOffset,
   monthTotal,
   pickStudyFocus,
@@ -21,9 +22,10 @@ export const useDashboardSummary = () => {
   const courses = useMemo(() => dashboard.user?.courses ?? [], [dashboard.user]);
 
   const score = useMemo(
-    () => buildScoreSummary(courses, dashboard.recentTests, dashboard.user?.targetScore),
-    [courses, dashboard.recentTests, dashboard.user?.targetScore],
+    () => buildScoreSummary(courses, dashboard.cards, dashboard.recentTests, dashboard.user?.targetScore),
+    [courses, dashboard.cards, dashboard.recentTests, dashboard.user?.targetScore],
   );
+  const examTaken = hasTakenExam(dashboard.cards, dashboard.recentTests);
 
   const focus = useMemo(
     () =>
@@ -31,24 +33,21 @@ export const useDashboardSummary = () => {
         courses,
         dashboard.subjectsPerformance,
         dashboard.topicConfidences,
-        weakestPracticeSubject(courses, dashboard.recentTests),
+        examTaken ? null : weakestPracticeSubject(courses, dashboard.recentTests),
       ),
-    [courses, dashboard.subjectsPerformance, dashboard.topicConfidences, dashboard.recentTests],
+    [courses, dashboard.subjectsPerformance, dashboard.topicConfidences, dashboard.recentTests, examTaken],
   );
 
   const analysis = useMemo(
     () =>
       buildPerformanceAnalysis(
         courses,
-        dashboard.user?.targetScore,
         dashboard.cards,
         dashboard.recentTests,
         dashboard.topicConfidences,
-        focus.kind === "none"
-          ? {}
-          : { topicId: focus.kind === "topic" ? focus.topicId : undefined, subject: focus.subject },
+        focus.kind === "topic" ? focus.topicId : undefined,
       ),
-    [courses, dashboard.user?.targetScore, dashboard.cards, dashboard.recentTests, dashboard.topicConfidences, focus],
+    [courses, dashboard.cards, dashboard.recentTests, dashboard.topicConfidences, focus],
   );
 
   const ledger = useMemo(() => buildLedger(dashboard.recentTests), [dashboard.recentTests]);
@@ -58,17 +57,22 @@ export const useDashboardSummary = () => {
     [dashboard.recentTests],
   );
 
+  // Null is an answer too: the API looked and there is no exam yet
+  const apiSentExam = dashboard.cards?.latestExam !== undefined;
+
   return {
     user: dashboard.user,
     userLoading: dashboard.userLoading,
     userError: dashboard.userError,
     score,
-    scoreLoading: dashboard.recentTestsLoading,
-    // Without recent tests we can't tell whether a full test exists, so the slip says so
-    scoreError: dashboard.recentTestsError,
+    scoreLoading: dashboard.cardsLoading || (!apiSentExam && dashboard.recentTestsLoading),
+    // Recent tests can still show an exam when the cards fail, but can't prove there is none
+    scoreError:
+      apiSentExam || score.kind === "full-test" ? "" : dashboard.cardsError || dashboard.recentTestsError,
     focus,
     focusLoading:
-      dashboard.subjectsPerformanceLoading || dashboard.topicConfidencesLoading || dashboard.recentTestsLoading,
+      dashboard.subjectsPerformanceLoading || dashboard.topicConfidencesLoading || dashboard.recentTestsLoading ||
+      dashboard.cardsLoading,
     analysis,
     analysisLoading: dashboard.cardsLoading || dashboard.recentTestsLoading || dashboard.topicConfidencesLoading,
     // Either source alone still gives findings; only both failing is an error

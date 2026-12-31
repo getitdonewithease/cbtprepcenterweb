@@ -1,6 +1,8 @@
 import type { CalendarDayModel } from "@/features/daily-challenge";
 import { subjectLabel } from "@/core/utils/subjectLabel";
 import {
+  type DashboardCards,
+  type LatestExam,
   PracticeTestType,
   type RecentTest,
   type SubjectPerformance,
@@ -63,25 +65,46 @@ export type ScoreSummary =
       target: number;
     };
 
+/** The API's latest exam; from recent tests only when the API sent none (an older API, or the request failed). */
+const latestExamOf = (cards: DashboardCards | null, recentTests: RecentTest[]): { exam: LatestExam; change: number | null } | null => {
+  if (cards?.latestExam) return { exam: cards.latestExam, change: cards.examScoreChange ?? null };
+
+  const [latest, previous] = recentTests.filter(isFullTest).sort(byNewest);
+  if (!latest) return null;
+  return {
+    exam: {
+      cbtSessionId: latest.testId,
+      dateTaken: latest.dateTaken,
+      score: fullTestTotal(latest),
+      subjects: latest.subjects.map((s) => ({ subject: s.name, mark: Math.round(s.scorePercentage ?? 0) })),
+    },
+    change: previous ? fullTestTotal(latest) - fullTestTotal(previous) : null,
+  };
+};
+
+/** Whether the student has ever finished a practice exam, not only among their recent tests. */
+export const hasTakenExam = (cards: DashboardCards | null, recentTests: RecentTest[]) =>
+  (cards?.numberOfScoredTests ?? 0) > 0 || recentTests.some(isFullTest);
+
 export const buildScoreSummary = (
   courses: string[],
+  cards: DashboardCards | null,
   recentTests: RecentTest[],
   targetScore: number | null | undefined,
 ): ScoreSummary => {
   const target = targetScore && targetScore > 0 ? targetScore : DEFAULT_TARGET;
-  const fullTests = recentTests.filter(isFullTest).sort(byNewest);
-  const [latest, previous] = fullTests;
+  const latest = latestExamOf(cards, recentTests);
 
   if (latest) {
     return {
       kind: "full-test",
-      total: fullTestTotal(latest),
-      change: previous ? fullTestTotal(latest) - fullTestTotal(previous) : null,
-      takenOn: latest.dateTaken,
-      testId: latest.testId,
+      total: latest.exam.score,
+      change: latest.change,
+      takenOn: latest.exam.dateTaken,
+      testId: latest.exam.cbtSessionId,
       subjects: courses.map((course) => {
-        const result = latest.subjects.find((s) => sameSubject(s.name, course));
-        return { subject: subjectLabel(course), mark: result ? Math.round(result.scorePercentage) : null };
+        const result = latest.exam.subjects.find((s) => sameSubject(s.subject, course));
+        return { subject: subjectLabel(course), mark: result ? result.mark : null };
       }),
       target,
     };
@@ -197,7 +220,7 @@ export interface LedgerRow {
   takenOn: string;
   kind: string;
   subjects: string;
-  /** "248 / 400" for a full test, otherwise the percentage with the questions answered. */
+  /** "248 / 400" for a full test, otherwise the share of its questions right. */
   score: string;
   detail: string;
   isFullTest: boolean;
@@ -221,7 +244,7 @@ export const buildLedger = (recentTests: RecentTest[], limit = 5): LedgerRow[] =
         kind: KIND_LABEL[test.practiceTestType] ?? "Test",
         subjects: test.subjects.map((s) => subjectLabel(s.name)).join(", "),
         score: full ? `${fullTestTotal(test)} / ${UTME_MAX}` : `${Math.round(test.totalScorePercentage || 0)}%`,
-        detail: `${test.numberOfCorrectAnswers} of ${test.numberOfQuestionsAttempted} right`,
+        detail: `${test.numberOfCorrectAnswers} of ${test.numberOfQuestions} right`,
         isFullTest: full,
       };
     });
