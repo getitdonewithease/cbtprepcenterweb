@@ -114,7 +114,6 @@ const DashboardPage = () => {
                 totals={summary.month.totals}
                 currentStreak={summary.month.currentStreak}
                 longestStreak={summary.month.longestStreak}
-                testDates={summary.month.testDates}
                 isLoading={summary.month.loading}
                 error={summary.month.error}
                 onRetry={summary.month.retry}

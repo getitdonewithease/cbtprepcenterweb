@@ -24,7 +24,7 @@ export const fetchRecentTests = async () => {
   const res = await api.get("/api/v1/dashboard/students/test-performance", {
     params: {
       pageNumber: 1,
-      // The dashboard lists five; the rest feed the subject bars and the days marked in the month
+      // The dashboard lists five; the rest feed the subject bars
       pageSize: 10,
     },
   });

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { formatYearMonthDay, useDailyChallengeStreak } from "@/features/daily-challenge";
+import { useDailyChallengeStreak } from "@/features/daily-challenge";
 import { useDashboard } from "./useDashboard";
 import {
   buildLedger,
@@ -52,10 +52,6 @@ export const useDashboardSummary = () => {
 
   const ledger = useMemo(() => buildLedger(dashboard.recentTests), [dashboard.recentTests]);
   const totals = useMemo(() => monthTotal(month.calendarDays), [month.calendarDays]);
-  const testDates = useMemo(
-    () => new Set(dashboard.recentTests.map((t) => formatYearMonthDay(new Date(t.dateTaken)))),
-    [dashboard.recentTests],
-  );
 
   // Null is an answer too: the API looked and there is no exam yet
   const apiSentExam = dashboard.cards?.latestExam !== undefined;
@@ -85,7 +81,6 @@ export const useDashboardSummary = () => {
       days: month.calendarDays,
       offset: mondayOffset(month.startOffset),
       totals,
-      testDates,
       currentStreak: month.currentStreak,
       longestStreak: month.longestStreak,
       loading: month.loading,
