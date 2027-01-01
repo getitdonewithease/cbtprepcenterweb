@@ -41,8 +41,6 @@ const DashboardPage = () => {
   const [chatLaunchRequest, setChatLaunchRequest] = useState<ChatLaunchRequest | null>(null);
 
   const startTest = (event: MouseEvent<HTMLButtonElement>) => openSetup(event.currentTarget, { tab: "standard" });
-  /** New Test opens with this subject already picked. */
-  const practise = (event: MouseEvent<HTMLButtonElement>, course: string) => openSetup(event.currentTarget, { subject: course });
   const courseFor = (label: string) => summary.user?.courses.find((c) => subjectLabel(c) === label);
   const practiseFocus = (event: MouseEvent<HTMLButtonElement>) => {
     const { focus } = summary;
@@ -133,7 +131,6 @@ const DashboardPage = () => {
                 analysis={summary.analysis}
                 isLoading={summary.analysisLoading}
                 error={summary.analysisError}
-                onPractise={practise}
                 onAskTutor={askTutor}
               />
             </div>

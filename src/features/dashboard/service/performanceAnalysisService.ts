@@ -1,34 +1,32 @@
 import { subjectLabel } from "@/core/utils/subjectLabel";
-import type { DashboardCards, RecentTest, TopicConfidence } from "../types/dashboardTypes";
-import { fullTestTotal, isFullTest, isWeakTopic, topicLabel } from "./dashboardSummaryService";
+import { type DashboardCards, PracticeTestType, type RecentTest, type TopicConfidence } from "../types/dashboardTypes";
+import { hasTakenExam, isFullTest, isWeakTopic, topicLabel } from "./dashboardSummaryService";
 
 /**
- * "What your tests show": the rules that turn the candidate's own data into plain findings.
+ * "Your performance": the figures the student's own data supports, and nothing it doesn't.
  * Pure functions, tested without React or the network.
  *
- * Sources: the cards (accuracy and speed across every test), recent tests (full tests for
- * the score trend and subject marks; custom practice per subject until a full test exists)
- * and topic strength (share right per topic). Nothing is shown that the data cannot support.
+ * Sources: the cards (scores, correct answers and speed), recent tests (correct answers per
+ * subject until the first practice exam) and topic strength (share right per topic).
  */
 
 /** UTME: 180 questions in 2 hours, so 40 seconds a question. */
-export const EXAM_QUESTIONS = 180;
-export const EXAM_SECONDS = 7200;
-export const EXAM_SECONDS_PER_QUESTION = EXAM_SECONDS / EXAM_QUESTIONS;
+export const EXAM_SECONDS_PER_QUESTION = 7200 / 180;
 
 /** Faster than this per question is not reading the question; the figure is not shown. */
 export const MIN_BELIEVABLE_SECONDS = 5;
 
+/** Quicker than this and mostly wrong reads as rushing. */
+export const RUSHED_SECONDS = 20;
+export const RUSHED_PERCENT_RIGHT = 50;
+
 /** A subject's practice figure needs this many tests before it is compared. */
 export const MIN_PRACTICE_TESTS = 2;
 
-/** Full tests needed before the score trend is drawn. */
-export const MIN_TREND_TESTS = 2;
+/** Average, best and change say nothing new until there is a second practice exam. */
+export const MIN_EXAMS_FOR_SCORES = 2;
 
 export const TOPICS_SHOWN = 3;
-
-/** Right answers per 100 the target needs, if every question counted the same. */
-export const neededPerHundred = (target: number) => Math.round(target / 4);
 
 export interface SubjectFigure {
   /** The course key the API uses, e.g. "mathematics". */
@@ -55,9 +53,11 @@ export interface TopicFinding {
   answered: number;
 }
 
-export interface TrendPoint {
-  date: string;
-  total: number;
+export interface Pace {
+  seconds: number;
+  flag: "slow" | "fast" | null;
+  /** Null when the API doesn't say which tests it measured. */
+  source: "exams" | "custom" | null;
 }
 
 export type PerformanceAnalysis =
@@ -65,28 +65,19 @@ export type PerformanceAnalysis =
   | {
       kind: "ready";
       testsCompleted: number;
-      target: number;
-      needed: number;
+      examsCompleted: number;
+      /** Practice exam scores out of 400, from MIN_EXAMS_FOR_SCORES exams up. */
+      scores: { average: number; best: number; change: number } | null;
+      /** Share right of every question, skipped ones included. */
       accuracy: number | null;
-      pace: { seconds: number; unanswered: number } | null;
-      /** Oldest first, from MIN_TREND_TESTS full tests up. */
-      trend: TrendPoint[] | null;
-      subjects: {
-        strongest: SubjectFigure;
-        weakest: SubjectFigure;
-        /** Latest full test (marks out of 100) or custom practice (share right). */
-        source: "full" | "practice";
-        /** False when Study next already offers practice in the weakest subject. */
-        showPractise: boolean;
-      } | null;
-      /** Only before the first full test: what practice shows per subject. */
+      pace: Pace | null;
+      /** Only before the first practice exam: share right per subject. */
       practiceBars: PracticeBar[] | null;
       topics: TopicFinding[];
       /** Study next names a topic, so the list leaves it out. */
       studyNextTopic: boolean;
     };
 
-const byOldest = (a: RecentTest, b: RecentTest) => a.dateTaken.localeCompare(b.dateTaken);
 const sameCourse = (a: string, b: string) => subjectLabel(a) === subjectLabel(b);
 
 const practiceFigures = (courses: string[], tests: RecentTest[]): PracticeBar[] =>
@@ -102,76 +93,59 @@ const practiceFigures = (courses: string[], tests: RecentTest[]): PracticeBar[] 
     };
   });
 
-const extremes = (rows: SubjectFigure[]) => {
-  if (rows.length < 2) return null;
-  const sorted = [...rows].sort((a, b) => b.value - a.value);
-  const strongest = sorted[0];
-  const weakest = sorted[sorted.length - 1];
-  return strongest.value === weakest.value ? null : { strongest, weakest };
+/**
+ * Before the first practice exam, the subject where practice gets the smallest share right,
+ * from MIN_PRACTICE_TESTS tests a subject up. Study next falls back to it.
+ */
+export const weakestPracticeSubject = (courses: string[], recentTests: RecentTest[]): SubjectFigure | null => {
+  if (recentTests.some(isFullTest)) return null;
+  const compared = practiceFigures(courses, recentTests)
+    .filter((b): b is PracticeBar & { percent: number } => b.percent !== null && b.tests >= MIN_PRACTICE_TESTS)
+    .sort((a, b) => a.percent - b.percent);
+  const weakest = compared[0];
+  if (!weakest || weakest.percent === compared[compared.length - 1].percent) return null;
+  return { course: weakest.course, label: weakest.label, value: weakest.percent, tests: weakest.tests };
 };
 
-/** Strongest and weakest subject in custom practice, each from MIN_PRACTICE_TESTS tests up. */
-const practiceExtremes = (bars: PracticeBar[]) =>
-  extremes(
-    bars
-      .filter((b): b is PracticeBar & { percent: number } => b.percent !== null && b.tests >= MIN_PRACTICE_TESTS)
-      .map(({ course, label, percent, tests }) => ({ course, label, value: percent, tests })),
-  );
+const scoresOf = (cards: DashboardCards | null) => {
+  if (!cards || (cards.numberOfScoredTests ?? 0) < MIN_EXAMS_FOR_SCORES) return null;
+  const { averageExamScore: average, bestExamScore: best, examScoreChange: change } = cards;
+  return average == null || best == null || change == null ? null : { average, best, change };
+};
 
-/**
- * Before the first full test, the subject where practice gets the smallest share right.
- * Study next falls back to it; the analysis names the same one, so the two never disagree.
- */
-export const weakestPracticeSubject = (courses: string[], recentTests: RecentTest[]): SubjectFigure | null =>
-  recentTests.some(isFullTest) ? null : practiceExtremes(practiceFigures(courses, recentTests))?.weakest ?? null;
+const paceOf = (cards: DashboardCards | null, accuracy: number | null): Pace | null => {
+  if (!cards || cards.averageSpeed < MIN_BELIEVABLE_SECONDS) return null;
+  // Judged on the figure shown, so "40 sec" is never called slow
+  const seconds = Math.round(cards.averageSpeed);
+  const rushed = seconds < RUSHED_SECONDS && accuracy !== null && accuracy < RUSHED_PERCENT_RIGHT;
+  return {
+    seconds,
+    flag: seconds > EXAM_SECONDS_PER_QUESTION ? "slow" : rushed ? "fast" : null,
+    source:
+      cards.averageSpeedTestType == null
+        ? null
+        : cards.averageSpeedTestType === PracticeTestType.Custom
+          ? "custom"
+          : "exams",
+  };
+};
 
 export const buildPerformanceAnalysis = (
   courses: string[],
-  targetScore: number | null | undefined,
   cards: DashboardCards | null,
   recentTests: RecentTest[],
   confidences: TopicConfidence[],
-  /** What Study next already names (a topic, and the subject its Practise button opens), so it is not said twice. */
-  focus: { topicId?: string; subject?: string } = {},
+  /** The topic Study next already names, so it is not said twice. */
+  studyNextTopicId?: string,
 ): PerformanceAnalysis => {
   const testsCompleted = Math.max(cards?.numberOfTestCompleted ?? 0, recentTests.length);
   if (testsCompleted === 0) return { kind: "none" };
 
-  const target = targetScore && targetScore > 0 ? targetScore : 250;
-  const needed = neededPerHundred(target);
-
-  const fullTests = recentTests.filter(isFullTest).sort(byOldest);
-  const latestFull = fullTests[fullTests.length - 1];
-
-  const seconds = cards?.averageSpeed ?? 0;
-  const pace =
-    seconds >= MIN_BELIEVABLE_SECONDS
-      ? {
-          seconds: Math.round(seconds),
-          unanswered:
-            seconds > EXAM_SECONDS_PER_QUESTION ? Math.round(EXAM_QUESTIONS - EXAM_SECONDS / seconds) : 0,
-        }
-      : null;
-
-  let subjects: Extract<PerformanceAnalysis, { kind: "ready" }>["subjects"] = null;
-  let practiceBars: PracticeBar[] | null = null;
-
-  if (latestFull) {
-    const marks = courses.flatMap((course) => {
-      const result = latestFull.subjects.find((s) => sameCourse(s.name, course));
-      return result ? [{ course, label: subjectLabel(course), value: Math.round(result.scorePercentage ?? 0) }] : [];
-    });
-    const pair = extremes(marks);
-    subjects = pair && { ...pair, source: "full", showPractise: pair.weakest.label !== focus.subject };
-  } else {
-    practiceBars = practiceFigures(courses, recentTests);
-    const pair = practiceExtremes(practiceBars);
-    subjects = pair && { ...pair, source: "practice", showPractise: pair.weakest.label !== focus.subject };
-  }
+  const accuracy = cards && cards.numberOfTestCompleted > 0 ? Math.round(cards.accuracy) : null;
 
   const topics = confidences
     .filter((t) => t.numberOfTopicQuestionAttempted > 0)
-    .filter((t) => t.topicId !== focus.topicId)
+    .filter((t) => t.topicId !== studyNextTopicId)
     .filter((t) => courses.some((c) => sameCourse(c, t.subjectName)))
     .filter(isWeakTopic)
     .sort(
@@ -191,17 +165,12 @@ export const buildPerformanceAnalysis = (
   return {
     kind: "ready",
     testsCompleted,
-    target,
-    needed,
-    accuracy: cards && cards.numberOfTestCompleted > 0 ? Math.round(cards.accuracy) : null,
-    pace,
-    trend:
-      fullTests.length >= MIN_TREND_TESTS
-        ? fullTests.map((t) => ({ date: t.dateTaken, total: fullTestTotal(t) }))
-        : null,
-    subjects,
-    practiceBars,
+    examsCompleted: Math.max(cards?.numberOfScoredTests ?? 0, recentTests.filter(isFullTest).length),
+    scores: scoresOf(cards),
+    accuracy,
+    pace: paceOf(cards, accuracy),
+    practiceBars: hasTakenExam(cards, recentTests) ? null : practiceFigures(courses, recentTests),
     topics,
-    studyNextTopic: Boolean(focus.topicId),
+    studyNextTopic: Boolean(studyNextTopicId),
   };
 };

@@ -43,7 +43,7 @@ const Headline = ({ summary }: { summary: ScoreSummary }) => {
         <div className="mt-3 space-y-1">
           <p className="flex flex-wrap items-center gap-x-2 text-muted-foreground">
             Latest practice exam, {formatShortDate(summary.takenOn)}
-            {summary.change !== null && <Change value={summary.change} />}
+            {summary.change !== null && <Change value={summary.change} className="text-base" />}
           </p>
           <p className="text-lg font-bold">
             {gap > 0

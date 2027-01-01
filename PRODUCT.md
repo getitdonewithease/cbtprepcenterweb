@@ -44,6 +44,7 @@ Fasiti's distinctive claims, in the owner's order of priority:
 
 - **Live exam:** UTME only. Post-UTME, WAEC, NECO, SAT, IELTS and TOEFL exist in the exam catalogue as "coming soon" and must not be presented as available.
 - **Coming soon:** the leaderboard, study resources, mock tests and group accounts for centres. None may be presented as available.
+- **Your performance (dashboard):** average score, best score and change since the last exam (from the second practice exam), correct answers and time per question against the UTME's 40 seconds. Skipped questions count as wrong in correct answers, not in time per question. Before the first practice exam it shows correct answers by subject. Scores over time are on the test history page.
 - **Practice by topic (paid plans):** "Study next" on the dashboard names the student's weakest topic and offers "Practise Algebra": a custom test made only of that topic's questions, where the student picks how many and how long.
   - A topic counts as weak only below 75% right, and is offered only with at least 5 questions to practise.
   - Reading comprehension and cloze topics are practised in whole passages, 1 to 4 at a time. An ordinary custom test never includes passages.

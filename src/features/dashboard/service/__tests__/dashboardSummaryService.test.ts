@@ -21,6 +21,7 @@ const test = (overrides: Partial<RecentTest>): RecentTest => ({
   totalScorePercentage: 0,
   numberOfCorrectAnswers: 0,
   numberOfQuestionsAttempted: 0,
+  numberOfQuestions: 0,
   averageSpeed: "00:00:02",
   maxScore: 0,
   ...overrides,
@@ -60,6 +61,7 @@ describe("buildScoreSummary", () => {
   it("adds the four subject marks of the latest full test into a score out of 400", () => {
     const summary = buildScoreSummary(
       COURSES,
+      null,
       [fullTest("old", "2026-11-18T10:00:00Z", [60, 55, 50, 59]), fullTest("new", "2026-11-22T10:00:00Z", [68, 61, 64, 55])],
       250,
     );
@@ -74,6 +76,7 @@ describe("buildScoreSummary", () => {
   it("never scores custom practice: without a full test there is no score and no subject marks", () => {
     const summary = buildScoreSummary(
       COURSES,
+      null,
       [test({ subjects: [{ name: "mathematics", score: 4, scorePercentage: 40 }] })],
       undefined,
     );
@@ -84,7 +87,7 @@ describe("buildScoreSummary", () => {
   });
 
   it("adds up the whole marks shown, so weighted decimals never make the total disagree", () => {
-    const summary = buildScoreSummary(COURSES, [fullTest("w", "2026-12-01T10:00:00Z", [68.33, 61.43, 64.29, 55])], 250);
+    const summary = buildScoreSummary(COURSES, null, [fullTest("w", "2026-12-01T10:00:00Z", [68.33, 61.43, 64.29, 55])], 250);
     expect(summary.kind === "full-test" && summary.total).toBe(248);
     expect(summary.subjects.map((s) => s.mark)).toEqual([68, 61, 64, 55]);
   });
@@ -92,6 +95,7 @@ describe("buildScoreSummary", () => {
   it("uses the latest full test even when custom practice came after it", () => {
     const summary = buildScoreSummary(
       COURSES,
+      null,
       [
         test({ testId: "later-custom", dateTaken: "2026-11-23T10:00:00Z", subjects: [{ name: "physics", score: 9, scorePercentage: 90 }] }),
         fullTest("full", "2026-11-22T10:00:00Z", [68, 61, 64, 55]),
@@ -99,6 +103,26 @@ describe("buildScoreSummary", () => {
       300,
     );
     expect(summary.kind === "full-test" && summary.testId).toBe("full");
+  });
+
+  it("takes the latest exam and its change from the API, even when recent tests hold no exam", () => {
+    const summary = buildScoreSummary(
+      COURSES,
+      {
+        averageScore: 0, accuracy: 0, numberOfTestCompleted: 12, averageSpeed: 0, bestScorePercentage: 0,
+        lastTestScore: null, improvementRate: null, rank: null, numberOfScoredTests: 2, examScoreChange: -12,
+        latestExam: {
+          cbtSessionId: "exam",
+          dateTaken: "2026-11-01T10:00:00Z",
+          score: 236,
+          subjects: [{ subject: "english", mark: 60 }, { subject: "mathematics", mark: 58 }],
+        },
+      },
+      [test({ testId: "custom" })],
+      300,
+    );
+    expect(summary).toMatchObject({ kind: "full-test", total: 236, change: -12, testId: "exam", target: 300 });
+    expect(summary.subjects.map((s) => s.mark)).toEqual([60, 58, null, null]);
   });
 });
 
@@ -204,7 +228,7 @@ describe("mondayOffset", () => {
 describe("buildLedger and subjectLabel", () => {
   it("shows full tests out of 400 and practice as a percentage, newest first", () => {
     const rows = buildLedger([
-      test({ testId: "c", dateTaken: "2026-11-21T10:00:00Z", totalScorePercentage: 20, numberOfCorrectAnswers: 4, numberOfQuestionsAttempted: 20 }),
+      test({ testId: "c", dateTaken: "2026-11-21T10:00:00Z", totalScorePercentage: 20, numberOfCorrectAnswers: 4, numberOfQuestionsAttempted: 12, numberOfQuestions: 20 }),
       fullTest("f", "2026-11-22T10:00:00Z", [68, 61, 64, 55]),
     ]);
     expect(rows.map((r) => [r.testId, r.score])).toEqual([["f", "248 / 400"], ["c", "20%"]]);

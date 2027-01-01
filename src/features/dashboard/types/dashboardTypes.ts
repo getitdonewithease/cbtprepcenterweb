@@ -71,6 +71,7 @@ export interface RecentTest {
   totalScorePercentage: number;
   numberOfCorrectAnswers: number;
   numberOfQuestionsAttempted: number;
+  numberOfQuestions: number;
   averageSpeed: string;
   maxScore: number;
 }
@@ -94,14 +95,24 @@ export interface PerformanceStreakDay {
   completed: boolean;
 }
 
+/** The latest practice exam, however many custom tests came after it. */
+export interface LatestExam {
+  cbtSessionId: string;
+  dateTaken: string;
+  /** Out of 400. */
+  score: number;
+  subjects: { subject: string; mark: number }[];
+}
+
 /**
  * Scores (average, best, last, improvement) come from standard and mock tests only;
- * accuracy, speed and tests completed count every test.
+ * accuracy and tests completed count every test, and a skipped question counts as wrong.
  */
 export interface DashboardCards {
   averageScore: number;
   accuracy: number;
   numberOfTestCompleted: number;
+  /** Seconds an answered question, over the latest tests of averageSpeedTestType. 0 when there is none. */
   averageSpeed: number;
   bestScorePercentage: number;
   lastTestScore: number | null;
@@ -109,6 +120,15 @@ export interface DashboardCards {
   rank: number | null;
   /** Standard and mock tests the scores come from; 0 means there is no score yet. Absent before the API sends it. */
   numberOfScoredTests?: number;
+  // The fields below are absent before the API sends them.
+  /** The tests the speed comes from: practice exams (Standard) or, before the first one, custom tests. */
+  averageSpeedTestType?: PracticeTestType | null;
+  /** Out of 400. */
+  averageExamScore?: number | null;
+  bestExamScore?: number | null;
+  /** Marks between the latest practice exam and the one before it; null until there are two. */
+  examScoreChange?: number | null;
+  latestExam?: LatestExam | null;
 }
 
 export enum PracticeTestType {

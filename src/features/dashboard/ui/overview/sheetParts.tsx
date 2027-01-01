@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Minus, Triangle } from "lucide-react";
 import { cn } from "@/core/ui/cn";
 import { FOCUS_RING, PRESSABLE, PRIMARY_ACTION, SECONDARY_ACTION } from "@/core/ui/styles";
 
@@ -46,22 +47,35 @@ export const SectionError = ({ message, onRetry }: { message: string; onRetry?: 
   </div>
 );
 
-/** A signed change in marks. The sign is spoken, not only coloured. */
-export const Change = ({ value }: { value: number }) => {
+/**
+ * A change in marks, as markets show one: a green arrow up, a red arrow down, a dash for none.
+ * The direction is spoken and drawn, not only coloured. It takes the size of the text around it.
+ */
+export const Change = ({ value, className }: { value: number; className?: string }) => {
   const up = value > 0;
   const flat = value === 0;
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums",
-        flat && "bg-muted text-muted-foreground",
-        up && "bg-emerald-600/10 text-emerald-700 dark:text-emerald-300",
-        !up && !flat && "bg-destructive/10 text-destructive",
+        "inline-flex items-baseline gap-[0.25em] whitespace-nowrap font-bold tabular-nums",
+        flat && "items-center text-muted-foreground",
+        up && "text-emerald-700 dark:text-emerald-300",
+        !up && !flat && "text-destructive",
+        className,
       )}
     >
-      <span className="sr-only">{up ? "up " : flat ? "no change " : "down "}</span>
-      {up ? "+" : flat ? "±" : "−"}
-      {Math.abs(value)}
+      {flat ? (
+        <>
+          <Minus className="h-[0.8em] w-[0.8em] stroke-[3]" aria-hidden="true" />
+          <span className="sr-only">no change</span>
+        </>
+      ) : (
+        <>
+          <Triangle className={cn("h-[0.6em] w-[0.6em] fill-current", !up && "rotate-180")} aria-hidden="true" />
+          <span className="sr-only">{up ? "up " : "down "}</span>
+          {Math.abs(value)}
+        </>
+      )}
     </span>
   );
 };
