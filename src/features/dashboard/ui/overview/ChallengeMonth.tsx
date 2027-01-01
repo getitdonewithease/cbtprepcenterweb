@@ -20,8 +20,6 @@ interface ChallengeMonthProps {
   totals: { done: number; available: number };
   currentStreak: number | null;
   longestStreak: number;
-  /** Dates (YYYY-MM-DD) on which a test was taken. */
-  testDates: Set<string>;
   isLoading: boolean;
   error: string | null;
   onRetry: () => void;
@@ -47,9 +45,9 @@ const isDone = (d: CalendarDayModel) => d.statusVisual === "completed" || d.stat
 const dayHref = (d: CalendarDayModel) =>
   isDone(d) ? `/daily-challenge/review/${d.dateString}` : `/daily-challenge/${d.dateString}`;
 
-const DayCell = ({ day, testTaken }: { day: CalendarDayModel; testTaken: boolean }) => {
+const DayCell = ({ day }: { day: CalendarDayModel }) => {
   const s = day.statusVisual;
-  const name = `${formatDayMonth(day.dateString)}, ${STATE_NAME[s]}${testTaken ? ", test taken" : ""}`;
+  const name = `${formatDayMonth(day.dateString)}, ${STATE_NAME[s]}`;
   const cell = cn(
     "relative flex aspect-square min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg text-xs font-semibold",
     s === "completed" && "bg-brand-orange/15 text-foreground",
@@ -68,7 +66,6 @@ const DayCell = ({ day, testTaken }: { day: CalendarDayModel; testTaken: boolean
           aria-hidden="true"
         />
       )}
-      {testTaken && <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />}
     </>
   );
 
@@ -102,7 +99,6 @@ const ChallengeMonth = ({
   totals,
   currentStreak,
   longestStreak,
-  testDates,
   isLoading,
   error,
   onRetry,
@@ -178,7 +174,7 @@ const ChallengeMonth = ({
                 <li key={`pad-${i}`} aria-hidden="true" />
               ))}
               {days.map((d) => (
-                <DayCell key={d.dateString} day={d} testTaken={testDates.has(d.dateString)} />
+                <DayCell key={d.dateString} day={d} />
               ))}
             </ol>
           )}
@@ -204,7 +200,6 @@ const ChallengeMonth = ({
         />
         <KeyItem label="Missed" mark={<span className="h-4 w-4 rounded border border-dashed border-muted-foreground/50" aria-hidden="true" />} />
         <KeyItem label="Today" mark={<span className="h-4 w-4 rounded border-2 border-brand-orange" aria-hidden="true" />} />
-        <KeyItem label="Test taken" mark={<span className="h-1.5 w-1.5 rounded-full bg-foreground" aria-hidden="true" />} />
       </ul>
 
       {today && (
