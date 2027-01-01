@@ -44,7 +44,11 @@ Fasiti's distinctive claims, in the owner's order of priority:
 
 - **Live exam:** UTME only. Post-UTME, WAEC, NECO, SAT, IELTS and TOEFL exist in the exam catalogue as "coming soon" and must not be presented as available.
 - **Coming soon:** the leaderboard, study resources, mock tests and group accounts for centres. None may be presented as available.
-- **Planned next: practice by topic.** A student picks a weak topic (e.g. "Practice Algebra") and gets a test made only of that topic's questions, building on the topic confidence scores that already drive "what to study next". It is why the Google sign-up page promises tailored practice tests, recommendations and analytics; keep that line.
+- **Practice by topic (paid plans):** "Study next" on the dashboard names the student's weakest topic and offers "Practise Algebra": a custom test made only of that topic's questions, where the student picks how many and how long.
+  - A topic counts as weak only below 75% right, and is offered only with at least 5 questions to practise.
+  - Reading comprehension and cloze topics are practised in whole passages, 1 to 4 at a time. An ordinary custom test never includes passages.
+  - Free students see the button; it opens the upgrade window.
+  - It is why the Google sign-up page promises tailored practice tests, recommendations and analytics; keep that line.
 - **Tests:** two kinds are live. Use these names everywhere:
   - **Practice exam:** the candidate's 4 subjects, 180 questions, 2 hours, scored out of 400. Code calls it `standard`; candidates never read "standard test", because Standard is a plan, nor "full test" or "full UTME practice". Candidates never read "exam simulation" either (dropped as hard to understand).
   - **Custom test:** 1 to 4 subjects, with the question count and duration the candidate chooses.
@@ -63,6 +67,7 @@ The API (`/api/v1/plans`) is the source of truth for prices and limits; the plan
 | Price | ₦0, always free | ₦2,500 for 30 days | ₦6,000 for 30 days |
 | Practice exams | 1 ever, never resets | Unlimited* | Unlimited* |
 | Past questions | 10 in each subject | 7,000+ | 11,000+ |
+| Practice by topic | No | Yes | Yes |
 | Written solutions | None (locked) | 100 a day | Unlimited |
 | AI tutor messages | 10 a day | 100 a day | 300 a day |
 

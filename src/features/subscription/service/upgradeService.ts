@@ -2,7 +2,7 @@ import type { Entitlements, LimitUsage, PlanOfferLines, SubscriptionPlan } from 
 import { formatPlanName, formatResetDay } from "./entitlementsService";
 
 /** What the student pressed when a limit stopped them. */
-export type UpgradeReason = "standard" | "tutor" | "custom" | "solutions";
+export type UpgradeReason = "standard" | "tutor" | "custom" | "solutions" | "topic";
 
 /** A free custom test asked for more than a subject's free set. */
 export interface CustomTestOverage {
@@ -45,6 +45,7 @@ const ANSWER_LINE: Record<UpgradeReason, keyof PlanOfferLines> = {
   tutor: "ai",
   custom: "custom",
   solutions: "solutions",
+  topic: "custom",
 };
 
 const LINE_ORDER: Array<keyof PlanOfferLines> = ["standard", "custom", "solutions", "ai"];
@@ -115,19 +116,32 @@ const describeSolutionsUpgrade = (entitlements: Entitlements, plans: Subscriptio
   };
 };
 
+const describeTopicUpgrade = (entitlements: Entitlements, plans: SubscriptionPlan[], topic: string): UpgradeCopy => {
+  const above = plansAbove(plans, entitlements);
+  const names = above.map((plan) => formatPlanName(plan.name));
+  return {
+    heading: above[0] ? `Practise ${topic} with ${names[0]}` : `Practise ${topic}`,
+    description: above[0] ? `Practice by topic comes with ${names.join(" and ")}.` : "You can see the plans on the plans page.",
+    offer: above[0] ? offerFor(above[0], "topic") : null,
+  };
+};
+
 /** Everything the upgrade modal says, for the moment a limit stopped the student. */
 export const describeUpgrade = ({
   reason,
   entitlements,
   plans,
   overage,
+  topic,
 }: {
   reason: UpgradeReason;
   entitlements: Entitlements;
   plans: SubscriptionPlan[];
   overage?: CustomTestOverage | null;
+  topic?: string;
 }): UpgradeCopy => {
   if (reason === "solutions") return describeSolutionsUpgrade(entitlements, plans);
+  if (reason === "topic") return describeTopicUpgrade(entitlements, plans, topic ?? "this topic");
 
   const next = nextPlanUp(plans, entitlements);
   const offer = next ? offerFor(next, reason) : null;

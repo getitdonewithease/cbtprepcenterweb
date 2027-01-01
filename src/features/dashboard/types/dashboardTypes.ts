@@ -33,13 +33,30 @@ export interface SubjectPerformanceDetail {
 }
 
 export interface TopicConfidence {
+  topicId: string;
   topicName: string;
   subjectName: string;
   /** Answers in this topic, and how many were right (the API measures a topic after 6). */
   numberOfTopicQuestionAttempted: number;
   numberOfTopicQuestionCorrect: number;
+  /** Share right, 0 to 100. */
   confidenceLevelValue: number;
   confidenceLevel: "Low" | "Medium" | "High" | string;
+  /** Questions a topic test can draw from on this plan (on Standard, for a free student). */
+  questionsAvailable: number;
+  /** The passages those questions belong to; null for a topic without passages. */
+  passagesAvailable: number | null;
+}
+
+/** What "Practise <topic>" needs to set up a test on it. */
+export interface TopicToPractise {
+  topicId: string;
+  /** As the student reads it, e.g. "Algebra". */
+  topic: string;
+  /** The course key the API uses, e.g. "mathematics". */
+  course: string;
+  questionsAvailable: number;
+  passagesAvailable: number | null;
 }
 
 export interface RecentTest {
@@ -104,4 +121,6 @@ export interface PrepareTestPayload {
   duration: string;
   courses: Record<string, number>;
   practiceTestType: PracticeTestType;
+  /** A test on one topic, in one subject. For a passage topic the subject's number is whole passages. */
+  topicId?: string;
 }

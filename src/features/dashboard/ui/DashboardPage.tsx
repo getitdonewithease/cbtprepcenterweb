@@ -45,7 +45,13 @@ const DashboardPage = () => {
   const practise = (event: MouseEvent<HTMLButtonElement>, course: string) => openSetup(event.currentTarget, { subject: course });
   const courseFor = (label: string) => summary.user?.courses.find((c) => subjectLabel(c) === label);
   const practiseFocus = (event: MouseEvent<HTMLButtonElement>) => {
-    const course = summary.focus.kind === "none" ? undefined : courseFor(summary.focus.subject);
+    const { focus } = summary;
+    const course = focus.kind === "none" ? undefined : courseFor(focus.subject);
+    if (focus.kind === "topic" && course) {
+      const { topicId, topic, questionsAvailable, passagesAvailable } = focus;
+      openSetup(event.currentTarget, { topic: { topicId, topic, course, questionsAvailable, passagesAvailable } });
+      return;
+    }
     openSetup(event.currentTarget, { subject: course });
   };
 
@@ -95,6 +101,7 @@ const DashboardPage = () => {
               <div className="border-t">
                 <StudyNext
                   focus={summary.focus}
+                  hasTakenTest={summary.ledger.length > 0}
                   isLoading={summary.focusLoading}
                   onPractise={practiseFocus}
                   onAskTutor={askTutor}

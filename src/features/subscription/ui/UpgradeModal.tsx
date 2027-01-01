@@ -40,6 +40,8 @@ export interface UpgradeModalProps {
   intent?: string;
   /** A custom test over the free set: which subject, and how many questions it asked for. */
   overage?: CustomTestOverage | null;
+  /** The topic they pressed Practise on, e.g. "Algebra". */
+  topic?: string;
   /** A free way to carry on now, when there is one. */
   freeWay?: UpgradeFreeWay | null;
   onCloseAutoFocus?: (event: Event) => void;
@@ -49,7 +51,7 @@ export interface UpgradeModalProps {
 const intentLabel = (reason: UpgradeReason, hasOffer: boolean) =>
   reason === "tutor" ? "Your question" : hasOffer ? "Ready to start" : "You set up";
 
-const ModalBody = ({ reason, entitlements, intent, overage, freeWay, onClose }: Omit<UpgradeModalProps, "open" | "onOpenChange" | "onCloseAutoFocus"> & { onClose: () => void }) => {
+const ModalBody = ({ reason, entitlements, intent, overage, topic, freeWay, onClose }: Omit<UpgradeModalProps, "open" | "onOpenChange" | "onCloseAutoFocus"> & { onClose: () => void }) => {
   const { plans, isLoading, error } = useSubscriptionPlans();
   // The heading takes focus the moment it appears (after the plans load), so reading starts at why
   const focusOnMount = useCallback((heading: HTMLHeadingElement | null) => heading?.focus(), []);
@@ -66,12 +68,12 @@ const ModalBody = ({ reason, entitlements, intent, overage, freeWay, onClose }: 
     );
   }
 
-  const copy = entitlements ? describeUpgrade({ reason, entitlements, plans, overage }) : null;
+  const copy = entitlements ? describeUpgrade({ reason, entitlements, plans, overage, topic }) : null;
   // The plans or the plan couldn't load: say so plainly, and offer the plans page
   if (!copy || (error && !copy.offer)) {
     return (
       <>
-        <DialogTitle ref={focusOnMount} tabIndex={-1} className="pr-10 text-xl font-extrabold tracking-[-0.02em] text-balance outline-none sm:text-2xl">You've reached your plan's limit</DialogTitle>
+        <DialogTitle ref={focusOnMount} tabIndex={-1} className="pr-10 text-xl font-extrabold tracking-[-0.02em] text-balance outline-none sm:text-2xl">{reason === "topic" ? "Practice by topic needs a paid plan" : "You've reached your plan's limit"}</DialogTitle>
         <DialogDescription className="mt-2 text-pretty text-[15px] leading-relaxed text-muted-foreground">
           We couldn't load the plans just now. You can see them on the plans page.
         </DialogDescription>

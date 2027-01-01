@@ -46,7 +46,7 @@ export const useDashboardSummary = () => {
         dashboard.topicConfidences,
         focus.kind === "none"
           ? {}
-          : { topic: focus.kind === "topic" ? focus.topic : undefined, subject: focus.subject },
+          : { topicId: focus.kind === "topic" ? focus.topicId : undefined, subject: focus.subject },
       ),
     [courses, dashboard.user?.targetScore, dashboard.cards, dashboard.recentTests, dashboard.topicConfidences, focus],
   );
