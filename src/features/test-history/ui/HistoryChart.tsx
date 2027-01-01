@@ -28,7 +28,7 @@ const HistoryChart = ({ tests }: { tests: TestRecord[] }) => {
   const lastFull = fulls[fulls.length - 1];
   const aside = lastFull ? (
     <p className="text-sm text-muted-foreground">
-      Latest full test <span className="font-bold tabular-nums text-foreground">{outOf400(lastFull)} / 400</span>
+      Latest practice exam <span className="font-bold tabular-nums text-foreground">{outOf400(lastFull)} / 400</span>
     </p>
   ) : null;
 
@@ -59,7 +59,7 @@ const HistoryChart = ({ tests }: { tests: TestRecord[] }) => {
   const firstFull = fulls[0];
   const summary =
     firstFull && lastFull && firstFull !== lastFull
-      ? `Full tests went from ${outOf400(firstFull)} to ${outOf400(lastFull)} out of 400 between ${formatDay(firstFull.createdOn)} and ${formatDay(lastFull.createdOn)}${outOf400(lastFull) >= 250 ? ", at or above the 250 pace." : `; the 250 pace is ${250 - outOf400(lastFull)} marks above the latest.`} ${finished.length - fulls.length} practice tests are shown as rings.`
+      ? `Practice exams went from ${outOf400(firstFull)} to ${outOf400(lastFull)} out of 400 between ${formatDay(firstFull.createdOn)} and ${formatDay(lastFull.createdOn)}${outOf400(lastFull) >= 250 ? ", at or above the 250 pace." : `; the 250 pace is ${250 - outOf400(lastFull)} marks above the latest.`} ${finished.length - fulls.length} custom tests are shown as rings.`
       : `${finished.length} finished tests between ${formatDay(finished[0].createdOn)} and ${formatDay(finished[finished.length - 1].createdOn)}, as a percentage right.`;
 
   return (
@@ -105,13 +105,13 @@ const HistoryChart = ({ tests }: { tests: TestRecord[] }) => {
           {fulls.length > 0 && (
             <span className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-brand-orange" aria-hidden="true" />
-              Full tests (marks ÷ 4)
+              Practice exams (marks ÷ 4)
             </span>
           )}
           {fulls.length < finished.length && (
             <span className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full border-[1.5px] border-muted-foreground" aria-hidden="true" />
-              Practice tests (% right)
+              Custom tests (% right)
             </span>
           )}
           {fulls.length > 0 && (

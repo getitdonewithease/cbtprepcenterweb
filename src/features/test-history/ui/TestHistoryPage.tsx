@@ -45,7 +45,7 @@ const TestHistoryPage = () => {
       <div className="max-w-xl">
         <h2 className="text-xl font-extrabold tracking-[-0.02em]">No tests yet</h2>
         <p className="mt-2 text-pretty text-muted-foreground">
-          Every test you take is kept here, newest first, with a review of each question. A full UTME practice (four
+          Every test you take is kept here, newest first, with a review of each question. A practice exam (four
           subjects, timed) gives you a mark out of 400. Use Start test to take your first one.
         </p>
       </div>

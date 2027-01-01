@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { COMPULSORY_SUBJECT, DEPARTMENTS } from "@/features/exams";
+import { COMPULSORY_SUBJECT, DEPARTMENTS, UTME_ELECTIVE_COUNT } from "@/features/exams";
 
 const email = z
   .string()
@@ -18,15 +18,10 @@ export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
 
 export const PASSWORD_MIN_LENGTH = 8;
 
-/** UTME: Use of English plus three more subjects. */
-export const UTME_ELECTIVE_COUNT = 3;
-
 const streamValues = DEPARTMENTS.map((d) => d.value) as [string, ...string[]];
 
-export const signUpSchema = z.object({
-  firstName: z.string().trim().min(1, "Enter your first name.").max(50, "Use 50 characters or fewer."),
-  email,
-  password: z.string().min(PASSWORD_MIN_LENGTH, `Use at least ${PASSWORD_MIN_LENGTH} characters.`),
+/** Stream and three subjects: the same rules for email and Google sign-up. */
+export const subjectsShape = {
   stream: z.enum(streamValues, { errorMap: () => ({ message: "Choose your stream." }) }),
   electives: z
     .array(z.string())
@@ -34,6 +29,13 @@ export const signUpSchema = z.object({
     .refine((subjects) => !subjects.includes(COMPULSORY_SUBJECT), {
       message: "Use of English is already included.",
     }),
+};
+
+export const signUpSchema = z.object({
+  firstName: z.string().trim().min(1, "Enter your first name.").max(50, "Use 50 characters or fewer."),
+  email,
+  password: z.string().min(PASSWORD_MIN_LENGTH, `Use at least ${PASSWORD_MIN_LENGTH} characters.`),
+  ...subjectsShape,
 });
 export type SignUpValues = z.infer<typeof signUpSchema>;
 

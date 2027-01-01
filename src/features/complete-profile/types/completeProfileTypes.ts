@@ -1,38 +1,29 @@
-export interface CompleteProfileFormState {
+/** What the API holds about the student, with blanks for anything not answered yet. */
+export interface StudentProfile {
   firstName: string;
   lastName: string;
-  email: string;
   avatar: string;
-  department: string;
-  examType: string;
-  selectedSubjects: string[];
-  weakSubjects: string[];
-  universityOfChoice: string;
-  courseOfChoice: string;
-  numberOfUTMEWritten: number;
-  targetScore: number;
-  studyHoursPerDay: number;
+  stream: string;
+  subjects: string[];
+  hardestSubject: string;
+  university: string;
+  course: string;
+  targetScore: number | null;
+  studyHours: number | null;
 }
 
-export interface CompleteProfilePayload {
+export interface UpdateStudentPayload {
   firstName: string;
   lastName: string;
   department: string;
   courses: string[];
-  avatar?: string;
+  avatar: string;
 }
 
-export interface StudentMeData {
-  firstName?: string;
-  lastName?: string;
-  email?: string;
-  avatar?: string;
-  department?: string;
-  courses?: string[];
-}
-
-export interface StudentMeResponse {
-  isSuccess: boolean;
-  message?: string;
-  value?: StudentMeData;
+/** Replaces all four answers; null clears one. */
+export interface StudyProfilePayload {
+  hardestSubject: string | null;
+  universityOfChoice: string | null;
+  courseOfChoice: string | null;
+  studyHoursPerDay: number | null;
 }

@@ -179,3 +179,27 @@ export const PanelHeading = ({ title, subtitle, focusOnMount = true }: PanelHead
     </div>
   );
 };
+
+// ── Two-step progress ────────────────────────────────────────────────────────
+
+export const StepProgress = ({ step, label }: { step: 1 | 2; label: string }) => (
+  <div>
+    <div className="flex items-center justify-between text-sm">
+      <span className="font-semibold">Step {step} of 2</span>
+      <span className="text-muted-foreground">{label}</span>
+    </div>
+    <div
+      className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary"
+      role="progressbar"
+      aria-label="Sign-up progress"
+      aria-valuemin={1}
+      aria-valuemax={2}
+      aria-valuenow={step}
+    >
+      <div
+        className="h-full rounded-full bg-brand-orange transition-[width] duration-300 ease-out"
+        style={{ width: step === 1 ? "50%" : "100%" }}
+      />
+    </div>
+  </div>
+);

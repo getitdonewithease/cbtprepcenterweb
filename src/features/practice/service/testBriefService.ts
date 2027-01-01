@@ -1,5 +1,6 @@
 import { subjectLabel } from "@/core/utils/subjectLabel";
 import { getCbtSessionConfiguration } from "../api/practiceApi";
+import { isPracticeExam } from "./testScreenService";
 
 /**
  * The page before a test: what the test is (subjects and question counts), how long it
@@ -69,16 +70,6 @@ export const toTestBrief = (config: ConfigurationResponse): TestBrief => {
   return { subjects, total, durationSec, remainingSec, status, resumed: status === "inProgress" || remainingSec < durationSec };
 };
 
-export const isFullTest = (b: TestBrief) => b.subjects.length === 4;
-
-/** "Full UTME practice", "Biology practice", "Use of English and Physics". */
-export const titleOf = (b: TestBrief) => {
-  if (isFullTest(b)) return "Full UTME practice";
-  if (b.subjects.length === 1) return `${b.subjects[0].name} practice`;
-  const names = b.subjects.map((s) => s.name);
-  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-};
-
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /** 7200 → "2 hours", 4350 → "1 hour 12 minutes". */
@@ -117,7 +108,8 @@ export const tipsFor = (b: TestBrief): BriefTip[] => {
   tips.push({ lead: "Answer what you know first.", text: "Skip a hard one and come back to it. Easy marks count the same as hard ones." });
   tips.push({ lead: "Never leave one blank.", text: "A wrong answer costs nothing, so a guess can only gain marks." });
   tips.push(
-    b.subjects.some((s) => isEnglish(s.name))
+    // Only practice exams have passages; custom tests leave them out
+    isPracticeExam(b.subjects)
       ? { lead: "Read comprehension questions first.", text: "Then read the passage knowing what to look for." }
       : { lead: "Rule out the wrong options.", text: "Choosing between two is easier than choosing between four." },
   );

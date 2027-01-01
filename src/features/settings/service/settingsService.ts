@@ -3,14 +3,14 @@ import { COMPULSORY_SUBJECT, departmentSubjects } from "@/features/exams";
 import { settingsApi } from "../api/settingsApi";
 import type { SettingsProfile } from "../types/settingsTypes";
 
+export { TARGET_MAX, TARGET_MIN, targetError } from "@/features/exams";
+
 /**
  * The settings rules: what may be saved, and the words a candidate sees when it can't.
  * Backend messages are never shown as they come (they can carry field keys).
  */
 
 export const SUBJECT_COUNT = 4;
-export const TARGET_MIN = 100;
-export const TARGET_MAX = 400;
 
 /** English first, unknown or duplicate codes dropped, at most four. */
 export const normaliseSubjects = (subjects: string[]) => {
@@ -33,13 +33,6 @@ export const nameError = (firstName: string) => (firstName.trim() ? null : "Ente
 export const subjectsError = (subjects: string[]) => {
   const missing = SUBJECT_COUNT - normaliseSubjects(subjects).length;
   return missing > 0 ? `Choose ${missing} more ${missing === 1 ? "subject" : "subjects"}.` : null;
-};
-
-export const targetError = (value: string) => {
-  const n = Number(value);
-  if (!value.trim() || !Number.isInteger(n)) return "Enter a whole number.";
-  if (n < TARGET_MIN || n > TARGET_MAX) return `Choose a target between ${TARGET_MIN} and ${TARGET_MAX}.`;
-  return null;
 };
 
 export const passwordError = (current: string, next: string, repeat: string) => {

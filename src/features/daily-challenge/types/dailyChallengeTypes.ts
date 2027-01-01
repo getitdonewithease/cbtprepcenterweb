@@ -37,6 +37,8 @@ export interface DailyChallengeQuestion {
   questionId: string;
   subjectName: string;
   questionContent: string;
+  /** The instruction or passage the question is read with; older API builds omit it. */
+  section?: string | null;
   imageUrl: string | null;
   options: DailyChallengeQuestionOption[];
 }
@@ -104,6 +106,8 @@ export interface DailyChallengeReviewQuestion {
   questionId: string;
   subjectName: string;
   questionContent: string;
+  /** The instruction or passage the question is read with; older API builds omit it. */
+  section?: string | null;
   imageUrl: string | null;
   chosenOption: string | null;
   isChosenOptionCorrect: boolean;

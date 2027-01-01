@@ -12,7 +12,7 @@ import type { ReviewQuestion } from "../types/practiceTypes";
 /**
  * A test's review, which is also where a candidate lands after submitting (design approved
  * 2026-11-24): an honest wait while the answers are marked, then the result at the top (the
- * mark, the goal, the change since the last full test, each subject) and the review below.
+ * mark, the target, the change since the last full test, each subject) and the review below.
  */
 // One empty list for every render before the review loads, so saved state isn't recomputed each time
 const NO_QUESTIONS: ReviewQuestion[] = [];
@@ -69,7 +69,7 @@ const TestReviewPage = () => {
       emptyMessage="This test has no questions to review."
       saves={saves}
       result={(showMissed) => (
-        <ResultTop result={state.result} previous={state.previous} goal={user?.targetScore} finished={finished} missed={missed} onShowMissed={showMissed} />
+        <ResultTop result={state.result} previous={state.previous} target={user?.targetScore} finished={finished} missed={missed} onShowMissed={showMissed} />
       )}
     />
   );

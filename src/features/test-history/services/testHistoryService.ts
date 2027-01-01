@@ -4,7 +4,7 @@ import { TestType, type TestRecord } from "../types/testHistoryTypes";
 /**
  * The test history's rules. Every test is loaded (100 at a time), so the chart, the filters
  * and the count cover all of them, not only the page on screen. Results are said the way
- * the dashboard says them: a full test (Full UTME practice or Mock) out of 400, the sum of
+ * the dashboard says them: a full test (Practice exam or Mock) out of 400, the sum of
  * its subject percentages; practice as the share of questions answered right.
  */
 
@@ -15,12 +15,12 @@ const MAX_PAGES = 10;
 export type KindFilter = "all" | "full" | "practice";
 
 export const KIND_LABEL: Record<TestType, string> = {
-  [TestType.Custom]: "Custom practice",
-  [TestType.Standard]: "Full UTME practice",
+  [TestType.Custom]: "Custom test",
+  [TestType.Standard]: "Practice exam",
   [TestType.Mock]: "Mock",
 };
 
-export const kindOf = (test: TestRecord) => KIND_LABEL[test.type] ?? "Practice";
+export const kindOf = (test: TestRecord) => KIND_LABEL[test.type] ?? "Test";
 
 export const isFullTest = (test: TestRecord) => test.type === TestType.Standard || test.type === TestType.Mock;
 

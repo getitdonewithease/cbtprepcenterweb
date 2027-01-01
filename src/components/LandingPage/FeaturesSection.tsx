@@ -11,7 +11,7 @@ import {
 
 /**
  * Features in the order a candidate uses them: practise, learn from mistakes, know what
- * to study next, see your rank. CBT practice is a core feature but not a differentiator
+ * to study next, and see your rank (coming soon). CBT practice is a core feature but not a differentiator
  * (PRODUCT.md), so the AI tutor alone gets the larger "lead" heading.
  */
 
@@ -29,9 +29,9 @@ const FEATURES: Feature[] = [
   {
     id: "cbt-practice",
     title: "Timed CBT practice",
-    body: "Take timed UTME mocks with a countdown, a question navigator and subject tabs, so the format feels familiar on exam day.",
+    body: "Take timed UTME tests with a countdown, a question navigator and subject tabs, so the format feels familiar on exam day.",
     points: [
-      "Four subjects per mock, as in the UTME",
+      "Practice exams with four subjects, as in the UTME",
       "A countdown timer on every test",
       "Pick your own four-subject combination",
     ],
@@ -45,7 +45,7 @@ const FEATURES: Feature[] = [
   {
     id: "ai-tutor",
     title: "AI explanations for your wrong answers",
-    body: "Get a question wrong and the AI tutor walks you through it step by step. Ask follow-up questions until it makes sense, at any hour.",
+    body: "Get a question wrong and the AI tutor can walk you through it step by step. Ask follow-up questions, at any hour.",
     points: [
       "Step-by-step working, not just the answer",
       "Ask follow-up questions in a chat",
@@ -62,11 +62,11 @@ const FEATURES: Feature[] = [
   {
     id: "study-plan",
     title: "Know what to study next",
-    body: "After each test, Fasiti shows how your score and accuracy are moving, finds the topics where your proficiency is lowest, and points you to resources for each one.",
+    body: "After each test, Fasiti shows how your score and accuracy are moving and finds the topics you get wrong most, with the AI tutor ready to teach each one.",
     points: [
       "Score trend across your recent tests",
       "Weak topics found from your test results",
-      "Study resources for each topic",
+      "The AI tutor ready to teach each topic",
     ],
     // swap in src="/screenshots/recommendations.png" when ready
     demo: (
@@ -77,8 +77,8 @@ const FEATURES: Feature[] = [
   },
   {
     id: "leaderboard",
-    title: "National Leaderboard",
-    body: "See how your scores rank against other Fasiti candidates across Nigeria, and watch your place change as you improve.",
+    title: "National Leaderboard, coming soon",
+    body: "You'll see how your scores rank against other Fasiti candidates across Nigeria, and watch your place change as you improve.",
     points: [
       "Rankings for each subject",
       "View this week, this month, this year or all time",
@@ -132,7 +132,7 @@ const FeaturesSection = () => (
     <div className="container">
       <div className="mb-16 max-w-2xl">
         <h2 className="text-balance font-display text-3xl font-extrabold tracking-[-0.02em] md:text-4xl">
-          From practice test to what to study next
+          From your score to what to study next
         </h2>
         <p className="mt-4 text-pretty text-muted-foreground">
           Practise under exam conditions, learn from every mistake, and know what to work on
@@ -150,10 +150,10 @@ const FeaturesSection = () => (
       <div className="mt-20 flex flex-col gap-6 border-t pt-12 md:flex-row md:items-center md:justify-between">
         <div className="max-w-xl">
           <h3 className="text-balance font-display text-2xl font-extrabold tracking-[-0.02em]">
-            Start with a free timed mock
+            Start with a free practice exam
           </h3>
           <p className="mt-2 text-pretty text-muted-foreground">
-            Pick your four subjects, sit a mock, and get your score, every answer and your first
+            Pick your four subjects, sit the exam, and get your score, every answer and your first
             study topics the same day.
           </p>
         </div>

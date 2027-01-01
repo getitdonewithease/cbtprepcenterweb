@@ -4,10 +4,10 @@ import { ArrowRight, CheckCircle2 } from "lucide-react";
 /**
  * Closing band on the page ground, so it follows the light or dark theme like the hero. The
  * orange appears only on the button and the score bars. The card on the right
- * is what a candidate walks away with after a first mock (example data).
+ * is what a candidate walks away with after a first practice exam (example data).
  */
 
-const FIRST_MOCK = {
+const FIRST_TEST = {
   total: 248,
   subjects: [
     { name: "Use of English", score: 68 },
@@ -20,25 +20,25 @@ const FIRST_MOCK = {
   nextTopic: "Organic Chemistry",
 } as const;
 
-const FirstMockCard = () => (
+const FirstTestCard = () => (
   <div
     role="img"
-    aria-label={`Example result after a first mock: ${FIRST_MOCK.total} out of 400, per-subject scores, ${FIRST_MOCK.missedQuestions} missed questions to review, and ${FIRST_MOCK.nextTopic} as the next topic to study.`}
+    aria-label={`Example result after a first practice exam: ${FIRST_TEST.total} out of 400, per-subject scores, ${FIRST_TEST.missedQuestions} missed questions to review, and ${FIRST_TEST.nextTopic} as the next topic to study.`}
     className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-soft"
   >
     <div className="flex items-baseline justify-between gap-4">
       <div>
-        <p className="text-sm font-semibold text-foreground">First mock, submitted</p>
+        <p className="text-sm font-semibold text-foreground">First practice exam</p>
         <p className="mt-0.5 text-xs text-muted-foreground">Example result</p>
       </div>
-      <p className="font-display text-3xl font-extrabold tabular-nums text-foreground">
-        {FIRST_MOCK.total}
+      <p className="shrink-0 whitespace-nowrap font-display text-3xl font-extrabold tabular-nums text-foreground">
+        {FIRST_TEST.total}
         <span className="text-base font-semibold text-muted-foreground"> / 400</span>
       </p>
     </div>
 
     <ul className="mt-5 space-y-3">
-      {FIRST_MOCK.subjects.map(({ name, score }) => (
+      {FIRST_TEST.subjects.map(({ name, score }) => (
         <li key={name} className="flex items-center gap-3">
           <span className="w-28 shrink-0 text-xs text-muted-foreground">{name}</span>
           <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-foreground/10">
@@ -53,12 +53,12 @@ const FirstMockCard = () => (
       <p className="flex items-center gap-2 text-foreground/85">
         <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-text" aria-hidden="true" />
         <span>
-          <span className="tabular-nums">{FIRST_MOCK.missedQuestions}</span> missed questions to review
+          <span className="tabular-nums">{FIRST_TEST.missedQuestions}</span> missed questions to review
         </span>
       </p>
       <p className="flex items-center gap-2 text-foreground/85">
         <CheckCircle2 className="h-4 w-4 shrink-0 text-brand-text" aria-hidden="true" />
-        Next topic to study: {FIRST_MOCK.nextTopic}
+        Next topic to study: {FIRST_TEST.nextTopic}
       </p>
     </div>
   </div>
@@ -76,10 +76,10 @@ const CtaSection = () => (
           id="cta-heading"
           className="text-balance font-display text-4xl font-extrabold tracking-[-0.03em] text-foreground md:text-5xl"
         >
-          Sit your first mock today
+          Sit your first practice exam today
         </h2>
         <p className="mt-5 max-w-lg text-pretty text-lg leading-relaxed text-muted-foreground">
-          It&apos;s free to start. Four subjects, timed, with your score and every answer
+          Your first one is free. Four subjects, timed, with your score and every answer
           as soon as you submit.
         </p>
         <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -105,7 +105,7 @@ const CtaSection = () => (
       </div>
 
       <div className="flex justify-center lg:justify-end">
-        <FirstMockCard />
+        <FirstTestCard />
       </div>
     </div>
   </section>

@@ -27,7 +27,7 @@ export interface GetPlansApiResponse {
   message: string;
 }
 
-/** "3 full practice tests a day", "Access to 7,000+ past questions", … */
+/** "3 practice exams a day", "Access to 7,000+ past questions", … */
 export interface PlanOfferLines {
   standard: string | null;
   ai: string | null;

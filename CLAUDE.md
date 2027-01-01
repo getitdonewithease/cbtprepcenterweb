@@ -84,7 +84,7 @@ Tailwind CSS with class-based dark mode (`.dark`). Design tokens are HSL CSS var
 
 The accepted design system lives in **`design-system/fasiti/MASTER.md`** (colour tokens for light and dark, typography, Soft UI rules, structure rules, checklist). Read it before any UI work; a file in `design-system/fasiti/pages/` overrides it for that page. Product truth (users, positioning, what is real) is in **`PRODUCT.md`**.
 
-In short: evolved **orange + navy**, **Plus Jakarta Sans**, **light and dark with a user toggle**, **Soft UI**.
+In short: evolved **orange + navy**, **Plus Jakarta Sans**, **light and dark in the app (set in Settings), landing and auth always light**, **Soft UI**.
 
 **Design skills (not in git):** the redesign uses three Claude Code skills installed locally under `.claude/skills/`, which is git-ignored (about 1,800 files the app never imports). Install them per machine:
 - Taste Skill (`design-taste-frontend`): `Leonxlnx/taste-skill` (listed in `skills-lock.json`)
@@ -99,7 +99,7 @@ In short: evolved **orange + navy**, **Plus Jakarta Sans**, **light and dark wit
 - Decorative orange (bars, dots, borders, tints): `bg-brand-orange`, `border-brand-orange`, `bg-brand-orange/10`
 - Never white text on `brand-orange`, never orange text in `brand-orange` (both fail contrast).
 
-**Theme:** `useThemePreference()` from `@/core/theme/useThemePreference` returns `{ theme, toggleTheme }`; add `dark` to the page wrapper. Every surface follows the active theme: never put `dark` on a section or hard-code navy grounds inside the light theme.
+**Theme:** `useThemePreference()` from `@/core/theme/useThemePreference` returns `{ theme, setTheme }`; light until the student picks dark in Settings > Appearance, never the device setting. Landing and auth are always light: do not read the hook or add a theme button there. Every surface follows the active theme: never put `dark` on a section or hard-code navy grounds inside the light theme.
 
 **Surfaces:** cards `rounded-2xl border bg-card shadow-soft`; buttons `rounded-xl`, lift on hover, press on click. One shadow token (`shadow-soft`); no glows, glass or cards inside cards.
 

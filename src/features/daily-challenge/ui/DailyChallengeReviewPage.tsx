@@ -50,6 +50,7 @@ export const DailyChallengeReviewPage = () => {
           id: q.questionId,
           subject: q.subjectName || "Daily challenge",
           text: q.questionContent,
+          section: q.section ?? undefined,
           imageUrl: q.imageUrl ?? undefined,
           options: q.options.map((opt) => opt.content ?? ""),
           optionAlphas: q.options.map((opt) => opt.label),

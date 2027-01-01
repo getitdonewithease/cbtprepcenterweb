@@ -16,7 +16,7 @@ describe("describeTestSetup", () => {
         courses: { english: 60, biology: 40, chemistry: 40, physics: 40 },
         practiceTestType: PracticeTestType.Standard,
       }),
-    ).toBe("Full test · Use of English, Biology, Chemistry, Physics · 2 hours");
+    ).toBe("Practice exam · Use of English, Biology, Chemistry, Physics · 2 hours");
   });
 
   it("says a custom test's subjects, questions and time", () => {

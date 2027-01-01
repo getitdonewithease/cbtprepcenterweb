@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "@/core/ui/cn";
-import { changeLine, goalLine, isFullMark, spokenDuration, type TestResult } from "../../service/testResultService";
+import { changeLine, targetLine, isFullMark, spokenDuration, type TestResult } from "../../service/testResultService";
 import { primaryButton, secondaryButton, textLink } from "./reviewParts";
 
 /**
  * The top of a test's review right after submitting (design approved 2026-11-24): while it's
- * marked, what's already known; then the mark, large, with the candidate's goal and the change
+ * marked, what's already known; then the mark, large, with the candidate's target and the change
  * since their last full test, and each subject as a bar out of its maximum.
  */
 
@@ -124,13 +124,13 @@ const useArrival = (to: number, animate: boolean) => {
 interface ResultTopProps {
   result: TestResult;
   previous: number | null | undefined;
-  goal: number | null | undefined;
+  target: number | null | undefined;
   finished: JustFinished | null;
   missed: number;
   onShowMissed: () => void;
 }
 
-export const ResultTop = ({ result, previous, goal, finished, missed, onShowMissed }: ResultTopProps) => {
+export const ResultTop = ({ result, previous, target, finished, missed, onShowMissed }: ResultTopProps) => {
   const full = isFullMark(result);
   const shown = full ? result.mark : result.right;
   const { n, grown } = useArrival(shown, Boolean(finished));
@@ -143,7 +143,7 @@ export const ResultTop = ({ result, previous, goal, finished, missed, onShowMiss
   const facts = finished
     ? knownLine(finished)
     : `You answered ${result.answered} of ${result.total} in ${spokenDuration(result.secondsUsed)}.`;
-  const goalText = full ? goalLine(result.mark, goal) : null;
+  const targetText = full ? targetLine(result.mark, target) : null;
   const changeText = full ? changeLine(result.mark, previous) : null;
 
   return (
@@ -159,9 +159,9 @@ export const ResultTop = ({ result, previous, goal, finished, missed, onShowMiss
           </span>
           <span className="sr-only">{full ? `You scored ${result.mark} out of 400.` : `${result.right} of ${result.total} right.`}</span>
         </h2>
-        {(goalText || changeText) && (
+        {(targetText || changeText) && (
           <p className="mt-3 text-pretty">
-            {goalText && <span className="font-semibold">{goalText} </span>}
+            {targetText && <span className="font-semibold">{targetText} </span>}
             {changeText && <span className="text-muted-foreground">{changeText}</span>}
           </p>
         )}

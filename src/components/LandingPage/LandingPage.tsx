@@ -1,7 +1,5 @@
 import { Link } from "react-router-dom";
 import { CrossSiteLink, type SiteArea } from "@/core/domains";
-import { cn } from "@/core/ui/cn";
-import { useThemePreference } from "@/core/theme/useThemePreference";
 import BrandMark from "./BrandMark";
 import CtaSection from "./CtaSection";
 import FeaturesSection from "./FeaturesSection";
@@ -21,21 +19,15 @@ const QUICK_LINKS: { label: string; href: string; area?: SiteArea }[] = [
 // ── Component ────────────────────────────────────────────────────────────────
 
 const LandingPage = () => {
-  const { theme, toggleTheme } = useThemePreference();
-
   return (
-    <div
-      className={cn(
-        "fasiti-theme min-h-screen bg-background text-foreground antialiased",
-        theme === "dark" && "dark",
-      )}
-    >
+    // Always light: the theme choice belongs to the app (Settings > Appearance)
+    <div className="fasiti-theme min-h-screen bg-background text-foreground antialiased">
 
       {/* ── Navigation ──────────────────────────────────────────── */}
-      <SiteNav theme={theme} onToggleTheme={toggleTheme} />
+      <SiteNav />
 
       {/* ── Hero ────────────────────────────────────────────────── */}
-      <HeroSection theme={theme} />
+      <HeroSection />
 
       {/* ── Features ────────────────────────────────────────────── */}
       <FeaturesSection />
@@ -52,15 +44,15 @@ const LandingPage = () => {
             {[
               {
                 title: "Create your account",
-                desc: "Sign up free in under a minute. Pick your four subjects and set a target score.",
+                desc: "Sign up free in under a minute. Pick your four subjects.",
               },
               {
-                title: "Take timed mocks",
-                desc: "Sit four-subject UTME mocks against the clock, in the same computer-based format as exam day.",
+                title: "Take a practice exam",
+                desc: "Four subjects against the clock, in the same computer-based format as exam day.",
               },
               {
                 title: "Learn and improve",
-                desc: "Review every question you miss, study your weakest topics, and take the next mock.",
+                desc: "Review every question you miss, study your weakest topics, and practise again.",
               },
             ].map(({ title, desc }, i) => (
               <li key={title} className="border-t-2 border-brand-orange/40 pt-6">
@@ -100,7 +92,7 @@ const LandingPage = () => {
             </div>
             <ul className="space-y-3 rounded-2xl border bg-card p-6 shadow-soft md:p-8">
               {[
-                "Every student takes timed, four-subject UTME mocks",
+                "Each starts with one free practice exam, timed, in their four subjects",
                 "Each can ask the AI tutor about the questions they miss",
                 "Each sees the topics they should study next",
               ].map((point) => (

@@ -13,7 +13,7 @@ Global source of truth for the Fasiti redesign. A page-specific file in `pages/`
 |---|---|
 | Colour | Evolved Fasiti orange + navy |
 | Typography | Plus Jakarta Sans, one family |
-| Theme | Light and dark, user toggle (defaults to the OS setting) |
+| Theme | Light and dark in the app, chosen in Settings (light by default); landing and auth always light |
 | Style | Soft UI: subtle offset shadows, rounded surfaces, calm motion |
 | Landing pattern | Hero, Features (one row per feature, closing action), Process, For centres, CTA, Footer |
 
@@ -79,14 +79,14 @@ Rules:
 
 ## Theme
 
-- `useThemePreference()` (`src/core/theme/`) returns `{ theme, toggleTheme }`, stores the choice in `localStorage` (`fasiti-theme`), and follows `prefers-color-scheme` until the visitor chooses.
-- Apply the theme by adding `dark` to the page wrapper. The nav holds the sun/moon toggle (44×44px, labelled "Switch to light/dark theme").
-- The Settings screen's existing theme option is not wired yet; connect it to the same hook when the app screens are redesigned.
+- `useThemePreference()` (`src/core/theme/`) returns `{ theme, setTheme }` and stores the choice in `localStorage` (`fasiti-theme`). Light until the student chooses; the device setting is not followed.
+- Landing and auth pages are always light: they do not read the hook and hold no theme button.
+- In the app the only control is Settings > Appearance (Light, Dark). The app frame puts `dark` on `<html>`.
 
 ## Pre-delivery checklist
 
 - [ ] No surface forced dark in the light theme (no hard-coded navy, no `dark` class below the page wrapper)
-- [ ] Light and dark both checked at 390, 768, 1024 and 1440px
+- [ ] Light and dark (app screens) checked at 390, 768, 1024 and 1440px
 - [ ] Text contrast 4.5:1 or better (3:1 for 24px+ text); focus visible on every control
 - [ ] Touch targets 44px or larger
 - [ ] `prefers-reduced-motion` gives a still, complete state

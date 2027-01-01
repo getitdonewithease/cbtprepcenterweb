@@ -74,6 +74,8 @@ interface NewTestDialogProps {
   subjects?: string[];
   /** Opened from "Practise <subject>": the custom tab starts with only this subject picked. */
   preselectedSubject?: string | null;
+  /** The tab a fresh opening shows. */
+  initialTab?: "custom" | "standard";
   /** Why the test they just set up can't start: shown above the button, with their choices kept. */
   notice?: string | null;
   /** The student's plan and usage; null until it loads (the limits are checked again on Prepare Questions). */
@@ -87,6 +89,7 @@ export default function NewTestDialog({
   onStart,
   subjects = [],
   preselectedSubject = null,
+  initialTab = "custom",
   notice = null,
   entitlements = null,
 }: NewTestDialogProps) {
@@ -106,10 +109,10 @@ export default function NewTestDialog({
   const [isUpgradeOpen, setUpgradeOpen] = useState(false);
   const offeredSubjects = useRef(new Set<string>());
 
-  // A fresh opening starts on Custom; one with a notice keeps what the student set up
+  // A fresh opening starts on the tab asked for; one with a notice keeps what the student set up
   useEffect(() => {
-    if (open && !notice) setTab("custom");
-  }, [open, notice]);
+    if (open && !notice) setTab(initialTab);
+  }, [open, notice, initialTab]);
 
   useEffect(() => {
     if (open && !notice && preselectedSubject && subjects.includes(preselectedSubject)) {
@@ -159,7 +162,7 @@ export default function NewTestDialog({
         ? null
         : `Use ${MIN_QUESTIONS} to ${questionsUpTo} questions for each subject.`;
 
-  const standardProblem = subjects.length !== MAX_SUBJECTS ? "A full test needs 4 subjects. Choose yours in Settings." : null;
+  const standardProblem = subjects.length !== MAX_SUBJECTS ? "A practice exam needs 4 subjects. Choose yours in Settings." : null;
 
   const showsOnlyFreeTest = standardProblem === null && entitlements !== null && isOnlyFreeStandardTest(entitlements);
 
@@ -234,7 +237,7 @@ export default function NewTestDialog({
       >
         <DialogTitle className="pr-8 text-lg font-bold">New Test</DialogTitle>
         <DialogDescription className="sr-only">
-          Choose a custom or full practice test.
+          Choose a custom test or a practice exam.
         </DialogDescription>
 
         <Tabs value={tab} onValueChange={setTab} className="mt-3">
@@ -243,7 +246,7 @@ export default function NewTestDialog({
               Custom
             </TabsTrigger>
             <TabsTrigger ref={standardTabRef} value="standard" className={TAB_CLASS}>
-              Full test
+              Practice exam
             </TabsTrigger>
             <TabsTrigger value="mock" disabled className={TAB_CLASS}>
               Mock
@@ -379,7 +382,7 @@ export default function NewTestDialog({
                           FOCUS_RING,
                         )}
                       >
-                        take a full test
+                        take a practice exam
                       </button>{" "}
                       instead.
                     </p>
@@ -432,7 +435,7 @@ export default function NewTestDialog({
                 {standardProblem && <p className="mb-2 text-pretty text-sm text-muted-foreground">{standardProblem}</p>}
                 {showsOnlyFreeTest && (
                   <p id={`${id}-only-free`} className="mb-2 text-pretty text-sm font-semibold">
-                    This is your one free full test.
+                    This is your one free practice exam.
                   </p>
                 )}
                 {noticeLine}

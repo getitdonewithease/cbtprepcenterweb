@@ -23,7 +23,7 @@ import { primaryButton, quietButton, secondaryButton } from "./settingsParts";
 const SECTIONS: Array<{ id: SectionId; label: string; icon: ComponentType<{ className?: string }>; summary: (p: SettingsProfile) => string }> = [
   { id: "profile", label: "Profile", icon: User, summary: (p) => `${p.firstName} ${p.lastName}`.trim() || p.email },
   { id: "subjects", label: "UTME subjects", icon: BookOpen, summary: (p) => (p.subjects.length ? p.subjects.map(getSubjectLabel).join(", ") : "Not chosen yet") },
-  { id: "goal", label: "Your goal", icon: Target, summary: (p) => (p.targetScore ? `${p.targetScore} / 400` : "No target yet") },
+  { id: "goal", label: "Your target", icon: Target, summary: (p) => (p.targetScore ? `${p.targetScore} / 400` : "No target yet") },
   { id: "appearance", label: "Appearance", icon: Palette, summary: () => "" },
   { id: "sign-in", label: "Sign-in and security", icon: KeyRound, summary: (p) => (p.emailConfirmed ? "Email confirmed" : "Email not confirmed yet") },
 ];
@@ -75,8 +75,8 @@ const SettingsDialog = () => {
   const [phoneShowsSection, setPhoneShowsSection] = useState(isSection(sectionParam));
   const { state, reload, saveProfile, saveTargetScore, changePassword, sendEmailConfirmation } = useSettings();
   const guard = useLeaveGuard();
-  const { choice, theme } = useThemePreference();
-  const appearanceSummary = choice === "system" ? `Match device (${theme})` : choice === "dark" ? "Dark" : "Light";
+  const { theme } = useThemePreference();
+  const appearanceSummary = theme === "dark" ? "Dark" : "Light";
   // Closing (any way: X, Esc, Back) returns focus to what opened the dialog
   useEffect(() => () => restoreSettingsFocus(), []);
 

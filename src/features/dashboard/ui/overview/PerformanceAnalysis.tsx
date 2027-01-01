@@ -126,7 +126,7 @@ const Findings = ({ analysis, onPractise }: { analysis: Extract<Analysis, { kind
               <Num>{first.total}</Num> to <Num>{last.total}</Num>.
             </>
           }
-          evidence={`Across your last ${trend.length} full UTME practices, out of 400.`}
+          evidence={`Across your last ${trend.length} practice exams, out of 400.`}
         />
       )}
 
@@ -135,8 +135,8 @@ const Findings = ({ analysis, onPractise }: { analysis: Extract<Analysis, { kind
           title={`${subjects.strongest.label} is your strongest subject, ${subjects.weakest.label} your weakest.`}
           evidence={
             subjects.source === "full"
-              ? `In your latest full practice: ${subjects.strongest.value} and ${subjects.weakest.value} out of 100.`
-              : `In practice you get ${subjects.strongest.value}% and ${subjects.weakest.value}% right. A full UTME practice gives each a mark out of 100.`
+              ? `In your latest practice exam: ${subjects.strongest.value} and ${subjects.weakest.value} out of 100.`
+              : `In custom tests you get ${subjects.strongest.value}% and ${subjects.weakest.value}% right. A practice exam gives each a mark out of 100.`
           }
           action={
             // Study next already offers this subject's practice
@@ -199,7 +199,7 @@ const PerformanceAnalysis = ({ analysis, isLoading, error, onPractise, onAskTuto
                     <>
                       <h3 className="text-base font-bold">Right in practice</h3>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        Against your {analysis.needed} pace. A full UTME practice turns these into marks.
+                        Against your {analysis.needed} pace. A practice exam turns these into marks.
                       </p>
                       <div className="mt-2">
                         <PracticeBars bars={analysis.practiceBars} pace={analysis.needed} />

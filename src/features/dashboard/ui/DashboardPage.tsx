@@ -40,13 +40,13 @@ const DashboardPage = () => {
   const { openSetup } = useStartTest();
   const [chatLaunchRequest, setChatLaunchRequest] = useState<ChatLaunchRequest | null>(null);
 
-  const startTest = (event: MouseEvent<HTMLButtonElement>) => openSetup(event.currentTarget);
+  const startTest = (event: MouseEvent<HTMLButtonElement>) => openSetup(event.currentTarget, { tab: "standard" });
   /** New Test opens with this subject already picked. */
-  const practise = (event: MouseEvent<HTMLButtonElement>, course: string) => openSetup(event.currentTarget, course);
+  const practise = (event: MouseEvent<HTMLButtonElement>, course: string) => openSetup(event.currentTarget, { subject: course });
   const courseFor = (label: string) => summary.user?.courses.find((c) => subjectLabel(c) === label);
   const practiseFocus = (event: MouseEvent<HTMLButtonElement>) => {
     const course = summary.focus.kind === "none" ? undefined : courseFor(summary.focus.subject);
-    openSetup(event.currentTarget, course);
+    openSetup(event.currentTarget, { subject: course });
   };
 
   const askTutor = (subject: string, topic?: string) =>

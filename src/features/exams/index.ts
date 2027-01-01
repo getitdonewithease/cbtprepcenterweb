@@ -15,6 +15,9 @@ export {
   normalizeSubject,
 } from "./data/subjectCatalog";
 
+export { TARGET_MAX, TARGET_MIN, UTME_ELECTIVE_COUNT, targetError } from "./utils/utmeRules";
+export { SubjectPicker, subjectName, type SubjectChoice } from "./ui/SubjectPicker";
+
 export {
   NIGERIAN_UNIVERSITIES,
   POPULAR_COURSES,

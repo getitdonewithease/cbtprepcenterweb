@@ -5,7 +5,8 @@ import BrandMark from "@/components/LandingPage/BrandMark";
 import { useThemePreference } from "@/core/theme/useThemePreference";
 import { cn } from "@/core/ui/cn";
 import { FOCUS_RING } from "@/core/ui/styles";
-import { clockTime, isFullTest, paceOf, spokenTime, tipsFor, titleOf, type TestBrief } from "../../service/testBriefService";
+import { clockTime, paceOf, spokenTime, tipsFor, type TestBrief } from "../../service/testBriefService";
+import { isPracticeExam, practiceTitle } from "../../service/testScreenService";
 
 /** The page before a test, in parts (design approved 2026-11-24; MASTER.md tokens only). */
 
@@ -44,7 +45,7 @@ export const FocusedFrame = ({ children }: { children: ReactNode }) => {
 };
 
 export const headingOf = (b: TestBrief) => {
-  const title = titleOf(b);
+  const title = practiceTitle(b.subjects);
   return b.resumed ? `Pick up your ${title.charAt(0).toLowerCase()}${title.slice(1)}` : title;
 };
 
@@ -90,7 +91,7 @@ export const NextSteps = ({ brief }: { brief: TestBrief }) => {
       ? "Answer in any order. Subject tabs and question numbers take you anywhere."
       : "Answer in any order. The question numbers take you anywhere.",
     "Submit when you're done, or the clock submits for you at zero. Your answers save as you go.",
-    isFullTest(brief) ? "See your mark out of 400, then every answer." : "See your score, then every answer.",
+    isPracticeExam(brief.subjects) ? "See your mark out of 400, then every answer." : "See your score, then every answer.",
   ];
   return (
     <section aria-labelledby="brief-steps">

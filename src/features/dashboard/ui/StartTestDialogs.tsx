@@ -57,6 +57,7 @@ const StartTestDialogs = () => {
     isSetupOpen,
     setSetupOpen,
     setupSubject,
+    setupTab,
     isProgressOpen,
     setProgressOpen,
     startPreparing,
@@ -152,6 +153,7 @@ const StartTestDialogs = () => {
         onStart={handleStart}
         subjects={user?.courses ?? []}
         preselectedSubject={setupSubject}
+        initialTab={setupTab}
         notice={dailyLimitMessage}
         entitlements={entitlements}
       />

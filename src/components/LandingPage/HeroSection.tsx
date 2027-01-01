@@ -3,7 +3,6 @@ import { CrossSiteLink } from "@/core/domains";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Clock3 } from "lucide-react";
 import { cn } from "@/core/ui/cn";
-import type { ThemePreference } from "@/core/theme/useThemePreference";
 import HeroLightGround from "./HeroLightGround";
 
 // ── Exam window data (an illustration of the product, not real results) ─────
@@ -62,10 +61,10 @@ interface ExamWindowProps {
 const ExamWindow = ({ clock }: ExamWindowProps) => (
   <div className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-soft">
     {/* Title bar */}
-    <div className="flex items-center justify-between gap-4 border-b border-border py-3 pl-5 pr-5 sm:pr-12">
-      <div className="flex min-w-0 items-center gap-2.5">
+    <div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-3 sm:gap-4 sm:pl-5 sm:pr-12">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
         <span className="h-2 w-2 shrink-0 rounded-full bg-brand-orange" />
-        <span className="truncate text-sm font-semibold text-foreground">UTME Mock · Session 3</span>
+        <span className="truncate text-sm font-semibold text-foreground">Practice exam</span>
       </div>
       <div className="flex shrink-0 items-center gap-1.5 rounded-md bg-foreground/5 px-2.5 py-1 text-sm font-semibold tabular-nums text-brand-text">
         <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -159,7 +158,7 @@ const ResultCard = () => {
   return (
     <div className="w-[300px] rounded-xl border border-border bg-card/95 p-4 shadow-soft">
       <div className="flex items-baseline justify-between">
-        <p className="text-xs font-medium text-muted-foreground">Last mock score</p>
+        <p className="text-xs font-medium text-muted-foreground">Last practice exam</p>
         <p className="text-lg font-semibold tabular-nums text-foreground">
           {total}
           <span className="text-foreground/40"> / 400</span>
@@ -182,11 +181,7 @@ const ResultCard = () => {
 
 // ── Hero ────────────────────────────────────────────────────────────────────
 
-interface HeroSectionProps {
-  theme: ThemePreference;
-}
-
-const HeroSection = ({ theme }: HeroSectionProps) => {
+const HeroSection = () => {
   const prefersReducedMotion = useReducedMotion() ?? false;
   const clock = formatClock(useCountdown(prefersReducedMotion));
 
@@ -219,7 +214,7 @@ const HeroSection = ({ theme }: HeroSectionProps) => {
           </motion.h1>
 
           <motion.p {...enter(0.12)} className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground lg:text-xl lg:leading-[1.5]">
-            Timed four-subject mock exams scored out of 400, with an AI tutor that explains the
+            Timed four-subject tests scored out of 400, with an AI tutor that explains the
             questions you get wrong.
           </motion.p>
 
@@ -256,10 +251,10 @@ const HeroSection = ({ theme }: HeroSectionProps) => {
                 transition: { duration: 0.9, delay: 0.15, ease: [0.22, 1, 0.36, 1] },
               })}
           role="img"
-          aria-label="The Fasiti exam screen: a timed UTME mathematics question with four options, a question navigator and a mock score out of 400"
+          aria-label="The Fasiti exam screen: a timed UTME mathematics question with four options, a question navigator and a test score out of 400"
           className="relative overflow-hidden rounded-2xl border border-border sm:h-[420px] md:h-[480px] lg:col-span-6 lg:col-start-7 lg:h-auto lg:min-h-[520px]"
         >
-          <HeroLightGround theme={theme} />
+          <HeroLightGround />
 
           <div aria-hidden="true" className="relative p-5 sm:absolute sm:inset-0 sm:p-0">
             {/* Phones: the whole window inside the frame. From sm up: cut by the frame's right and bottom edges */}

@@ -19,13 +19,13 @@ export const totalQuestions = (payload: PrepareTestPayload): number =>
 
 /**
  * What the student set up, in one line, for the upgrade modal:
- * "Full test · Use of English, Biology, Chemistry, Physics · 2 hours" or
+ * "Practice exam · Use of English, Biology, Chemistry, Physics · 2 hours" or
  * "Custom test · Use of English · 60 questions · 45 minutes".
  */
 export const describeTestSetup = (payload: PrepareTestPayload): string => {
   const subjects = Object.keys(payload.courses).map(subjectLabel).join(", ");
   if (payload.practiceTestType === PracticeTestType.Standard) {
-    return `Full test · ${subjects} · ${durationLabel(payload.duration)}`;
+    return `Practice exam · ${subjects} · ${durationLabel(payload.duration)}`;
   }
   const total = totalQuestions(payload);
   return `Custom test · ${subjects} · ${total} ${total === 1 ? "question" : "questions"} · ${durationLabel(payload.duration)}`;

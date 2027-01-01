@@ -12,15 +12,18 @@ import { getAccessToken } from "@/core/auth/tokenStorage";
 import { usePrepareTest } from "../hooks/usePrepareTest";
 import type { PrepareTestPayload } from "../types/dashboardTypes";
 
+export type SetupTab = "custom" | "standard";
+
 type StartTestContextValue = ReturnType<typeof usePrepareTest> & {
   isSetupOpen: boolean;
   setSetupOpen: (open: boolean) => void;
   isProgressOpen: boolean;
   setProgressOpen: (open: boolean) => void;
-  /** Opens New Test; with a subject, the custom tab opens with only that subject picked. */
-  openSetup: (opener: HTMLElement, subject?: string) => void;
+  /** Opens New Test on Custom, or the tab asked for; with a subject, only that subject is picked. */
+  openSetup: (opener: HTMLElement, start?: { subject?: string; tab?: SetupTab }) => void;
   /** The subject the open setup was asked to start with, if any. */
   setupSubject: string | null;
+  setupTab: SetupTab;
   startPreparing: (options: PrepareTestPayload) => Promise<void>;
   returnFocus: () => void;
 };
@@ -34,27 +37,35 @@ const StartTestContext = createContext<StartTestContextValue | undefined>(undefi
 export function StartTestProvider({ children }: { children: ReactNode }) {
   const prepare = usePrepareTest();
   const { handlePrepareTest, resetPrepareTest, dailyLimitMessage, clearDailyLimitMessage } = prepare;
-  const [isSetupOpen, setSetupOpen] = useState(false);
+  const [isSetupOpen, setIsSetupOpen] = useState(false);
   const [isProgressOpen, setProgressOpen] = useState(true);
   const [setupSubject, setSetupSubject] = useState<string | null>(null);
+  const [setupTab, setSetupTab] = useState<SetupTab>("custom");
   const openerRef = useRef<HTMLElement | null>(null);
   const { pathname } = useLocation();
+
+  // The tab asked for lasts one opening: "Take a custom test instead" then reopens on Custom
+  const setSetupOpen = useCallback((open: boolean) => {
+    setIsSetupOpen(open);
+    if (!open) setSetupTab("custom");
+  }, []);
 
   useEffect(() => {
     setSetupOpen(false);
     // Signed out: never hand a prepared test to whoever signs in next
     if (!getAccessToken()) resetPrepareTest();
-  }, [pathname, resetPrepareTest]);
+  }, [pathname, resetPrepareTest, setSetupOpen]);
 
   // The day's questions are used up: New Test comes back as they left it, with the message in it
   useEffect(() => {
     if (dailyLimitMessage) setSetupOpen(true);
-  }, [dailyLimitMessage]);
+  }, [dailyLimitMessage, setSetupOpen]);
 
-  const openSetup = (opener: HTMLElement, subject?: string) => {
+  const openSetup: StartTestContextValue["openSetup"] = (opener, { subject, tab = "custom" } = {}) => {
     openerRef.current = opener;
     clearDailyLimitMessage();
     setSetupSubject(subject ?? null);
+    setSetupTab(tab);
     setSetupOpen(true);
   };
 
@@ -83,6 +94,7 @@ export function StartTestProvider({ children }: { children: ReactNode }) {
         setProgressOpen,
         openSetup,
         setupSubject,
+        setupTab,
         startPreparing,
         returnFocus,
       }}

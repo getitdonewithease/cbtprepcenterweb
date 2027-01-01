@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
-import { Check, Lock, Monitor, Moon, Sun } from "lucide-react";
-import { useThemePreference, type ThemeChoice } from "@/core/theme/useThemePreference";
+import { Check, Lock, Moon, Sun } from "lucide-react";
+import { useThemePreference, type ThemePreference } from "@/core/theme/useThemePreference";
 import { cn } from "@/core/ui/cn";
 import { FOCUS_RING } from "@/core/ui/styles";
 import { COMPULSORY_SUBJECT, DEPARTMENTS, getSubjectLabel } from "@/features/exams";
@@ -102,6 +102,7 @@ export const ProfileSection = ({ profile, onDirtyChange, onSave }: SectionProps 
           className={INPUT}
           value={d.draft.firstName}
           autoComplete="given-name"
+          maxLength={100}
           aria-invalid={Boolean(firstError)}
           aria-describedby={firstError ? ids.firstError : undefined}
           onChange={(e) => d.setDraft({ ...d.draft, firstName: e.target.value })}
@@ -109,7 +110,7 @@ export const ProfileSection = ({ profile, onDirtyChange, onSave }: SectionProps 
         <FieldError id={ids.firstError} message={firstError} />
       </Field>
       <Field label="Last name" htmlFor={ids.last}>
-        <input id={ids.last} className={INPUT} value={d.draft.lastName} autoComplete="family-name" onChange={(e) => d.setDraft({ ...d.draft, lastName: e.target.value })} />
+        <input id={ids.last} className={INPUT} value={d.draft.lastName} autoComplete="family-name" maxLength={100} onChange={(e) => d.setDraft({ ...d.draft, lastName: e.target.value })} />
       </Field>
       <Field label="Email" hint="Used to sign in; it can't be changed here" htmlFor={ids.email}>
         <input id={ids.email} className={cn(INPUT, "bg-muted text-muted-foreground")} value={profile.email} readOnly />
@@ -140,21 +141,21 @@ export const SubjectsSection = ({ profile, onDirtyChange, onSave }: SectionProps
       <p className="max-w-prose pb-2 text-pretty text-sm text-muted-foreground">
         Your four UTME subjects decide which questions your tests use. Use of English is compulsory. A change applies to the tests you take next.
       </p>
-      <Field label="Department" htmlFor={deptId}>
+      <Field label="Stream" htmlFor={deptId}>
         <select
           id={deptId}
           className={cn(INPUT, "sm:max-w-xs")}
           value={d.draft.department}
           onChange={(e) => d.setDraft({ department: e.target.value, subjects: subjectsAfterDepartmentChange(chosen, e.target.value) })}
         >
-          {!d.draft.department && <option value="">Choose your department</option>}
+          {!d.draft.department && <option value="">Choose your stream</option>}
           {DEPARTMENTS.map((dep) => (
             <option key={dep.value} value={dep.value}>
               {dep.label}
             </option>
           ))}
         </select>
-        {!d.draft.department && <p className="mt-1.5 text-sm font-semibold text-destructive">Choose your department to save your subjects.</p>}
+        {!d.draft.department && <p className="mt-1.5 text-sm font-semibold text-destructive">Choose your stream to save your subjects.</p>}
       </Field>
       <Field label="Subjects" hint={complete ? "All four chosen. Remove one to pick another." : `${chosen.length} of 4 chosen`}>
         <div role="group" aria-label="Your subjects" className="flex flex-wrap gap-2">
@@ -196,7 +197,7 @@ export const SubjectsSection = ({ profile, onDirtyChange, onSave }: SectionProps
   );
 };
 
-// ── Your goal ─────────────────────────────────────────────────────────────────────────
+// ── Your target ─────────────────────────────────────────────────────────────────────────
 
 export const GoalSection = ({ profile, onDirtyChange, onSave }: SectionProps & { onSave: (target: number) => Promise<void> }) => {
   const ids = { target: useId(), error: useId() };
@@ -350,28 +351,27 @@ export const SignInSection = ({
 
 // ── Appearance ────────────────────────────────────────────────────────────────────────
 
-const THEME_OPTIONS: Array<{ value: ThemeChoice; label: string; icon: typeof Sun }> = [
+const THEME_OPTIONS: Array<{ value: ThemePreference; label: string; icon: typeof Sun }> = [
   { value: "light", label: "Light", icon: Sun },
   { value: "dark", label: "Dark", icon: Moon },
-  { value: "system", label: "Match device", icon: Monitor },
 ];
 
 /** Applies at once on this device; nothing to save, so no Save button and no leave check. */
 export const AppearanceSection = () => {
-  const { choice, setChoice } = useThemePreference();
+  const { theme, setTheme } = useThemePreference();
   return (
     <div>
       <Field label="Theme" hint="On this device">
         <div role="radiogroup" aria-label="Theme" className="inline-flex flex-wrap gap-1 rounded-xl bg-muted p-1">
           {THEME_OPTIONS.map(({ value, label, icon: Icon }) => {
-            const on = choice === value;
+            const on = theme === value;
             return (
               <button
                 key={value}
                 type="button"
                 role="radio"
                 aria-checked={on}
-                onClick={() => setChoice(value)}
+                onClick={() => setTheme(value)}
                 className={cn(
                   "inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold",
                   on ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground",
@@ -384,9 +384,6 @@ export const AppearanceSection = () => {
             );
           })}
         </div>
-        <p className="mt-3 max-w-prose text-pretty text-sm text-muted-foreground">
-          Saved questions and a few other pages stay light until they are redesigned.
-        </p>
       </Field>
     </div>
   );

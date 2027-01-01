@@ -175,8 +175,8 @@ export interface LedgerRow {
 }
 
 const KIND_LABEL: Record<PracticeTestType, string> = {
-  [PracticeTestType.Custom]: "Custom practice",
-  [PracticeTestType.Standard]: "Full UTME practice",
+  [PracticeTestType.Custom]: "Custom test",
+  [PracticeTestType.Standard]: "Practice exam",
   [PracticeTestType.Mock]: "Mock",
 };
 
@@ -189,7 +189,7 @@ export const buildLedger = (recentTests: RecentTest[], limit = 5): LedgerRow[] =
       return {
         testId: test.testId,
         takenOn: test.dateTaken,
-        kind: KIND_LABEL[test.practiceTestType] ?? "Practice",
+        kind: KIND_LABEL[test.practiceTestType] ?? "Test",
         subjects: test.subjects.map((s) => subjectLabel(s.name)).join(", "),
         score: full ? `${fullTestTotal(test)} / ${UTME_MAX}` : `${Math.round(test.totalScorePercentage || 0)}%`,
         detail: `${test.numberOfCorrectAnswers} of ${test.numberOfQuestionsAttempted} right`,

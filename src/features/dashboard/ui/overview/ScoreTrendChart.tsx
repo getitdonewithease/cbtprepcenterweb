@@ -33,7 +33,7 @@ const ScoreTrendChart = ({ points, target }: { points: TrendPoint[]; target: num
   const { ref, width } = useWidth();
   const first = points[0];
   const last = points[points.length - 1];
-  const summary = `${points.length} full practices from ${formatShortDate(first.date)} to ${formatShortDate(last.date)}: ${first.total} to ${last.total} out of 400. Target ${target}.`;
+  const summary = `${points.length} practice exams from ${formatShortDate(first.date)} to ${formatShortDate(last.date)}: ${first.total} to ${last.total} out of 400. Target ${target}.`;
   const x = (i: number) => PAD.left + (i / (points.length - 1)) * (width - PAD.left - PAD.right);
   const line = points.map((p, i) => `${i === 0 ? "M" : "L"}${x(i)},${y(p.total)}`).join(" ");
 
