@@ -111,6 +111,9 @@ export interface DailyChallengeReviewQuestion {
   imageUrl: string | null;
   chosenOption: string | null;
   isChosenOptionCorrect: boolean;
+  /** Null until the student opens it; older API builds omit both. */
+  solution?: string | null;
+  hasSolution?: boolean;
   options: DailyChallengeReviewOption[];
 }
 

@@ -1,3 +1,5 @@
+import { AppError, ServerError } from "@/core/errors";
+import { solutionService, type OpenedSolution } from "@/features/practice";
 import {
   CalendarDayModel,
   CompletionStatus,
@@ -16,6 +18,7 @@ import {
   getStudentStreak,
   submitDailyChallenge,
   getDailyChallengeCompletion,
+  openDailyChallengeSolution,
 } from "../api/dailyChallengeApi";
 
 export const formatYearMonth = (date: Date): string => {
@@ -150,6 +153,12 @@ export const lastSevenDays = (history: StreakHistoryItem[], today: string): Stre
   });
 };
 
+/** Sent for a blank: the API takes one character per question and would refuse an empty one. */
+const BLANK_OPTION = "X";
+
+const OFFLINE = "Check your connection and try again. Your answers are still here.";
+const SEND_FAILED = "Something went wrong on our side. Try again in a moment. Your answers are still here.";
+
 export const dailyChallengeService = {
   getStreakData: async (monthStr: string): Promise<DailyChallengeStreakValue> => {
     return await getStudentStreak(monthStr);
@@ -159,6 +168,7 @@ export const dailyChallengeService = {
     return await getDailyChallengeQuestions(dateStr);
   },
 
+  /** Rejects only with an AppError whose message is safe to show. */
   submitChallenge: async (
     dailyChallengeId: string,
     answers: Record<string, string>,
@@ -166,10 +176,16 @@ export const dailyChallengeService = {
   ): Promise<DailyChallengeSubmissionValue> => {
     const questionAnswers = questions.map((q) => ({
       questionId: q.questionId,
-      chosenOption: answers[q.questionId] ?? "",
+      chosenOption: answers[q.questionId] || BLANK_OPTION,
     }));
 
-    return await submitDailyChallenge(dailyChallengeId, { questionAnswers });
+    try {
+      return await submitDailyChallenge(dailyChallengeId, { questionAnswers });
+    } catch (error: unknown) {
+      // No status: the request never got an answer
+      const isOffline = error instanceof ServerError && error.context?.statusCode === undefined;
+      throw new AppError(isOffline ? OFFLINE : SEND_FAILED, "SUBMIT_DAILY_CHALLENGE_FAILED", undefined, error);
+    }
   },
 
   /**
@@ -191,6 +207,8 @@ export const dailyChallengeService = {
   getCompletionReview: async (dateStr: string): Promise<DailyChallengeCompletionValue> => {
     return await getDailyChallengeCompletion(dateStr);
   },
+
+  openSolution: (questionId: string): Promise<OpenedSolution> => solutionService.open(questionId, openDailyChallengeSolution),
 };
 
 

@@ -11,8 +11,6 @@ import { CompletionStatus } from "../types/dailyChallengeTypes";
  * Finish instead of Submit. Answers are kept on this device until it's finished.
  */
 
-const SEND_FAILED = "Check your connection and try again. Your answers are still here.";
-
 const dayLabel = (date?: string) => {
   if (!date) return "";
   const [y, m, d] = date.split("-").map(Number);
@@ -94,7 +92,7 @@ export const DailyChallengeTestPage = () => {
         if (!open) setSubmitError(null);
       }}
       finishState={finishState}
-      finishError={submitError ? SEND_FAILED : null}
+      finishError={submitError}
       onConfirmFinish={() => void finish()}
       leaveBody="Your answers are kept on this device until you finish. Come back to it from your dashboard."
       onLeave={() => navigate("/dashboard")}

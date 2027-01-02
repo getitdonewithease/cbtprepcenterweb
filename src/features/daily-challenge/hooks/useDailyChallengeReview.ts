@@ -101,5 +101,6 @@ export const useDailyChallengeReview = (date?: string) => {
     prevQuestion,
     jumpToQuestion,
     refetch: loadReview,
+    openSolution: dailyChallengeService.openSolution,
   };
 };

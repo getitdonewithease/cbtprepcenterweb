@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { AppError, getErrorMessage } from "@/core/errors";
 import { useEntitlements, type Entitlements, type LimitUsage } from "@/features/subscription";
-import { NO_SOLUTIONS_CODE, SOLUTION_LIMIT_CODE, solutionService, solutionStateOf } from "../service/solutionService";
+import { NO_SOLUTIONS_CODE, SOLUTION_LIMIT_CODE, solutionService, solutionStateOf, type OpenedSolution } from "../service/solutionService";
 import type { ReviewQuestion } from "../types/practiceTypes";
 
 type Attempt = { status: "opening" } | { status: "open"; solution: string } | { status: "failed"; message?: string };
@@ -32,7 +32,10 @@ export interface Solutions {
  * Opening the solutions of the questions on a page. Each question arrives with its solution if
  * it was opened before; this keeps what was opened here, so moving between questions keeps it.
  */
-export const useSolutions = (questions: ReviewQuestion[]): Solutions => {
+export const useSolutions = (
+  questions: ReviewQuestion[],
+  openSolution: (questionId: string) => Promise<OpenedSolution> = (questionId) => solutionService.open(questionId),
+): Solutions => {
   const [attempts, setAttempts] = useState<ReadonlyMap<string, Attempt>>(new Map());
   const [latestUsage, setLatestUsage] = useState<LimitUsage | null>(null);
   const [upgrade, setUpgrade] = useState<SolutionUpgrade | null>(null);
@@ -67,7 +70,7 @@ export const useSolutions = (questions: ReviewQuestion[]): Solutions => {
     opening.current.add(questionId);
     mark(questionId, { status: "opening" });
     try {
-      const opened = await solutionService.open(questionId);
+      const opened = await openSolution(questionId);
       mark(questionId, { status: "open", solution: opened.solution });
       setLatestUsage(opened.usage);
     } catch (error: unknown) {

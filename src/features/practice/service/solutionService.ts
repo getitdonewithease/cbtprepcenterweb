@@ -9,7 +9,7 @@ import {
   type LimitUsage,
 } from "@/features/subscription";
 import { openSolution } from "../api/practiceApi";
-import type { ReviewQuestion } from "../types/practiceTypes";
+import type { OpenSolutionResponse, ReviewQuestion } from "../types/practiceTypes";
 
 const LIMIT_CODE = "Plan.SolutionLimitReached";
 const RESETS_AT = /resets at (\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)/i;
@@ -52,10 +52,13 @@ export const solutionService = {
     return { entitlements, canUpgrade: plansWithMoreSolutions(plans, entitlements).length > 0 };
   },
 
-  /** Opens a solution, using one of the plan's allowance. Rejects only with an AppError whose message is safe to show. */
-  async open(questionId: string): Promise<OpenedSolution> {
+  /**
+   * Opens a solution, using one of the plan's allowance. Rejects only with an AppError whose message is safe to show.
+   * `request` is for questions outside tests, which have their own endpoint.
+   */
+  async open(questionId: string, request: (questionId: string) => Promise<OpenSolutionResponse> = openSolution): Promise<OpenedSolution> {
     try {
-      const { solution, solutions } = await openSolution(questionId);
+      const { solution, solutions } = await request(questionId);
       return { solution, usage: toLimitUsage(solutions) };
     } catch (error: unknown) {
       const reported = error instanceof DomainError ? Object.entries(error.details).flat(2).join(" ") : "";

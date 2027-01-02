@@ -1,5 +1,6 @@
 import api from "@/core/api/httpClient";
 import { getErrorMessage, hasErrorStatusCode } from "@/core/errors";
+import type { OpenSolutionResponse } from "@/features/practice";
 import {
   DailyChallengeStreakResponse,
   DailyChallengeStreakValue,
@@ -62,7 +63,8 @@ export const getDailyChallengeQuestions = async (
 };
 
 /**
- * Submits the student's answers for a daily challenge.
+ * Submits the student's answers for a daily challenge. Errors pass through as they are: the
+ * service tells a lost connection from a refusal.
  * @param dailyChallengeId - The ID of the daily challenge
  * @param payload - The submission payload containing questionAnswers
  */
@@ -70,20 +72,25 @@ export const submitDailyChallenge = async (
   dailyChallengeId: string,
   payload: SubmitDailyChallengePayload
 ): Promise<DailyChallengeSubmissionValue> => {
-  try {
-    const response = await api.post<DailyChallengeSubmissionResponse>(
-      `/api/v1/daily-challenges/${dailyChallengeId}/submit`,
-      payload
-    );
+  const response = await api.post<DailyChallengeSubmissionResponse>(
+    `/api/v1/daily-challenges/${dailyChallengeId}/submit`,
+    payload
+  );
 
-    if (response.data?.isSuccess && response.data.value) {
-      return response.data.value;
-    }
-
-    throw new Error(response.data?.message || "Failed to submit daily challenge");
-  } catch (error: unknown) {
-    throw new Error(getErrorMessage(error, "Failed to submit daily challenge"));
+  if (response.data?.isSuccess && response.data.value) {
+    return response.data.value;
   }
+
+  throw new Error(response.data?.message || "Failed to submit daily challenge");
+};
+
+/** Opens a question's solution. Errors pass through: the solution service reads the plan's refusal from them. */
+export const openDailyChallengeSolution = async (questionId: string): Promise<OpenSolutionResponse> => {
+  const response = await api.post(`/api/v1/daily-challenges/questions/${questionId}/solution`);
+  if (response.data?.isSuccess && response.data.value) {
+    return response.data.value;
+  }
+  throw new Error(response.data?.message || "Failed to open the solution");
 };
 
 /**
