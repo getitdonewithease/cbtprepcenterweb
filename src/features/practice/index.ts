@@ -23,6 +23,7 @@ export { firstBlankIndex, groupBySubject } from './service/testScreenService';
 export { default as ReviewQuestionSheet } from './ui/review/ReviewQuestionSheet';
 export { default as ReviewSolution } from './ui/review/ReviewSolution';
 export { useSolutions, type Solutions } from './hooks/useSolutions';
+export { solutionService, type OpenedSolution } from './service/solutionService';
 export { default as TutorPinnedQuestion } from './ui/review/TutorPinnedQuestion';
 export {
   OutcomeMark,

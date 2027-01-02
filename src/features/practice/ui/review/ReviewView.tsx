@@ -7,6 +7,7 @@ import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/components/ui/use-toast";
 import { UNSAVE_UNDO_MS, type ReviewSaves } from "../../hooks/useReviewSaves";
 import { useSolutions } from "../../hooks/useSolutions";
+import type { OpenedSolution } from "../../service/solutionService";
 import type { ReviewQuestion } from "../../types/practiceTypes";
 import ReviewQuestionList, { type ListFilter } from "./ReviewQuestionList";
 import ReviewQuestionSheet from "./ReviewQuestionSheet";
@@ -37,6 +38,8 @@ export interface ReviewViewProps {
   emptyAction?: { to: string; label: string };
   /** Which questions are saved, and saving or unsaving one; absent where questions can't be saved. */
   saves?: ReviewSaves;
+  /** How a solution is opened, where the questions are not from a test. */
+  openSolution?: (questionId: string) => Promise<OpenedSolution>;
   /** A fuller result section in place of the one-line result (the test review right after a test). */
   result?: (showMissed: () => void) => ReactNode;
   /** Something over the review once it is ready (the daily challenge's streak dialog), handed "show missed". */
@@ -59,10 +62,10 @@ const BackLink = ({ to, label }: { to: string; label: string }) => (
   </Link>
 );
 
-const ReviewView = ({ title, status, questions, detail, back, onRetry, emptyMessage, emptyAction, saves, result, overlay }: ReviewViewProps) => {
+const ReviewView = ({ title, status, questions, detail, back, onRetry, emptyMessage, emptyAction, saves, openSolution, result, overlay }: ReviewViewProps) => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const solutions = useSolutions(questions);
+  const solutions = useSolutions(questions, openSolution);
 
   const [index, setIndex] = useState(0);
   const [filter, setFilter] = useState<ListFilter>("all");

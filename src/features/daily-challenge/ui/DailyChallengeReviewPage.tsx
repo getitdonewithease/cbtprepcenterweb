@@ -29,7 +29,7 @@ export const DailyChallengeReviewPage = () => {
     locationState?.showStreakModal && typeof locationState.streakCount === "number" && locationState.streakCount > 0 ? locationState.streakCount : null,
   );
 
-  const { questions, isLateCompletion, loading, error, notFound, refetch } = useDailyChallengeReview(date);
+  const { questions, isLateCompletion, loading, error, notFound, refetch, openSolution } = useDailyChallengeReview(date);
   const streakMoment = useStreakMoment(date, streakCount);
 
   // The streak dialog shows once, shortly after a just-finished challenge's review appears
@@ -59,7 +59,8 @@ export const DailyChallengeReviewPage = () => {
           correctAnswer: correctIndex >= 0 ? correctIndex : undefined,
           userAnswer: chosenIndex >= 0 ? chosenIndex : undefined,
           isCorrect: q.isChosenOptionCorrect,
-          // The daily challenge review API sends no explanation (solution) yet
+          solution: q.solution ?? undefined,
+          hasSolution: q.hasSolution,
         };
       }),
     [questions],
@@ -77,6 +78,7 @@ export const DailyChallengeReviewPage = () => {
         detail={day ? `Daily challenge, ${day}${isLateCompletion ? " · done late" : ""}` : undefined}
         back={{ to: "/dashboard", label: "Dashboard" }}
         onRetry={refetch}
+        openSolution={openSolution}
         emptyMessage={
           notFound
             ? `You haven't finished the daily challenge for ${day || "this day"}, so there is nothing to review yet.`
